@@ -61,7 +61,8 @@ export default function TickerMessageEditor({
   }, [centerId, playlistId]);
 
   useEffect(() => {
-    fetchMessages();
+    const timer = setTimeout(fetchMessages, 0);
+    return () => clearTimeout(timer);
   }, [fetchMessages]);
 
   const updateMessageText = (id: string, text: string) => {

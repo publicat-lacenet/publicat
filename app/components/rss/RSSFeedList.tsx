@@ -35,16 +35,17 @@ export default function RSSFeedList({
 
       const data = await res.json();
       setFeeds(data.feeds || []);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error fetching feeds:', err);
-      setError(err.message);
+      setError(err instanceof Error ? err.message : 'Error carregant els feeds');
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchFeeds();
+    const timer = setTimeout(fetchFeeds, 0);
+    return () => clearTimeout(timer);
   }, [fetchFeeds, refreshKey]);
 
   const handleRetry = async (feedId: string) => {
@@ -61,9 +62,9 @@ export default function RSSFeedList({
 
       // Refresh list
       await fetchFeeds();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error retrying feed:', err);
-      alert('Error: ' + err.message);
+      alert('Error: ' + (err instanceof Error ? err.message : 'Error actualitzant el feed'));
     } finally {
       setRetrying(null);
     }

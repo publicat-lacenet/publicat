@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import VideoUploader, { VimeoMetadata as UploadMetadata } from './VideoUploader';
 import TagSelector from './TagSelector';
 import HashtagInput from './HashtagInput';
@@ -46,7 +46,12 @@ interface VideoFormModalProps {
   editVideo?: VideoData | null;
 }
 
-export default function VideoFormModal({ isOpen, onClose, onSuccess, editVideo = null }: VideoFormModalProps) {
+export default function VideoFormModal({ isOpen, ...props }: VideoFormModalProps) {
+  if (!isOpen) return null;
+  return <VideoForm key={props.editVideo?.id ?? 'new'} {...props} />;
+}
+
+function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModalProps, 'isOpen'>) {
   const { role } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const isEditMode = !!editVideo;
@@ -57,48 +62,27 @@ export default function VideoFormModal({ isOpen, onClose, onSuccess, editVideo =
   const [hasNewVideo, setHasNewVideo] = useState(false); // Si l'alumne ha pujat un vídeo nou
 
   // Form state
-  const [vimeoUrl, setVimeoUrl] = useState('');
-  const [isVimeoValid, setIsVimeoValid] = useState(false);
+  const [vimeoUrl, setVimeoUrl] = useState(editVideo?.vimeo_url ?? '');
+  const [isVimeoValid, setIsVimeoValid] = useState(isEditMode);
   const [vimeoMetadata, setVimeoMetadata] = useState<VimeoMetadata | null>(null);
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [type, setType] = useState<'content' | 'announcement'>('content');
-  const [tagIds, setTagIds] = useState<string[]>([]);
-  const [hashtags, setHashtags] = useState('');
-  const [isShared, setIsShared] = useState(false);
+  const [title, setTitle] = useState(editVideo?.title ?? '');
+  const [description, setDescription] = useState(editVideo?.description ?? '');
+  const [type, setType] = useState<'content' | 'announcement'>(editVideo?.type ?? 'content');
+  const [tagIds, setTagIds] = useState(() => editVideo?.video_tags?.map(({ tags }) => tags.id) ?? []);
+  const [hashtags, setHashtags] = useState(() =>
+    formatHashtagsForInput(editVideo?.video_hashtags?.map(({ hashtags }) => hashtags.name) ?? [])
+  );
+  const [isShared, setIsShared] = useState(editVideo?.is_shared_with_other_centers ?? false);
   const [retentionPolicy, setRetentionPolicy] =
-    useState<VideoRetentionPolicy>('end_of_school_year');
-  const [customDeleteOn, setCustomDeleteOn] = useState('');
+    useState<VideoRetentionPolicy>(editVideo ? editVideo.retention_policy || 'indefinite' : 'end_of_school_year');
+  const [customDeleteOn, setCustomDeleteOn] = useState(
+    editVideo?.retention_policy === 'custom_date' ? editVideo.delete_on ?? '' : ''
+  );
   const uploadedFileRef = useRef<File | null>(null);
   const [savingFrames, setSavingFrames] = useState(false);
 
   const canShare = role === 'editor_profe' || role === 'admin_global';
-
-  // Carregar dades del vídeo en mode edició
-  useEffect(() => {
-    if (isEditMode && editVideo) {
-      setVimeoUrl(editVideo.vimeo_url);
-      setIsVimeoValid(true); // El vídeo existent ja és vàlid
-      setTitle(editVideo.title);
-      setDescription(editVideo.description || '');
-      setType(editVideo.type);
-      setIsShared(editVideo.is_shared_with_other_centers);
-      setRetentionPolicy(editVideo.retention_policy || 'indefinite');
-      setCustomDeleteOn(
-        editVideo.retention_policy === 'custom_date'
-          ? editVideo.delete_on || ''
-          : ''
-      );
-      setHasNewVideo(false);
-
-      const videoTagIds = editVideo.video_tags?.map(vt => vt.tags.id) || [];
-      setTagIds(videoTagIds);
-
-      const hashtagNames = editVideo.video_hashtags?.map(vh => vh.hashtags.name) || [];
-      setHashtags(formatHashtagsForInput(hashtagNames));
-    }
-  }, [isEditMode, editVideo]);
 
   const handleUploadComplete = useCallback((uploadedUrl: string, metadata: UploadMetadata, file: File | null) => {
     uploadedFileRef.current = file;
@@ -301,8 +285,6 @@ export default function VideoFormModal({ isOpen, onClose, onSuccess, editVideo =
       onClose();
     }
   };
-
-  if (!isOpen) return null;
 
   const modalTitle = isRevisionMode ? 'Corregir vídeo' : isEditMode ? 'Editar Vídeo' : 'Pujar Vídeo';
   const endOfSchoolYearDeleteOn = getEndOfSchoolYearDeleteOn();

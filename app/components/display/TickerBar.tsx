@@ -16,6 +16,28 @@ interface TickerBarProps {
   className?: string;
 }
 
+// Single set of messages with separators
+function MessageSet({ messages, measureRef }: { messages: TickerMessage[]; measureRef?: React.Ref<HTMLDivElement> }) {
+  return (
+    <div ref={measureRef} className="flex items-center flex-shrink-0">
+      {messages.map((message) => (
+        <span key={message.id} className="flex items-center flex-shrink-0">
+          <span className="whitespace-nowrap px-8 text-[#FEDD2C] font-bold text-2xl">
+            {message.text}
+          </span>
+          <Image
+            src="/logo_videos.png"
+            alt=""
+            width={36}
+            height={36}
+            className="flex-shrink-0 mx-4"
+          />
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default function TickerBar({
   centerId,
   playlistId,
@@ -91,26 +113,6 @@ export default function TickerBar({
     return null;
   }
 
-  // Single set of messages with separators
-  const MessageSet = ({ measureRef }: { measureRef?: React.Ref<HTMLDivElement> }) => (
-    <div ref={measureRef} className="flex items-center flex-shrink-0">
-      {messages.map((message) => (
-        <span key={message.id} className="flex items-center flex-shrink-0">
-          <span className="whitespace-nowrap px-8 text-[#FEDD2C] font-bold text-2xl">
-            {message.text}
-          </span>
-          <Image
-            src="/logo_videos.png"
-            alt=""
-            width={36}
-            height={36}
-            className="flex-shrink-0 mx-4"
-          />
-        </span>
-      ))}
-    </div>
-  );
-
   return (
     <div
       ref={containerRef}
@@ -125,11 +127,11 @@ export default function TickerBar({
         }}
       >
         {/* First copy is used for measurement */}
-        <MessageSet measureRef={singleSetRef} />
+        <MessageSet messages={messages} measureRef={singleSetRef} />
 
         {/* Additional copies to fill the space */}
         {Array.from({ length: copies - 1 }).map((_, i) => (
-          <MessageSet key={i} />
+          <MessageSet messages={messages} key={i} />
         ))}
       </div>
 

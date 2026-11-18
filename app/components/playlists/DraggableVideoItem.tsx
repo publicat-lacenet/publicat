@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, Video, X } from 'lucide-react';
@@ -98,8 +99,11 @@ export default function DraggableVideoItem({
       {/* Thumbnail */}
       <div className="w-24 h-14 flex-shrink-0 bg-[var(--color-light-bg)] rounded overflow-hidden">
         {item.video.thumbnail_url ? (
-          <img
+          <Image
             src={item.video.thumbnail_url}
+            width={96}
+            height={56}
+            unoptimized
             alt={item.video.title}
             className="w-full h-full object-cover"
           />

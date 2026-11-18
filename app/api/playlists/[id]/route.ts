@@ -195,7 +195,7 @@ export async function PATCH(
   const { name, is_student_editable } = body;
 
   // Construir objecte d'actualització
-  const updates: any = {};
+  const updates: { name?: string; is_student_editable?: boolean; updated_at?: string } = {};
   if (name !== undefined && name.trim() !== '') {
     updates.name = name.trim();
   }

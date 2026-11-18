@@ -81,9 +81,9 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
   }, [centerId, role]);
 
   useEffect(() => {
-    if (!authLoading) {
-      fetchPlaylists();
-    }
+    if (authLoading) return;
+    const timer = setTimeout(fetchPlaylists, 0);
+    return () => clearTimeout(timer);
   }, [fetchPlaylists, authLoading]);
 
   const handleEdit = (playlistId: string) => {

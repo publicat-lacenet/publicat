@@ -101,7 +101,7 @@ export async function PATCH(request: NextRequest) {
   }
 
   // Validacions
-  const updateData: Record<string, any> = {};
+  const updateData: Record<string, number> = {};
 
   if (seconds_per_item !== undefined) {
     const value = parseInt(seconds_per_item);

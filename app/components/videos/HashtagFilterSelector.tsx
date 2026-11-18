@@ -14,28 +14,29 @@ interface HashtagFilterSelectorProps {
 }
 
 export default function HashtagFilterSelector({ centerId, selectedHashtagIds, onChange }: HashtagFilterSelectorProps) {
-  const [hashtags, setHashtags] = useState<Hashtag[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [result, setResult] = useState<{ centerId: string; hashtags: Hashtag[] } | null>(null);
+  const hashtags = result && result.centerId === centerId ? result.hashtags : [];
+  const loading = centerId !== null && result?.centerId !== centerId;
 
   useEffect(() => {
-    if (!centerId) {
-      setLoading(false);
-      return;
-    }
+    if (!centerId) return;
+    const controller = new AbortController();
 
     (async () => {
+      let items: Hashtag[] = [];
       try {
-        const res = await fetch(`/api/hashtags?centerId=${centerId}`);
+        const res = await fetch(`/api/hashtags?centerId=${centerId}`, { signal: controller.signal });
         if (res.ok) {
           const data = await res.json();
-          setHashtags(data.hashtags || []);
+          items = data.hashtags || [];
         }
       } catch (err) {
-        console.error('Error carregant hashtags:', err);
+        if (!controller.signal.aborted) console.error('Error carregant hashtags:', err);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setResult({ centerId, hashtags: items });
       }
     })();
+    return () => controller.abort();
   }, [centerId]);
 
   const toggleHashtag = (hashtagId: string) => {

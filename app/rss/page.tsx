@@ -49,9 +49,9 @@ export default function RSSPage() {
       }
 
       setRefreshKey(prev => prev + 1);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error deleting feed:', err);
-      alert('Error: ' + err.message);
+      alert('Error: ' + (err instanceof Error ? err.message : 'Error eliminant el feed'));
     }
   }, []);
 

@@ -108,10 +108,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         sessionStorage.removeItem('resolved_role');
         sessionStorage.removeItem('resolved_center_id');
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error fetching user data:', error);
 
-      if (error.name === 'AbortError') {
+      if (error instanceof Error && error.name === 'AbortError') {
         setError('Temps d\'espera esgotat. Si us plau, refresca la pàgina.');
       } else {
         setError('Error carregant les dades d\'usuari.');
@@ -129,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
-    fetchUserData();
+    const initialFetch = setTimeout(fetchUserData, 0);
 
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
       if (!mounted) return;
@@ -148,6 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => {
       mounted = false;
+      clearTimeout(initialFetch);
       listener.subscription.unsubscribe();
     };
   }, [supabase, fetchUserData]);

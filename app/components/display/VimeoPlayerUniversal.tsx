@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
+import { useEffect, useEffectEvent, useRef, useCallback, useState } from 'react';
 
 export interface VimeoPlayerUniversalProps {
   vimeoId: string;
@@ -19,13 +19,9 @@ export interface VimeoPlayerUniversalProps {
   className?: string;
 }
 
-export interface VimeoPlayerUniversalHandle {
-  // Simplified interface — imperative control not available via iframe postMessage
-}
-
 const VIMEO_ORIGIN = 'https://player.vimeo.com';
 
-const VimeoPlayerUniversal = forwardRef<VimeoPlayerUniversalHandle, VimeoPlayerUniversalProps>(({
+export default function VimeoPlayerUniversal({
   vimeoId,
   vimeoHash,
   autoplay = true,
@@ -40,7 +36,7 @@ const VimeoPlayerUniversal = forwardRef<VimeoPlayerUniversalHandle, VimeoPlayerU
   onError,
   onAudioBlocked,
   className = '',
-}, ref) => {
+}: VimeoPlayerUniversalProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const endedTriggeredRef = useRef(false);
   // Track playback progress — maxDuration prevents false positives from buffering
@@ -59,13 +55,13 @@ const VimeoPlayerUniversal = forwardRef<VimeoPlayerUniversalHandle, VimeoPlayerU
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
 
   // Capture initial muted value so iframe URL doesn't change on muted toggle
-  const initialMutedRef = useRef(muted);
+  const [initialMuted] = useState(muted);
 
   // Store callbacks in refs to avoid re-registering the message listener
   const callbacksRef = useRef({ onReady, onEnded, onError, onAudioBlocked });
-  callbacksRef.current = { onReady, onEnded, onError, onAudioBlocked };
-
-  useImperativeHandle(ref, () => ({}), []);
+  useEffect(() => {
+    callbacksRef.current = { onReady, onEnded, onError, onAudioBlocked };
+  }, [onReady, onEnded, onError, onAudioBlocked]);
 
   // Check if progress confirms we are truly near the end
   const isConfirmedNearEnd = useCallback(() => {
@@ -107,7 +103,7 @@ const VimeoPlayerUniversal = forwardRef<VimeoPlayerUniversalHandle, VimeoPlayerU
   const buildSrc = useCallback(() => {
     const params = new URLSearchParams({
       autoplay: autoplay ? '1' : '0',
-      muted: initialMutedRef.current ? '1' : '0',
+      muted: initialMuted ? '1' : '0',
       loop: loop ? '1' : '0',
       controls: controls ? '1' : '0',
       background: background ? '1' : '0',
@@ -124,7 +120,7 @@ const VimeoPlayerUniversal = forwardRef<VimeoPlayerUniversalHandle, VimeoPlayerU
     }
 
     return `${VIMEO_ORIGIN}/video/${vimeoId}?${params.toString()}`;
-  }, [vimeoId, vimeoHash, autoplay, loop, controls, background, quality]);
+  }, [vimeoId, vimeoHash, autoplay, initialMuted, loop, controls, background, quality]);
 
   // Subscribe to Vimeo events via postMessage after iframe loads
   const subscribeToEvents = useCallback(() => {
@@ -145,6 +141,8 @@ const VimeoPlayerUniversal = forwardRef<VimeoPlayerUniversalHandle, VimeoPlayerU
       postCommand('getDuration');
     }, 1000);
   }, [postCommand]);
+
+  const getAudioSettings = useEffectEvent(() => ({ muted, volume }));
 
   // Listen for postMessage events from Vimeo iframe
   useEffect(() => {
@@ -172,6 +170,8 @@ const VimeoPlayerUniversal = forwardRef<VimeoPlayerUniversalHandle, VimeoPlayerU
           subscribeToEvents();
           startPolling();
 
+          const { muted, volume } = getAudioSettings();
+
           // Set volume if specified (normalize 0-100 → 0.0-1.0)
           if (volume !== undefined) {
             postCommand('setVolume', volume / 100);
@@ -181,7 +181,7 @@ const VimeoPlayerUniversal = forwardRef<VimeoPlayerUniversalHandle, VimeoPlayerU
           // check if 'play' fires within 2 seconds
           if (autoplay && !muted) {
             autoplayCheckRef.current = setTimeout(() => {
-              if (!playReceivedRef.current && !endedTriggeredRef.current) {
+              if (!playReceivedRef.current && !endedTriggeredRef.current && !getAudioSettings().muted) {
                 console.log(`[VimeoUniversal ${vimeoId}] autoplay blocked — muting and retrying`);
                 // Autoplay with sound was likely blocked — mute and retry
                 postCommand('setMuted', true);
@@ -313,8 +313,4 @@ const VimeoPlayerUniversal = forwardRef<VimeoPlayerUniversalHandle, VimeoPlayerU
       onError={handleIframeError}
     />
   );
-});
-
-VimeoPlayerUniversal.displayName = 'VimeoPlayerUniversal';
-
-export default VimeoPlayerUniversal;
+}

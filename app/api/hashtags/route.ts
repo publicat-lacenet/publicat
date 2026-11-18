@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  const used = (hashtags || []).map(({ id, name }: any) => ({ id, name }));
+  const used = (hashtags || []).map(({ id, name }) => ({ id, name }));
 
   return NextResponse.json({ hashtags: used });
 }

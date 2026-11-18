@@ -133,7 +133,7 @@ export async function POST(
     .limit(1)
     .single();
 
-  let nextPosition = (maxPositionData?.position ?? -1) + 1;
+  const nextPosition = (maxPositionData?.position ?? -1) + 1;
 
   // Verificar quins vídeos ja estan a la llista
   const { data: existingItems } = await supabase

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Mail, Pencil, Power, XCircle, Clock, Info } from 'lucide-react';
 import Button from '@/app/components/ui/button';
 import Modal from '@/app/components/ui/Modal';
@@ -57,15 +57,7 @@ export default function UsersTab() {
   });
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    fetchCenters();
-  }, []);
-
-  useEffect(() => {
-    fetchUsers();
-  }, [roleFilter, centerFilter, statusFilter, searchEmail]);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       const params = new URLSearchParams();
       if (roleFilter) params.append('role', roleFilter);
@@ -83,9 +75,9 @@ export default function UsersTab() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [roleFilter, centerFilter, statusFilter, searchEmail]);
 
-  const fetchCenters = async () => {
+  const fetchCenters = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/centers');
       const data = await res.json();
@@ -95,7 +87,17 @@ export default function UsersTab() {
     } catch (error) {
       console.error('Error fetching centers:', error);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(fetchCenters, 0);
+    return () => clearTimeout(timer);
+  }, [fetchCenters]);
+
+  useEffect(() => {
+    const timer = setTimeout(fetchUsers, 0);
+    return () => clearTimeout(timer);
+  }, [fetchUsers]);
 
   const handleCreate = () => {
     setEditingUser(null);
@@ -140,7 +142,13 @@ export default function UsersTab() {
       
       const method = editingUser ? 'PATCH' : 'POST';
       
-      const body: any = {
+      const body: {
+        role: User['role'];
+        center_id: string | null;
+        full_name: string | null;
+        phone: string | null;
+        email?: string;
+      } = {
         role: formData.role,
         center_id: formData.role === 'admin_global' ? null : formData.center_id,
         full_name: formData.full_name || null,
@@ -322,7 +330,7 @@ export default function UsersTab() {
             {users.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-6 py-8 text-center text-[var(--color-gray)]">
-                  No s'han trobat usuaris
+                  No s&apos;han trobat usuaris
                 </td>
               </tr>
             ) : (
@@ -419,7 +427,7 @@ export default function UsersTab() {
             />
             {editingUser && (
               <p className="text-xs text-[var(--color-gray)] mt-1">
-                L'email no es pot modificar
+                L&apos;email no es pot modificar
               </p>
             )}
           </div>
@@ -500,7 +508,7 @@ export default function UsersTab() {
           {!editingUser && (
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-sm text-blue-800">
-                <Info className="w-4 h-4 inline" /> S'enviarà un email d'invitació a l'usuari per completar el registre
+                <Info className="w-4 h-4 inline" /> S&apos;enviarà un email d&apos;invitació a l&apos;usuari per completar el registre
               </p>
             </div>
           )}

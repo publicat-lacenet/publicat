@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Search, CheckCircle, XCircle, Pencil, Power, Trash2 } from 'lucide-react';
 import Modal from '@/app/components/ui/Modal';
 import Button from '@/app/components/ui/button';
@@ -22,11 +22,7 @@ export default function ZonesTab() {
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
 
-  useEffect(() => {
-    fetchZones();
-  }, []);
-
-  const fetchZones = async () => {
+  const fetchZones = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/zones');
       const data = await res.json();
@@ -40,7 +36,12 @@ export default function ZonesTab() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(fetchZones, 0);
+    return () => clearTimeout(timer);
+  }, [fetchZones]);
 
   const handleOpenModal = (zone?: Zone) => {
     if (zone) {
@@ -87,7 +88,7 @@ export default function ZonesTab() {
       } else {
         setError(data.error || 'Error al desar la zona');
       }
-    } catch (error) {
+    } catch {
       setError('Error de connexió');
     } finally {
       setSaving(false);
@@ -125,7 +126,7 @@ export default function ZonesTab() {
       } else {
         alert(data.error || 'Error al eliminar la zona');
       }
-    } catch (error) {
+    } catch {
       alert('Error de connexió');
     }
   };
@@ -188,7 +189,7 @@ export default function ZonesTab() {
             {filteredZones.length === 0 ? (
               <tr>
                 <td colSpan={3} className="px-6 py-8 text-center text-[var(--color-gray)]">
-                  No s'han trobat zones
+                  No s&apos;han trobat zones
                 </td>
               </tr>
             ) : (

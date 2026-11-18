@@ -64,7 +64,15 @@ export async function GET(request: NextRequest) {
       .eq('center_id', centerId)
       .gte('date', startDate)
       .lte('date', endDate)
-      .order('date', { ascending: true });
+      .order('date', { ascending: true })
+      .overrideTypes<{
+        id: string;
+        date: string;
+        playlist_id: string;
+        created_by_user_id: string | null;
+        created_at: string;
+        playlists: { id: string; name: string } | null;
+      }[], { merge: false }>();
 
     if (error) {
       console.error('Error fetching schedule overrides:', error);
@@ -72,7 +80,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Flatten the response
-    const result = (overrides || []).map((o: any) => ({
+    const result = (overrides || []).map((o) => ({
       id: o.id,
       date: o.date,
       playlist_id: o.playlist_id,

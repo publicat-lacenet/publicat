@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 import Parser from 'rss-parser';
+import { extractImage } from '@/lib/rss/extract-image';
 
 const parser = new Parser({
   timeout: 10000,
@@ -9,20 +10,6 @@ const parser = new Parser({
     Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml',
   },
 });
-
-function extractImage(item: Parser.Item): string | null {
-  // Intentar diferents fonts d'imatge
-  const anyItem = item as any;
-  if (anyItem.enclosure?.url) return anyItem.enclosure.url;
-  if (anyItem['media:content']?.['$']?.url) return anyItem['media:content']['$'].url;
-  if (anyItem['media:thumbnail']?.['$']?.url)
-    return anyItem['media:thumbnail']['$'].url;
-  // Extreure del contingut HTML
-  const content = item.content || item.contentSnippet || '';
-  const imgMatch = content.match(/<img[^>]+src="([^"]+)"/);
-  if (imgMatch) return imgMatch[1];
-  return null;
-}
 
 // POST /api/rss/validate - Validar feed RSS sense guardar-lo
 export async function POST(request: NextRequest) {
@@ -105,28 +92,32 @@ export async function POST(request: NextRequest) {
       item_count: feed.items.length,
       preview,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error parsing RSS feed:', error);
 
     // Determinar tipus d'error
+    const details = error instanceof Error ? error.message : '';
+    const fields = typeof error === 'object' && error !== null ? error : {};
+    const code = 'code' in fields ? fields.code : undefined;
+    const statusCode = 'statusCode' in fields ? fields.statusCode : undefined;
     let errorType = 'UNKNOWN_ERROR';
     let message = 'Error desconegut al processar el feed';
 
-    if (error.message?.includes('timeout') || error.code === 'ETIMEDOUT') {
+    if (details.includes('timeout') || code === 'ETIMEDOUT') {
       errorType = 'TIMEOUT';
       message = 'El feed no ha respost a temps (màxim 10 segons)';
-    } else if (error.message?.includes('ENOTFOUND') || error.message?.includes('ECONNREFUSED')) {
+    } else if (details.includes('ENOTFOUND') || details.includes('ECONNREFUSED')) {
       errorType = 'NOT_FOUND';
       message = 'No s\'ha pogut connectar amb el servidor del feed';
-    } else if (error.message?.includes('Non-whitespace before first tag') ||
-               error.message?.includes('Unexpected close tag') ||
-               error.message?.includes('not well-formed')) {
+    } else if (details.includes('Non-whitespace before first tag') ||
+               details.includes('Unexpected close tag') ||
+               details.includes('not well-formed')) {
       errorType = 'INVALID_FORMAT';
       message = 'El contingut no és un feed RSS/Atom vàlid';
-    } else if (error.statusCode === 404 || error.message?.includes('404')) {
+    } else if (statusCode === 404 || details.includes('404')) {
       errorType = 'NOT_FOUND';
       message = 'Feed no trobat (404)';
-    } else if (error.statusCode === 403 || error.message?.includes('403')) {
+    } else if (statusCode === 403 || details.includes('403')) {
       errorType = 'FORBIDDEN';
       message = 'Accés denegat al feed (403)';
     }

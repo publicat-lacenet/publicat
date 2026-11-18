@@ -2,6 +2,7 @@ import { createClient } from '@/utils/supabase/server';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 import Parser from 'rss-parser';
+import { extractImage } from '@/lib/rss/extract-image';
 
 const parser = new Parser({
   timeout: 10000,
@@ -10,18 +11,6 @@ const parser = new Parser({
     Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml',
   },
 });
-
-function extractImage(item: Parser.Item): string | null {
-  const anyItem = item as any;
-  if (anyItem.enclosure?.url) return anyItem.enclosure.url;
-  if (anyItem['media:content']?.['$']?.url) return anyItem['media:content']['$'].url;
-  if (anyItem['media:thumbnail']?.['$']?.url)
-    return anyItem['media:thumbnail']['$'].url;
-  const content = item.content || item.contentSnippet || '';
-  const imgMatch = content.match(/<img[^>]+src="([^"]+)"/);
-  if (imgMatch) return imgMatch[1];
-  return null;
-}
 
 // POST /api/rss/[id]/retry - Reintentar fetch d'un feed amb errors
 export async function POST(
@@ -136,8 +125,9 @@ export async function POST(
       items_fetched: itemsToUpsert.length,
       message: 'Feed actualitzat correctament',
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error retrying feed:', error);
+    const message = (error instanceof Error && error.message) || 'Error desconegut';
 
     // Actualitzar l'error però no desactivar (admin client per bypass RLS)
     const supabaseAdmin = createAdminClient(
@@ -147,12 +137,12 @@ export async function POST(
     await supabaseAdmin
       .from('rss_feeds')
       .update({
-        last_error: error.message || 'Error desconegut',
+        last_error: message,
       })
       .eq('id', id);
 
     return NextResponse.json(
-      { error: `Error al obtenir el feed: ${error.message || 'Error desconegut'}` },
+      { error: `Error al obtenir el feed: ${message}` },
       { status: 400 }
     );
   }

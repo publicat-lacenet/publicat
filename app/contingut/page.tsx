@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import AdminLayout from '@/app/components/layout/AdminLayout';
 import PageHeader from '@/app/components/ui/PageHeader';
@@ -31,7 +31,15 @@ function ContingutContent() {
   const [search, setSearch] = useState('');
   const [includeShared, setIncludeShared] = useState(false);
   const [typeFilter, setTypeFilter] = useState<'all' | 'content' | 'announcement'>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'pending'>('all');
+  const statusFromUrl = searchParams.get('status');
+  const [previousStatusFromUrl, setPreviousStatusFromUrl] = useState(statusFromUrl);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'pending'>(
+    statusFromUrl === 'pending' ? 'pending' : 'all'
+  );
+  if (statusFromUrl !== previousStatusFromUrl) {
+    setPreviousStatusFromUrl(statusFromUrl);
+    if (statusFromUrl === 'pending') setStatusFilter('pending');
+  }
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingVideo, setEditingVideo] = useState<Video | null>(null);
   const [previewVideo, setPreviewVideo] = useState<Video | null>(null);
@@ -55,14 +63,6 @@ function ContingutContent() {
     openDrawer,
     closeDrawer,
   } = useVideoFilters();
-
-  // Llegir paràmetre status de la URL
-  useEffect(() => {
-    const statusParam = searchParams?.get('status');
-    if (statusParam === 'pending') {
-      setStatusFilter('pending');
-    }
-  }, [searchParams]);
 
   const shouldFetchVideos = !authLoading && !!centerId;
 

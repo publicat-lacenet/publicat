@@ -39,30 +39,11 @@ export default function VideoZone({
   onAudioBlocked,
 }: VideoZoneProps) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
-  const [isShowingTitle, setIsShowingTitle] = useState(showTitle);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const titleTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const watchdogRef = useRef<NodeJS.Timeout | null>(null);
   const errorCountRef = useRef(0);
 
   const currentVideo = videos[currentIndex];
-
-  // Reset title visibility when video changes
-  useEffect(() => {
-    if (showTitle && currentVideo) {
-      setIsShowingTitle(true);
-
-      titleTimeoutRef.current = setTimeout(() => {
-        setIsShowingTitle(false);
-      }, titleDuration);
-    }
-
-    return () => {
-      if (titleTimeoutRef.current) {
-        clearTimeout(titleTimeoutRef.current);
-      }
-    };
-  }, [currentIndex, showTitle, titleDuration, currentVideo]);
 
   // Notify parent of video change
   useEffect(() => {
@@ -183,22 +164,45 @@ export default function VideoZone({
         )}
       </div>
 
-      {/* Title Overlay */}
       {showTitle && (
-        <div
-          className={`absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent transition-opacity duration-500 ${
-            isShowingTitle ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          <h2 className="text-2xl font-semibold text-white drop-shadow-lg">
-            {currentVideo.title}
-          </h2>
-          {videos.length > 1 && (
-            <p className="text-sm text-white/70 mt-1">
-              {currentIndex + 1} / {videos.length}
-            </p>
-          )}
-        </div>
+        <VideoTitle
+          key={JSON.stringify([currentIndex, currentVideo.id, titleDuration])}
+          title={currentVideo.title}
+          position={currentIndex + 1}
+          total={videos.length}
+          duration={titleDuration}
+        />
+      )}
+    </div>
+  );
+}
+
+function VideoTitle({ title, position, total, duration }: {
+  title: string;
+  position: number;
+  total: number;
+  duration: number;
+}) {
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsVisible(false), duration);
+    return () => clearTimeout(timer);
+  }, [duration]);
+
+  return (
+    <div
+      className={`absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent transition-opacity duration-500 ${
+        isVisible ? 'opacity-100' : 'opacity-0'
+      }`}
+    >
+      <h2 className="text-2xl font-semibold text-white drop-shadow-lg">
+        {title}
+      </h2>
+      {total > 1 && (
+        <p className="text-sm text-white/70 mt-1">
+          {position} / {total}
+        </p>
       )}
     </div>
   );

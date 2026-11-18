@@ -43,7 +43,7 @@ export async function GET() {
   }
 
   // SIEMPRE buscar rol en la tabla users y priorizar ese valor sobre user_metadata
-  let user_metadata = data.user.user_metadata ?? {};
+  let user_metadata: Record<string, unknown> = data.user.user_metadata ?? {};
 
   try {
     const { data: profile } = await supabase
@@ -56,9 +56,9 @@ export async function GET() {
       // Priorizar rol y center_id de la tabla users
       user_metadata = {
         ...user_metadata,
-        role: profile.role || (user_metadata as any).role,
-        center_id: profile.center_id || (user_metadata as any).center_id,
-      } as Record<string, any>;
+        role: profile.role || user_metadata.role,
+        center_id: profile.center_id || user_metadata.center_id,
+      };
     }
   } catch {
     // Silently handle error

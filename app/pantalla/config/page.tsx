@@ -81,7 +81,8 @@ export default function PantallaConfigPage() {
     }, [centerId]);
 
     useEffect(() => {
-        fetchSettings();
+        const timer = setTimeout(fetchSettings, 0);
+        return () => clearTimeout(timer);
     }, [fetchSettings]);
 
     // Update local settings

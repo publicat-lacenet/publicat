@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { Video, Clock, Megaphone, Globe, Play, Pencil, Trash2, X, MessageSquareWarning, Wrench, CalendarClock, ListVideo } from 'lucide-react';
 import { extractVimeoId } from '@/lib/vimeo/utils';
@@ -120,10 +121,12 @@ export default function VideoCard({
       {/* Thumbnail */}
       <div className="relative w-full aspect-video bg-[var(--color-light-bg)]">
         {thumbnail ? (
-          <img
+          <Image
             src={thumbnail}
+            fill
+            unoptimized
             alt={video.title}
-            className="w-full h-full object-cover"
+            className="object-cover"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">

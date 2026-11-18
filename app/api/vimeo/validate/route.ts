@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
       description: data.description || null,
     });
     
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error validating Vimeo URL:', error);
     
     return NextResponse.json(

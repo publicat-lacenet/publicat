@@ -67,7 +67,7 @@ export function useVimeoValidation() {
           error: data.error || 'Error validant el vídeo',
         });
       }
-    } catch (error) {
+    } catch {
       setState({
         status: 'error',
         videoId: null,

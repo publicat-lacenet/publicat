@@ -25,7 +25,6 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const [hasChanges, setHasChanges] = useState(false);
   const [originalSettings, setOriginalSettings] = useState<RSSSettings | null>(null);
 
   useEffect(() => {
@@ -48,16 +47,12 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
     fetchSettings();
   }, [refreshKey]);
 
-  useEffect(() => {
-    if (originalSettings) {
-      // Note: refresh_minutes excluded - disabled due to Vercel Hobby limitation
-      const changed =
-        settings.seconds_per_item !== originalSettings.seconds_per_item ||
-        settings.seconds_per_feed !== originalSettings.seconds_per_feed ||
-        settings.image_height_percent !== originalSettings.image_height_percent;
-      setHasChanges(changed);
-    }
-  }, [settings, originalSettings]);
+  // El pla de Vercel fixa la freqüència d’actualització del cron.
+  const hasChanges = originalSettings !== null && (
+    settings.seconds_per_item !== originalSettings.seconds_per_item ||
+    settings.seconds_per_feed !== originalSettings.seconds_per_feed ||
+    settings.image_height_percent !== originalSettings.image_height_percent
+  );
 
   const handleSave = async () => {
     setError(null);
@@ -83,11 +78,10 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
       }
 
       setOriginalSettings(settings);
-      setHasChanges(false);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error desant la configuració');
     } finally {
       setSaving(false);
     }

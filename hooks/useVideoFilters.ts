@@ -1,9 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
 
-interface UseVideoFiltersOptions {
-  syncWithUrl?: boolean;
-}
-
 interface UseVideoFiltersReturn {
   selectedTagIds: string[];
   selectedHashtagIds: string[];
@@ -20,7 +16,7 @@ interface UseVideoFiltersReturn {
   closeDrawer: () => void;
 }
 
-export function useVideoFilters(_options?: UseVideoFiltersOptions): UseVideoFiltersReturn {
+export function useVideoFilters(): UseVideoFiltersReturn {
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [selectedHashtagIds, setSelectedHashtagIds] = useState<string[]>([]);
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);

@@ -186,7 +186,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({
       message: 'Ordre de rotació guardat correctament',
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error updating rotation:', error);
     return NextResponse.json(
       { error: 'Error actualitzant l\'ordre de rotació' },

@@ -62,11 +62,6 @@ export default function AnnouncementZone({
     goToNextVideo();
   }, [goToNextVideo]);
 
-  const handleVideoError = useCallback((_error: Error) => {
-    // Skip to next video on error
-    goToNextVideo();
-  }, [goToNextVideo]);
-
   // No announcements - show fallback
   if (!videos.length) {
     if (!showFallback) return null;
@@ -129,7 +124,7 @@ export default function AnnouncementZone({
             background={false}
             quality={mode === 'video_360p' ? '360p' : undefined}
             onEnded={handleVideoEnd}
-            onError={handleVideoError}
+            onError={handleVideoEnd}
             onAudioBlocked={handleAudioBlocked}
             className="w-full h-full"
           />

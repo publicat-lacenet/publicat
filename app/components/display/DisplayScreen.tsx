@@ -178,6 +178,14 @@ export default function DisplayScreen({
     };
   }, []);
 
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      containerRef.current?.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }, []);
+
   // Fullscreen on F11 or click
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -192,15 +200,7 @@ export default function DisplayScreen({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
-
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      containerRef.current?.requestFullscreen?.();
-    } else {
-      document.exitFullscreen?.();
-    }
-  };
+  }, [toggleFullscreen]);
 
   // Loading state
   if (isLoading) {

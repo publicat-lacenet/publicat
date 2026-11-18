@@ -102,7 +102,7 @@ export async function PATCH(
   }
 
   // Pas 2: Posar posicions definitives
-  let updateErrors = [];
+  const updateErrors = [];
   for (const item of items) {
     const { error } = await supabase
       .from('playlist_items')

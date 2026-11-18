@@ -91,9 +91,9 @@ export function useRSSValidation() {
             errorType: data.error || 'UNKNOWN_ERROR',
           });
         }
-      } catch (error: any) {
+      } catch (error) {
         // Ignore abort errors
-        if (error.name === 'AbortError') {
+        if (error instanceof Error && error.name === 'AbortError') {
           return;
         }
 

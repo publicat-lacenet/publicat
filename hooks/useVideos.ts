@@ -27,14 +27,13 @@ export function useVideos(options: UseVideosOptions) {
   
   // Serializar filtros para comparación estable
   const filtersKey = JSON.stringify(options.filters);
-  const prevFiltersKeyRef = useRef(filtersKey);
-  const isFetchingRef = useRef(false);
+  const requestRef = useRef<AbortController | null>(null);
 
   const fetchVideos = useCallback(async () => {
-    // Evitar llamadas duplicadas
-    if (isFetchingRef.current) return;
-    isFetchingRef.current = true;
-    
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+
     setLoading(true);
     setError(null);
 
@@ -70,8 +69,9 @@ export function useVideos(options: UseVideosOptions) {
         params.append('search', filters.search);
       }
 
-      const res = await fetch(`/api/videos?${params}`);
+      const res = await fetch(`/api/videos?${params}`, { signal: controller.signal });
       const data = await res.json();
+      if (controller.signal.aborted) return;
 
       if (res.ok) {
         setVideos(data.videos);
@@ -80,24 +80,27 @@ export function useVideos(options: UseVideosOptions) {
         setError(data.error || 'Error carregant vídeos');
       }
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError('Error de connexió');
       console.error('Error fetching videos:', err);
     } finally {
-      setLoading(false);
-      isFetchingRef.current = false;
+      if (requestRef.current === controller) {
+        setLoading(false);
+        requestRef.current = null;
+      }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtersKey, options.page, options.limit]);
 
   useEffect(() => {
-    if (options.enabled === false) {
-      return;
-    }
-    
-    // Solo fetch si los filtros cambiaron realmente
-    prevFiltersKeyRef.current = filtersKey;
-    fetchVideos();
-  }, [options.enabled, fetchVideos, filtersKey]);
+    if (options.enabled === false) return;
+    const timer = setTimeout(fetchVideos, 0);
+    return () => {
+      clearTimeout(timer);
+      requestRef.current?.abort();
+      requestRef.current = null;
+    };
+  }, [options.enabled, fetchVideos]);
 
   return {
     videos,

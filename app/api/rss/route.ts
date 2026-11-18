@@ -2,6 +2,7 @@ import { createClient } from '@/utils/supabase/server';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 import Parser from 'rss-parser';
+import { extractImage } from '@/lib/rss/extract-image';
 
 const parser = new Parser({
   timeout: 10000,
@@ -10,18 +11,6 @@ const parser = new Parser({
     Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml',
   },
 });
-
-function extractImage(item: Parser.Item): string | null {
-  const anyItem = item as any;
-  if (anyItem.enclosure?.url) return anyItem.enclosure.url;
-  if (anyItem['media:content']?.['$']?.url) return anyItem['media:content']['$'].url;
-  if (anyItem['media:thumbnail']?.['$']?.url)
-    return anyItem['media:thumbnail']['$'].url;
-  const content = item.content || item.contentSnippet || '';
-  const imgMatch = content.match(/<img[^>]+src="([^"]+)"/);
-  if (imgMatch) return imgMatch[1];
-  return null;
-}
 
 // GET /api/rss - Llistar feeds RSS del centre
 export async function GET(request: NextRequest) {
@@ -84,7 +73,7 @@ export async function GET(request: NextRequest) {
     query = query.eq('is_in_rotation', true);
   }
 
-  let { data: feeds, error } = await query;
+  const { data: feeds, error } = await query;
 
   // Si es demana només en rotació, ordenar segons l'ordre de rotació
   if (onlyInRotation && centerId && feeds && feeds.length > 0) {
@@ -101,7 +90,7 @@ export async function GET(request: NextRequest) {
       );
 
       // Ordenar feeds segons la posició
-      feeds = feeds.sort((a, b) => {
+      feeds.sort((a, b) => {
         const posA = positionMap.get(a.id) ?? 999;
         const posB = positionMap.get(b.id) ?? 999;
         return posA - posB;
@@ -158,7 +147,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Obtenir ordre de rotació
-  let rotationOrder: any[] = [];
+  let rotationOrder: { feed_id: string; position: number }[] = [];
   if (centerId) {
     const { data: rotation } = await supabase
       .from('rss_rotation_order')
@@ -249,7 +238,7 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error validating feed:', error);
     return NextResponse.json(
       { error: 'No s\'ha pogut validar el feed. Assegura\'t que l\'URL és correcta.' },
@@ -337,7 +326,7 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 }
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error('Unexpected error:', error);
     return NextResponse.json(
       { error: 'Error inesperat al crear el feed' },

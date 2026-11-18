@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
+import { useEffect, useEffectEvent, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
 import Player from '@vimeo/player';
 import { extractVimeoIdAndHash } from '@/lib/vimeo';
 
@@ -58,7 +58,11 @@ const VimeoPlayer = forwardRef<VimeoPlayerHandle, VimeoPlayerProps>(({
 
   // Store callbacks in refs to avoid re-initialization
   const callbacksRef = useRef({ onReady, onPlay, onPause, onEnded, onError, onAudioBlocked, onTimeUpdate });
-  callbacksRef.current = { onReady, onPlay, onPause, onEnded, onError, onAudioBlocked, onTimeUpdate };
+  useEffect(() => {
+    callbacksRef.current = { onReady, onPlay, onPause, onEnded, onError, onAudioBlocked, onTimeUpdate };
+  }, [onReady, onPlay, onPause, onEnded, onError, onAudioBlocked, onTimeUpdate]);
+
+  const getMuted = useEffectEvent(() => muted);
 
   // Expose imperative methods
   useImperativeHandle(ref, () => ({
@@ -133,7 +137,7 @@ const VimeoPlayer = forwardRef<VimeoPlayerHandle, VimeoPlayerProps>(({
 
     const options: Record<string, unknown> = {
       autoplay,
-      muted,
+      muted: getMuted(),
       loop,
       controls,
       background,
@@ -163,16 +167,16 @@ const VimeoPlayer = forwardRef<VimeoPlayerHandle, VimeoPlayerProps>(({
         callbacksRef.current.onReady?.();
 
         // Check if autoplay with sound was blocked
-        if (autoplay && !muted) {
+        if (autoplay && !getMuted()) {
           // After a short delay, check if video is actually playing
           setTimeout(async () => {
-            if (isDestroyedRef.current || !playerRef.current) return;
+            if (isDestroyedRef.current || playerRef.current !== player || getMuted()) return;
             try {
-              const paused = await playerRef.current.getPaused();
-              if (paused && !isDestroyedRef.current && playerRef.current) {
+              const paused = await player.getPaused();
+              if (paused && !isDestroyedRef.current && playerRef.current === player && !getMuted()) {
                 // Autoplay was blocked — mute and retry playback so video starts
-                await playerRef.current.setMuted(true);
-                await playerRef.current.play().catch(() => {});
+                await player.setMuted(true);
+                await player.play().catch(() => {});
                 // Notify parent so it can show the "enable audio" button
                 callbacksRef.current.onAudioBlocked?.();
               }
@@ -268,7 +272,6 @@ const VimeoPlayer = forwardRef<VimeoPlayerHandle, VimeoPlayerProps>(({
     return () => {
       destroyPlayer();
     };
-  // Note: muted is handled separately so player doesn't recreate on mute toggle
   }, [vimeoId, vimeoHash, autoplay, loop, controls, background, volume, destroyPlayer]);
 
   // Handle muted changes without recreating player

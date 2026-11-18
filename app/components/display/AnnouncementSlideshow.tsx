@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 
 export interface SlideshowVideo {
@@ -29,32 +29,6 @@ export default function AnnouncementSlideshow({
   // [video1_frame0, video1_frame1, ..., video2_frame0, ...]
   // Si un vídeo no té frames, usar thumbnail com a frame únic (o saltar)
   const allFrames = buildFrameList(videos);
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [visible, setVisible] = useState(true);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Reiniciar índex si el nombre de frames canvia (evita out-of-bounds)
-  useEffect(() => {
-    setCurrentIndex(0);
-    setVisible(true);
-  }, [allFrames.length]);
-
-  useEffect(() => {
-    if (allFrames.length <= 1) return;
-
-    timerRef.current = setInterval(() => {
-      setVisible(false);
-      setTimeout(() => {
-        setCurrentIndex((prev) => (prev + 1) % allFrames.length);
-        setVisible(true);
-      }, 300);
-    }, intervalSeconds * 1000);
-
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [allFrames.length, intervalSeconds]);
 
   // No hi ha frames — mostrar fallback
   if (allFrames.length === 0) {
@@ -86,8 +60,38 @@ export default function AnnouncementSlideshow({
     );
   }
 
-  const safeIndex = allFrames.length > 0 ? currentIndex % allFrames.length : 0;
-  const currentFrame = allFrames[safeIndex];
+  return <SlideshowFrames key={allFrames.length} frames={allFrames} videos={videos} intervalSeconds={intervalSeconds} />;
+}
+
+function SlideshowFrames({ frames, videos, intervalSeconds }: {
+  frames: string[];
+  videos: SlideshowVideo[];
+  intervalSeconds: number;
+}) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
+  const frameCount = frames.length;
+
+  useEffect(() => {
+    if (frameCount <= 1) return;
+
+    let fadeTimer: ReturnType<typeof setTimeout> | undefined;
+    const rotationTimer = setInterval(() => {
+      setVisible(false);
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => {
+        setCurrentIndex((index) => (index + 1) % frameCount);
+        setVisible(true);
+      }, 300);
+    }, Math.max(intervalSeconds * 1000, 301));
+
+    return () => {
+      clearInterval(rotationTimer);
+      clearTimeout(fadeTimer);
+    };
+  }, [frameCount, intervalSeconds]);
+
+  const currentFrame = frames[currentIndex];
 
   return (
     <div className="relative w-full h-full bg-black overflow-hidden">

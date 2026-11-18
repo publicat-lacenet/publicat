@@ -9,8 +9,7 @@ export default function SignOutButton() {
 
     const handleSignOut = async () => {
         await supabase.auth.signOut();
-        // Forçar navegació a la pàgina principal
-        window.location.href = '/';
+        router.replace('/');
     };
 
     return (

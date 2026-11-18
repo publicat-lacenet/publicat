@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ImagePlus, Pencil, Power } from 'lucide-react';
 import Image from 'next/image';
 import Button from '@/app/components/ui/button';
@@ -35,13 +35,7 @@ export default function CentresTab() {
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Carregar centres i zones
-  useEffect(() => {
-    fetchCenters();
-    fetchZones();
-  }, []);
-
-  const fetchCenters = async () => {
+  const fetchCenters = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/centers');
       const data = await res.json();
@@ -53,9 +47,9 @@ export default function CentresTab() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchZones = async () => {
+  const fetchZones = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/zones');
       const data = await res.json();
@@ -66,7 +60,16 @@ export default function CentresTab() {
     } catch (error) {
       console.error('Error fetching zones:', error);
     }
-  };
+  }, []);
+
+  // Carregar centres i zones
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchCenters();
+      fetchZones();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchCenters, fetchZones]);
 
   const handleCreate = () => {
     setEditingCenter(null);

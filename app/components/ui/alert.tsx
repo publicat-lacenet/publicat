@@ -19,13 +19,13 @@ export function Alert({ className = '', variant = 'default', ...props }: AlertPr
   );
 }
 
-export interface AlertTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {}
+export type AlertTitleProps = React.HTMLAttributes<HTMLHeadingElement>;
 
 export function AlertTitle({ className = '', ...props }: AlertTitleProps) {
   return <h5 className={`mb-1 font-medium leading-none tracking-tight ${className}`} {...props} />;
 }
 
-export interface AlertDescriptionProps extends React.HTMLAttributes<HTMLParagraphElement> {}
+export type AlertDescriptionProps = React.HTMLAttributes<HTMLParagraphElement>;
 
 export function AlertDescription({ className = '', ...props }: AlertDescriptionProps) {
   return <div className={`text-sm [&_p]:leading-relaxed ${className}`} {...props} />;

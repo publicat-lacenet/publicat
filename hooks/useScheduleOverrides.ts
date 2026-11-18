@@ -17,13 +17,15 @@ export function useScheduleOverrides({ centerId, month }: UseScheduleOverridesOp
   const [overrides, setOverrides] = useState<ScheduleOverride[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const isFetchingRef = useRef(false);
+  const requestRef = useRef<AbortController | null>(null);
 
   const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
 
   const fetchOverrides = useCallback(async () => {
-    if (isFetchingRef.current) return;
-    isFetchingRef.current = true;
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+
     setLoading(true);
     setError(null);
 
@@ -33,8 +35,9 @@ export function useScheduleOverrides({ centerId, month }: UseScheduleOverridesOp
         month: monthKey,
       });
 
-      const res = await fetch(`/api/schedule-overrides?${params}`);
+      const res = await fetch(`/api/schedule-overrides?${params}`, { signal: controller.signal });
       const data = await res.json();
+      if (controller.signal.aborted) return;
 
       if (res.ok) {
         setOverrides(data.overrides);
@@ -42,15 +45,23 @@ export function useScheduleOverrides({ centerId, month }: UseScheduleOverridesOp
         setError(data.error || 'Error carregant les programacions');
       }
     } catch {
+      if (controller.signal.aborted) return;
       setError('Error de connexió');
     } finally {
-      setLoading(false);
-      isFetchingRef.current = false;
+      if (requestRef.current === controller) {
+        setLoading(false);
+        requestRef.current = null;
+      }
     }
   }, [centerId, monthKey]);
 
   useEffect(() => {
-    fetchOverrides();
+    const timer = setTimeout(fetchOverrides, 0);
+    return () => {
+      clearTimeout(timer);
+      requestRef.current?.abort();
+      requestRef.current = null;
+    };
   }, [fetchOverrides]);
 
   const upsertDates = useCallback(async (playlistId: string, dates: string[]) => {

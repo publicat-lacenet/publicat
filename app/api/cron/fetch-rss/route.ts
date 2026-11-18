@@ -1,6 +1,7 @@
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 import Parser from 'rss-parser';
+import { extractImage } from '@/lib/rss/extract-image';
 import { processMediaCleanupJobs } from '@/lib/media-cleanup';
 
 const parser = new Parser({
@@ -11,26 +12,8 @@ const parser = new Parser({
   },
 });
 
-type RssItemWithMedia = Parser.Item & {
-  enclosure?: { url?: string };
-  'media:content'?: { '$'?: { url?: string } };
-  'media:thumbnail'?: { '$'?: { url?: string } };
-};
-
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Error desconegut';
-}
-
-function extractImage(item: Parser.Item): string | null {
-  const mediaItem = item as RssItemWithMedia;
-  if (mediaItem.enclosure?.url) return mediaItem.enclosure.url;
-  if (mediaItem['media:content']?.['$']?.url) return mediaItem['media:content']['$'].url;
-  if (mediaItem['media:thumbnail']?.['$']?.url)
-    return mediaItem['media:thumbnail']['$'].url;
-  const content = item.content || item.contentSnippet || '';
-  const imgMatch = content.match(/<img[^>]+src="([^"]+)"/);
-  if (imgMatch) return imgMatch[1];
-  return null;
 }
 
 // GET /api/cron/fetch-rss - Cron job per actualitzar feeds RSS

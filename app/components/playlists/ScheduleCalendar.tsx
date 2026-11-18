@@ -9,9 +9,7 @@ import {
   eachDayOfInterval,
   format,
   isSameMonth,
-  isSameDay,
   isToday,
-  isBefore,
   addMonths,
   subMonths,
 } from 'date-fns';
@@ -125,8 +123,8 @@ export default function ScheduleCalendar({
       await upsertDates(playlistId, Array.from(selectedDates));
       setSelectedDates(new Set());
       setRangeStart(null);
-    } catch (err: any) {
-      setActionError(err.message);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Error programant les dates');
     } finally {
       setSaving(false);
     }
@@ -148,8 +146,8 @@ export default function ScheduleCalendar({
       await deleteDates(datesToRemove);
       setSelectedDates(new Set());
       setRangeStart(null);
-    } catch (err: any) {
-      setActionError(err.message);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Error eliminant les programacions');
     } finally {
       setSaving(false);
     }

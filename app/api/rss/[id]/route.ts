@@ -146,7 +146,14 @@ export async function PATCH(
   const { name, url, is_active, is_in_rotation } = body;
 
   // Preparar actualització
-  const updateData: Record<string, any> = {};
+  const updateData: {
+    name?: string;
+    url?: string;
+    error_count?: number;
+    last_error?: string | null;
+    is_active?: boolean;
+    is_in_rotation?: boolean;
+  } = {};
 
   if (name !== undefined) {
     if (name.trim() === '') {

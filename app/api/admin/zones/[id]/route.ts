@@ -41,7 +41,7 @@ export async function PATCH(
   const body = await request.json();
   const { name, is_active } = body;
 
-  const updates: any = {};
+  const updates: { name?: string; is_active?: boolean } = {};
   if (name !== undefined) {
     if (name.trim().length < 2) {
       return NextResponse.json(

@@ -41,7 +41,6 @@ export default function RSSZone({
 
   const itemIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const feedIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const feedStartTimeRef = useRef<number>(Date.now());
 
   // Fetch RSS feeds
   const fetchFeeds = useCallback(async () => {
@@ -76,12 +75,15 @@ export default function RSSZone({
 
   // Initial fetch
   useEffect(() => {
-    fetchFeeds();
+    const initialFetch = setTimeout(fetchFeeds, 0);
 
     // Refresh feeds every 5 minutes
     const refreshInterval = setInterval(fetchFeeds, 5 * 60 * 1000);
 
-    return () => clearInterval(refreshInterval);
+    return () => {
+      clearTimeout(initialFetch);
+      clearInterval(refreshInterval);
+    };
   }, [fetchFeeds]);
 
   // Item rotation
@@ -114,7 +116,6 @@ export default function RSSZone({
   useEffect(() => {
     if (feeds.length <= 1) return;
 
-    feedStartTimeRef.current = Date.now();
 
     feedIntervalRef.current = setInterval(() => {
       setIsTransitioning(true);
@@ -126,7 +127,6 @@ export default function RSSZone({
         });
         setCurrentItemIndex(0);
         setIsTransitioning(false);
-        feedStartTimeRef.current = Date.now();
       }, 300);
     }, secondsPerFeed * 1000);
 

@@ -17,7 +17,6 @@ export interface VimeoMetadata {
 }
 
 export default function VideoUploader({ onUploadComplete, onError, onStatusChange }: VideoUploaderProps) {
-  const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<'idle' | 'uploading' | 'processing' | 'complete'>('idle');
   const [fileName, setFileName] = useState('');
@@ -50,7 +49,6 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
     
     setFileName(file.name);
     fileRef.current = file;
-    setUploading(true);
     updateStatus('uploading');
     setProgress(0);
     
@@ -85,7 +83,6 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
         onError: (error) => {
           console.error('Error durant la pujada:', error);
           onError('Error pujant el vídeo. Si us plau, torna-ho a intentar.');
-          setUploading(false);
           updateStatus('idle');
         },
         onProgress: (bytesUploaded, bytesTotal) => {
@@ -107,7 +104,6 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
     } catch (error: unknown) {
       console.error('Error:', error);
       onError(error instanceof Error ? error.message : 'Error inesperat');
-      setUploading(false);
       updateStatus('idle');
     }
   };
@@ -119,7 +115,6 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
     const poll = async (): Promise<void> => {
       if (attempts >= maxAttempts) {
         onError('Timeout: el vídeo està trigant massa a processar-se');
-        setUploading(false);
         updateStatus('idle');
         return;
       }
@@ -148,7 +143,6 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
           onUploadComplete(vimeoUrl, metadata, fileRef.current);
 
           updateStatus('complete');
-          setUploading(false);
 
         } else {
           // Encara processant, retry en 5 segons
@@ -171,7 +165,6 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
       uploadRef.current.abort();
       uploadRef.current = null;
     }
-    setUploading(false);
     updateStatus('idle');
     setProgress(0);
   };

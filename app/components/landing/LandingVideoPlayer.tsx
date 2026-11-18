@@ -46,11 +46,13 @@ export default function LandingVideoPlayer() {
     fetchPlaylist();
   }, []);
 
+  const videoCount = data?.videos.length ?? 0;
+
   // Handle video end - move to next video (loop)
   const handleVideoEnd = useCallback(() => {
-    if (!data?.videos.length) return;
-    setCurrentIndex((prev) => (prev + 1) % data.videos.length);
-  }, [data?.videos.length]);
+    if (videoCount === 0) return;
+    setCurrentIndex((prev) => (prev + 1) % videoCount);
+  }, [videoCount]);
 
   // Handle video error
   const handleVideoError = useCallback(() => {

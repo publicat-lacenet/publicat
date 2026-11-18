@@ -73,7 +73,8 @@ export default function UsuarisPage() {
   }, [roleFilter, statusFilter, search])
 
   useEffect(() => {
-    fetchUsers()
+    const timer = setTimeout(fetchUsers, 0)
+    return () => clearTimeout(timer)
   }, [fetchUsers])
 
   const handleCreate = () => {

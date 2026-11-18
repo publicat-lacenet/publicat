@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
+import { useState, useCallback } from 'react';
 import Modal from '@/app/components/ui/Modal';
 import { useRSSValidation } from '@/hooks/useRSSValidation';
 import { formatDistanceToNow } from 'date-fns';
@@ -14,37 +15,25 @@ interface RSSFeedFormModalProps {
   initialData?: RSSFeed | null;
 }
 
-export default function RSSFeedFormModal({
+export default function RSSFeedFormModal(props: RSSFeedFormModalProps) {
+  if (!props.isOpen) return null;
+  return <RSSFeedForm key={props.initialData?.id ?? 'new'} {...props} />;
+}
+
+function RSSFeedForm({
   isOpen,
   onClose,
   onSuccess,
   initialData,
 }: RSSFeedFormModalProps) {
   const isEditing = !!initialData;
-  const { state: validationState, validate, reset: resetValidation } = useRSSValidation();
+  const { state: validationState, validate } = useRSSValidation();
 
-  const [name, setName] = useState('');
-  const [url, setUrl] = useState('');
-  const [isInRotation, setIsInRotation] = useState(true);
+  const [name, setName] = useState(initialData?.name ?? '');
+  const [url, setUrl] = useState(initialData?.url ?? '');
+  const [isInRotation, setIsInRotation] = useState(initialData?.is_in_rotation ?? true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Reset form when modal opens/closes or initialData changes
-  useEffect(() => {
-    if (isOpen) {
-      if (initialData) {
-        setName(initialData.name);
-        setUrl(initialData.url);
-        setIsInRotation(initialData.is_in_rotation);
-      } else {
-        setName('');
-        setUrl('');
-        setIsInRotation(true);
-      }
-      setError(null);
-      resetValidation();
-    }
-  }, [isOpen, initialData, resetValidation]);
 
   // Validate URL when it changes (only for new feeds or changed URLs)
   const handleUrlChange = useCallback(
@@ -57,12 +46,10 @@ export default function RSSFeedFormModal({
     [isEditing, initialData?.url, validate]
   );
 
-  // Auto-fill name from feed title when creating
-  useEffect(() => {
-    if (!isEditing && validationState.status === 'valid' && validationState.feedTitle && !name) {
-      setName(validationState.feedTitle);
-    }
-  }, [isEditing, validationState.status, validationState.feedTitle, name]);
+  // Conservar el títol suggerit encara que l’URL es torni a editar.
+  if (!isEditing && validationState.status === 'valid' && validationState.feedTitle && !name) {
+    setName(validationState.feedTitle);
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,9 +102,9 @@ export default function RSSFeedFormModal({
       }
 
       onSuccess();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error saving feed:', err);
-      setError(err.message);
+      setError(err instanceof Error ? err.message : 'Error desant el feed');
     } finally {
       setSaving(false);
     }
@@ -226,12 +213,15 @@ export default function RSSFeedFormModal({
                     className="flex items-start gap-3 p-2 bg-white rounded border border-gray-100"
                   >
                     {item.image_url && (
-                      <img
+                      <Image
                         src={item.image_url}
+                        width={64}
+                        height={48}
+                        unoptimized
                         alt=""
                         className="w-16 h-12 object-cover rounded flex-shrink-0"
                         onError={e => {
-                          (e.target as HTMLImageElement).style.display = 'none';
+                          e.currentTarget.style.display = 'none';
                         }}
                       />
                     )}

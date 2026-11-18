@@ -87,10 +87,16 @@ test('failed cleanup is queued only within this video prefix',async()=>{
 test('slideshow keeps thumbnail without frames and falls back when a capture fails',()=>{
   const jsx=(type,props)=>({type,props});
   const slideshow=load('app/components/display/AnnouncementSlideshow.tsx',{
-    react:{useState:value=>[value,()=>{}],useEffect:()=>{},useRef:value=>({current:value})},
+    react:{useState:value=>[value,()=>{}],useEffect:()=>{}},
     'react/jsx-runtime':{jsx,jsxs:jsx},'next/image':{default:()=>null},
   }).default;
-  function image(tree){if(!tree)return null;if(Array.isArray(tree))return tree.map(image).find(Boolean);if(tree.type==='img')return tree;return image(tree.props?.children);}
+  function image(tree) {
+    if (!tree) return null;
+    if (Array.isArray(tree)) return tree.map(image).find(Boolean);
+    if (typeof tree.type === 'function') return image(tree.type(tree.props));
+    if (tree.type === 'img') return tree;
+    return image(tree.props?.children);
+  }
   const thumbnail='https://example.test/thumbnail.jpg';
   const legacy=image(slideshow({videos:[{id:'a',title:'old',frames_urls:[],thumbnail_url:thumbnail}]}));
   assert.equal(legacy.props.src,thumbnail);

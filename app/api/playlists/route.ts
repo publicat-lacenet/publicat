@@ -85,7 +85,7 @@ export async function GET(request: NextRequest) {
   );
 
   // Obtenir llistes globals si es demana i no és editor_alumne
-  let globalPlaylists: any[] = [];
+  let globalPlaylists: (NonNullable<typeof playlists>[number] & { video_count: number })[] = [];
   if (includeGlobal && role !== 'editor_alumne') {
     const { data: globals } = await supabase
       .from('playlists')
@@ -237,7 +237,7 @@ export async function POST(request: NextRequest) {
       message: 'Llista creada correctament',
     }, { status: 201 });
 
-  } catch (error: any) {
+  } catch (error) {
     console.error('Unexpected error:', error);
     return NextResponse.json(
       { error: 'Error inesperat al crear la llista' },

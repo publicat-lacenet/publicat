@@ -80,16 +80,17 @@ export default function RSSRotationOrder({ refreshKey = 0 }: RSSRotationOrderPro
         (f: RSSFeed) => !rotationFeedIds.includes(f.id)
       );
       setNotInRotation(feedsNotInRotation);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error fetching data:', err);
-      setError(err.message);
+      setError(err instanceof Error ? err.message : 'Error carregant les dades');
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchData();
+    const timer = setTimeout(fetchData, 0);
+    return () => clearTimeout(timer);
   }, [fetchData, refreshKey]);
 
   const handleDragEnd = async (event: DragEndEvent) => {
@@ -125,9 +126,9 @@ export default function RSSRotationOrder({ refreshKey = 0 }: RSSRotationOrderPro
         const data = await res.json();
         throw new Error(data.error || "Error guardant l'ordre");
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error saving rotation:', err);
-      setError(err.message);
+      setError(err instanceof Error ? err.message : 'Error desant l’ordre de rotació');
       // Revert on error
       fetchData();
     } finally {

@@ -98,7 +98,8 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
   }, [playlistId]);
 
   useEffect(() => {
-    fetchPlaylistDetails();
+    const timer = setTimeout(fetchPlaylistDetails, 0);
+    return () => clearTimeout(timer);
   }, [fetchPlaylistDetails]);
 
   // Determine if user can edit this playlist

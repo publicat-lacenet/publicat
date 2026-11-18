@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState, useEffect, useCallback } from 'react';
 import { Search, Filter, X, Video } from 'lucide-react';
 import Modal from '@/app/components/ui/Modal';
@@ -112,9 +113,9 @@ export default function AddVideosModal({
         (v: Video) => !existingSet.has(v.id)
       );
       setVideos(availableVideos);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error fetching videos:', err);
-      setError(err.message);
+      setError(err instanceof Error ? err.message : 'Error carregant els vídeos');
     } finally {
       setLoading(false);
     }
@@ -128,18 +129,10 @@ export default function AddVideosModal({
     selectedCenterId,
   ]);
 
-  useEffect(() => {
-    if (isOpen) {
-      fetchVideos();
-    }
-  }, [isOpen, fetchVideos]);
-
-  // Debounce search
+  // Cancel·lar la cerca programada si es tanca el modal o canvien els filtres.
   useEffect(() => {
     if (!isOpen) return;
-    const timer = setTimeout(() => {
-      fetchVideos();
-    }, 300);
+    const timer = setTimeout(fetchVideos, search ? 300 : 0);
     return () => clearTimeout(timer);
   }, [search, isOpen, fetchVideos]);
 
@@ -179,9 +172,9 @@ export default function AddVideosModal({
 
       setSelectedIds(new Set());
       onVideosAdded();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error adding videos:', err);
-      alert(err.message);
+      alert(err instanceof Error ? err.message : 'Error afegint els vídeos');
     } finally {
       setAdding(false);
     }
@@ -352,8 +345,11 @@ export default function AddVideosModal({
                   {/* Thumbnail */}
                   <div className="w-16 h-10 flex-shrink-0 bg-[var(--color-light-bg)] rounded overflow-hidden">
                     {video.thumbnail_url ? (
-                      <img
+                      <Image
                         src={video.thumbnail_url}
+                        width={64}
+                        height={40}
+                        unoptimized
                         alt={video.title}
                         className="w-full h-full object-cover"
                       />
