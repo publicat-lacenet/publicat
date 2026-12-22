@@ -1,3 +1,4 @@
+import { isTutorialVideo } from '@/lib/tutorials';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 
@@ -43,6 +44,9 @@ export async function GET(
   }
 
   const { videoId } = await params;
+  if (!/^[1-9]\d*$/.test(videoId) || isTutorialVideo(videoId)) {
+    return NextResponse.json({ error: 'Vídeo no trobat' }, { status: 404 });
+  }
 
   try {
     const response = await fetch(`https://api.vimeo.com/videos/${videoId}`, {

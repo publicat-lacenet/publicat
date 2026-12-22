@@ -32,6 +32,7 @@ La navegacio ha de mantenir-se coherent amb `app/components/layout/AppSidebar.ts
 
 ### Llistes
 
+- «Vídeo tutorial» obre Vimeo en una pestanya nova. Només els administradors globals i el professorat editor actius tenen accés al tutorial de l’Enric. L’alumnat editor amb llistes editables necessitarà un tutorial propi.
 - Llista permanent, llistes per dia de la setmana, llistes amb calendari, Anuncis i globals.
 - Afegir, treure i reordenar videos.
 - Selector de mode habitual (`permanent` o `weekday`) i calendari amb `schedule_overrides`.

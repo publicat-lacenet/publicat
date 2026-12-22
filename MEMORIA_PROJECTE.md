@@ -210,3 +210,8 @@ Decisió de producte implementada:
 - Versió preparada en una còpia aïllada de main (46d02aa) amb les rutes, el menú, el control de rols, l’arxivament diari i les descàrregues. La font Inter llatina del PDF es distribueix amb la llicència OFL.
 - Verificades en lectura les dues migracions de ZOOM ja aplicades i el bucket privat. La còpia de publicació no inclou les cinc migracions independents de permisos, Vimeo i RSS que també consten a Supabase. No s’ha modificat la base de dades ni s’ha executat el cron durant aquesta integració.
 - Han passat les 15 proves de la còpia aïllada, el lint i la compilació de producció.
+
+## Tutorial de Llistes — 2026-12-22
+
+- Vídeo de l’Enric (5 min 16 s) publicat com a ocult a Vimeo, fora del catàleg dels centres. El botó i la ruta GET /api/tutorials/llistes comproven al servidor el perfil actiu de public.users. Només admin_global i editor_profe tenen accés a aquesta versió. Vimeo permet tornar a compartir l’enllaç ocult.
+- Per afegir versions, cal registrar la secció, els rols i l’ID a lib/tutorials.ts. Per a editor_alumne cal un vídeo propi i almenys una llista activa del seu centre editable per alumnes. L’enllaç es resol en fer clic i no es desa al repositori. La consulta d’estat de pujades exclou els tutorials.
