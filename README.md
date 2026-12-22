@@ -27,6 +27,7 @@ El projecte ja disposa dels blocs principals implementats:
 - Mode pantalla/display amb vídeo principal, anuncis, ticker i RSS.
 - Gestió de feeds RSS, configuració i ordre de rotació.
 - ZOOM del mes amb seqüències didàctiques, materials i arxiu.
+- [Recursos de Lacenet](docs/ui/recursos.md), una biblioteca global de materials i tutorials amb filtres, descàrregues i gestió de categories.
 - Landing pública amb playlist global.
 - Gestió d'usuaris del centre per part d'editors professor.
 

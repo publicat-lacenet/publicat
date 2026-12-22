@@ -7,7 +7,7 @@ import { useAuth } from '@/utils/supabase/useAuth';
 import { useState, useEffect } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { Badge } from '@/app/components/ui/badge';
-import { Monitor, Video, ListVideo, Rss, Users, Settings, User, Search, type LucideIcon } from 'lucide-react';
+import { Monitor, Video, ListVideo, Rss, Users, Settings, User, Search, LibraryBig, type LucideIcon } from 'lucide-react';
 
 interface SidebarItem {
   id: string;
@@ -22,6 +22,7 @@ const sidebarItems: SidebarItem[] = [
   { id: 'contingut', icon: Video, label: 'Contingut', href: '/contingut', roles: ['editor_profe', 'editor_alumne', 'admin_global'], showBadge: true },
   { id: 'llistes', icon: ListVideo, label: 'Llistes', href: '/llistes', roles: ['editor_profe', 'editor_alumne', 'admin_global'] },
   { id: 'zoom', icon: Search, label: 'ZOOM del mes', href: '/zoom', roles: ['editor_profe', 'editor_alumne', 'admin_global'] },
+  { id: 'recursos', icon: LibraryBig, label: 'Recursos', href: '/recursos', roles: ['editor_profe', 'editor_alumne', 'admin_global'] },
   { id: 'visor', icon: Monitor, label: 'Visor', href: '/pantalla/config' },
   { id: 'rss', icon: Rss, label: 'RSS', href: '/rss', roles: ['editor_profe', 'admin_global'] },
   { id: 'usuaris', icon: Users, label: 'Usuaris', href: '/usuaris', roles: ['editor_profe', 'admin_global'] },

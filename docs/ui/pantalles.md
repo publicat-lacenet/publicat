@@ -7,6 +7,7 @@ Resum curt i viu de les pantalles principals. Els documents UI llargs antics s'h
 - **Contingut** (`/contingut`): gestio i revisio de videos.
 - **Llistes** (`/llistes`): mode habitual, playlists, items i calendari.
 - **ZOOM del mes** (`/zoom`) amb la proposta destacada, altres activitats vigents i l’arxiu.
+- **[Recursos](recursos.md)** (`/recursos`) biblioteca de Lacenet amb categories a Administració → Recursos.
 - **Visor/Pantalla** (`/visor`, `/pantalla`): previsualitzacio i mode display.
 - **RSS** (`/rss`): feeds, configuracio i rotacio.
 - **Usuaris** (`/usuaris`): gestio d'usuaris del centre.

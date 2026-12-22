@@ -83,6 +83,10 @@ Restriccions:
 - No pot crear, editar ni eliminar contingut.
 - No pot gestionar usuaris, RSS, llistes ni configuracio.
 
+## Recursos de Lacenet
+
+La [biblioteca de Lacenet](ui/recursos.md) és comuna als centres. Només `admin_global` modifica els recursos i les categories i pot veure materials ocults o de categories inactives. El professorat consulta tot el que està publicat en categories actives. L’alumnat només hi veu els recursos per a tothom. El tutorial de Llistes queda reservat al professorat i l’administració. El rol `display`, els perfils inactius i els visitants no hi tenen accés. L’API comprova també el permís per a cada portada, fitxer i descàrrega.
+
 ## Convidats temporals
 
 Les taules de guest access existeixen, pero `guest_access_links` esta tancada per RLS sense policies visibles a data 2026-07-09. Tracta el rol convidat com a funcionalitat pendent fins que hi hagi API/UI/policies actives.

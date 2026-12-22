@@ -549,3 +549,14 @@ El 22 de desembre de 2026 s’ha confirmat que `zoom-materials` és privat. Les 
 - Revisar i documentar les policies de Storage per `announcement-frames` o moure la pujada a un endpoint server-side.
 - Actualitzar `docs/storage.md` perquè no parli només de buckets antics o opcionals.
 - Alinear documents històrics o marcar-los clarament com a no canònics.
+
+## Recursos de Lacenet — 2026-12-22
+
+La [migració 20261222132022](../supabase/migrations/20261222132022_resource_library.sql) crea quatre taules amb RLS i sense accés directe per a `anon` ni `authenticated`.
+
+- `resource_categories` ordena i activa les categories de la biblioteca global.
+- `resources.category_id` referencia la categoria. `item` conté la fitxa JSON, l’autoria, la visibilitat, el format i les referències privades. Els tutorials són exclusius per a professorat i administració.
+- `resource_revision` serialitza l’edició del catàleg per evitar sobreescriptures.
+- `resource_uploads` registra el titular, tipus, mida, ruta i estat de cada fitxer o portada. Les referències a Storage es validen a la transacció d’escriptura.
+
+Les funcions `resource_library_read` i `resource_library_write` utilitzen permisos de l’invocador i només són accessibles a l’API amb el rol de servei. L’API determina l’actor a partir de Supabase Auth. Les funcions en tornen a verificar el perfil actiu i el rol a `public.users`. No hi ha relacions amb les taules de ZOOM.

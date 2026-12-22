@@ -42,14 +42,14 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   // Protegir rutas que requereixen autenticació
-  const protectedPaths = ['/admin', '/dashboard', '/visor', '/contingut', '/llistes', '/zoom', '/rss', '/usuaris', '/perfil'];
+  const protectedPaths = ['/admin', '/dashboard', '/visor', '/contingut', '/llistes', '/zoom', '/recursos', '/rss', '/usuaris', '/perfil'];
   const isProtectedPath = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path));
 
   if (isProtectedPath && !user) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  if (user && request.nextUrl.pathname.startsWith('/zoom')) {
+  if (user && (request.nextUrl.pathname.startsWith('/zoom') || request.nextUrl.pathname.startsWith('/recursos'))) {
     const { data: profile } = await supabase
       .from('users')
       .select('role, is_active')
@@ -99,6 +99,7 @@ export const config = {
     '/contingut/:path*',
     '/llistes/:path*',
     '/zoom/:path*',
+    '/recursos/:path*',
     '/rss/:path*',
     '/usuaris/:path*',
     '/perfil/:path*',

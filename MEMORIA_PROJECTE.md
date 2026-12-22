@@ -215,3 +215,10 @@ Decisió de producte implementada:
 
 - Vídeo de l’Enric (5 min 16 s) publicat com a ocult a Vimeo, fora del catàleg dels centres. El botó i la ruta GET /api/tutorials/llistes comproven al servidor el perfil actiu de public.users. Només admin_global i editor_profe tenen accés a aquesta versió. Vimeo permet tornar a compartir l’enllaç ocult.
 - Per afegir versions, cal registrar la secció, els rols i l’ID a lib/tutorials.ts. Per a editor_alumne cal un vídeo propi i almenys una llista activa del seu centre editable per alumnes. L’enllaç es resol en fer clic i no es desa al repositori. La consulta d’estat de pujades exclou els tutorials.
+
+## Biblioteca de Recursos compartida — 2026-12-22
+
+- Publicació preparada des de la main de GitHub `abf6b19` en una còpia neta. El checkout sincronitzat té canvis independents i la referència invàlida `refs/codex/desktop.ini`. No s’ha modificat aquesta referència. [Guia del mòdul](docs/ui/recursos.md).
+- Migració `20261222132022` aplicada en solitari al projecte enllaçat de Lacenet des d’una còpia aïllada amb les 49 versions aplicades. Verificades 50 coincidències i simulació final sense pendents. Les migracions locals independents `20261222101256` i `20261222101305` no s’han aplicat. Per a futures operacions cal contrastar sempre tot l’historial, ja que la branca publicada no conté totes les versions remotes.
+- Les quatre taules tenen RLS. Les dues RPC només són per al servidor. En lectura, set categories per als tres rols lectors, tutorial de Llistes visible per a professorat i administració, cap recurs per a alumnat i cap accés per a pantalles. Verificat el rebuig anònim, la pujada signada, lectura parcial i retirada del PDF sintètic privat.
+- Verificacions amb PGlite i dobles de serveis. Lint, 25 proves i compilació de la còpia aïllada correctes. Catàleg de desenvolupament separat, sense trasllat de materials locals. No s’han creat vídeos a Vimeo ni modificat ZOOM.

@@ -53,3 +53,9 @@ La decisió pendent descrita més amunt es resol amb `POST /api/videos/[id]/fram
 Límits: 30 captures, 640x360, 128 KiB per JPEG. La persistència comprova que el vídeo no ha canviat i neteja lots fallits o substituïts del mateix vídeo. Errors visibles al formulari; miniatura quan no hi ha captures o quan una captura falla. No hi ha generació retrospectiva ni eliminació d'anuncis antics. La prova de pujada completa autenticada queda pendent d'un anunci nou d'un usuari després del desplegament autoritzat.
 
 La verificació de juliol del principi és històrica: el projecte té també el bucket privat `zoom-materials`, verificat l'1 d'octubre. Les captures eren 0 abans de la reparació. Vegeu MEMORIA_PROJECTE.md i docs/revisio-2026-10-01.md per evidències i estat de desplegament.
+
+## Recursos de Lacenet — 2026-12-22
+
+Contenidor privat `resources`, 50 MiB per objecte, tipus MIME restringits. Només administració pot demanar un tiquet a `POST /api/recursos/uploads`. La pujada signada va directament a Storage amb una ruta nova. Es comproven el titular, la caducitat, la mida, el format i la capçalera del contingut abans de vincular el fitxer. Cada consulta autoritzada de la portada o del fitxer genera un enllaç temporal de cinc minuts.
+
+Els canvis de catàleg retiren els fitxers substituïts i eliminen en lots de deu els que estan retirats o abandonats quan ja fa més d’un dia que ha caducat el tiquet. La neteja es reprèn a la propera edició. No es modifica el cron ni l’emmagatzematge de ZOOM.

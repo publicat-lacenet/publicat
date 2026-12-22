@@ -37,6 +37,10 @@ export async function GET(
     if (!match || match[1] !== videoId || video.privacy?.view !== 'unlisted' || video.status !== 'available') {
       return unavailable()
     }
+    if (_request && new URL(_request.url).searchParams.has('player')) {
+      const hash = new URL(video.link).pathname.split('/')[2]
+      return NextResponse.json({ player: 'https://player.vimeo.com/video/' + videoId + '?h=' + hash }, { headers })
+    }
     return NextResponse.redirect(video.link, { status: 307, headers })
   } catch {
     return unavailable()
