@@ -6,6 +6,7 @@ Resum curt i viu de les pantalles principals. Els documents UI llargs antics s'h
 
 - **Contingut** (`/contingut`): gestio i revisio de videos.
 - **Llistes** (`/llistes`): mode habitual, playlists, items i calendari.
+- **ZOOM del mes** (`/zoom`) amb la proposta destacada, altres activitats vigents i l’arxiu.
 - **Visor/Pantalla** (`/visor`, `/pantalla`): previsualitzacio i mode display.
 - **RSS** (`/rss`): feeds, configuracio i rotacio.
 - **Usuaris** (`/usuaris`): gestio d'usuaris del centre.
@@ -50,6 +51,18 @@ La navegacio ha de mantenir-se coherent amb `app/components/layout/AppSidebar.ts
 - Veure estat/errors.
 - Configurar intervals i altura d'imatge.
 - Reordenar rotacio.
+
+### ZOOM del mes
+
+- `/zoom`: proposta destacada, altres propostes vigents i estat buit amb accés a l'arxiu.
+- A la targeta destacada i a la capçalera de la fitxa, la portada ocupa el 40 % de l'amplada i el text el 60 %. En mòbil, la portada queda damunt del text. La imatge es mostra sencera, sense ampliar-la i amb una alçada màxima de 300 px.
+- L'editor recomana una portada de 1280 × 720 px (16:9). Abans de pujar-la, comprova que el costat llarg tingui almenys 800 px i el curt 450 px. Si és massa petita, indica les dimensions del fitxer seleccionat.
+- `/zoom/arxiu`: cerca textual i filtres per any, mes, etiqueta global i nivell.
+- `/zoom/[id]`: fitxa pedagògica, materials agrupats, descàrregues individuals i indicador d'arxivada. La fitxa i el PDF mostren el resum i només els apartats opcionals amb text. Els títols dels apartats pedagògics utilitzen el turquesa fosc `#0F7F7B`.
+- L'editor demana títol, mes, nivell educatiu, resum i almenys una etiqueta. El subtítol, els objectius, les activitats i les recomanacions són opcionals. La portada és necessària per publicar.
+- `/zoom/nova` i `/zoom/[id]/editar`: gestió exclusiva de l'`admin_global`, incloent portada, publicació, destacada i materials ordenables.
+- El ZIP complet inclou la fitxa PDF, portada i fitxers pujats; els vídeos i enllaços externs es documenten com a enllaços dins del PDF.
+- El rol `display` no veu l'entrada del menú ni pot accedir a les rutes.
 
 ### Usuaris
 

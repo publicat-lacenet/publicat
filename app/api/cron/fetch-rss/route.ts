@@ -4,6 +4,8 @@ import Parser from 'rss-parser';
 import { extractImage } from '@/lib/rss/extract-image';
 import { processMediaCleanupJobs } from '@/lib/media-cleanup';
 
+import { processZoomLifecycle } from '@/lib/zoom/cleanup';
+
 const parser = new Parser({
   timeout: 10000,
   headers: {
@@ -60,6 +62,12 @@ export async function GET(request: NextRequest) {
       pending: 0,
       errors: [] as string[],
     },
+    zoom: {
+      archived: 0,
+      abandoned_uploads: 0,
+      deleted_sequences: 0,
+      errors: [] as string[],
+    },
   };
 
   try {
@@ -83,6 +91,14 @@ export async function GET(request: NextRequest) {
       const message = getErrorMessage(cleanupError);
       results.media_cleanup.errors.push(message);
       console.error('Error processant la neteja de recursos externs:', message);
+    }
+
+    try {
+      results.zoom = await processZoomLifecycle(supabaseAdmin);
+    } catch (zoomError) {
+      const message = getErrorMessage(zoomError);
+      results.zoom.errors.push(message);
+      console.error('Error processant el cicle de vida de ZOOM:', message);
     }
 
     // Obtenir tots els feeds actius amb error_count < 5

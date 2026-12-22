@@ -327,6 +327,71 @@ videos:
   created_at timestamptz not null
   updated_at timestamptz not null
 
+zoom_materials:
+  id uuid not null
+  sequence_id uuid not null
+  category text not null
+  source_kind text not null
+  video_id uuid
+  external_url text
+  storage_path text
+  original_file_name text
+  mime_type text
+  size_bytes int8
+  upload_status text not null
+  title text not null
+  description text
+  position int4 not null
+  created_at timestamptz not null
+  updated_at timestamptz not null
+
+zoom_pending_uploads:
+  id uuid not null
+  sequence_id uuid not null
+  material_id uuid
+  upload_kind text not null
+  storage_path text not null
+  previous_storage_path text
+  original_file_name text not null
+  mime_type text not null
+  size_bytes int8 not null
+  created_by_user_id uuid not null
+  expires_at timestamptz not null
+  completed_at timestamptz
+  created_at timestamptz not null
+
+zoom_sequence_tags:
+  sequence_id uuid not null
+  tag_id uuid not null
+
+zoom_sequences:
+  id uuid not null
+  title text not null
+  subtitle text
+  summary text not null
+  context_text text
+  objectives_text text
+  activities_text text
+  recommendations_text text
+  duration_text text
+  publication_month date not null
+  starts_on date not null
+  ends_on date not null
+  education_level text not null
+  status text not null
+  published_at timestamptz
+  is_featured bool not null
+  cover_storage_path text
+  cover_file_name text
+  cover_mime_type text
+  cover_size_bytes int8
+  cover_upload_status text not null
+  created_by_user_id uuid not null
+  deleted_at timestamptz
+  storage_deleted_at timestamptz
+  created_at timestamptz not null
+  updated_at timestamptz not null
+
 zones:
   id uuid not null
   name text not null
@@ -370,6 +435,14 @@ zones:
 - `rss_items`: items importats de cada feed.
 - `rss_center_settings`: configuració RSS per centre.
 - `rss_rotation_order`: ordre de rotació de feeds per centre.
+
+### ZOOM del mes
+
+- `zoom_sequences`: contingut pedagògic mensual, estat editorial, portada privada i baixa lògica.
+- La [migració 20261222094419](../supabase/migrations/20261222094419_simplify_zoom_sequence_fields.sql) conserva el títol i el resum obligatoris i no buits. Els objectius, les activitats i les recomanacions admeten NULL. L'aplicació conserva `context_text` i `duration_text` només com a dades històriques, sense consultar-les ni actualitzar-les.
+- `zoom_sequence_tags`: classificació amb les etiquetes globals existents.
+- `zoom_materials`: vídeos compartits, fitxers privats i enllaços externs ordenats.
+- `zoom_pending_uploads`: seguiment temporal de pujades TUS signades, amb caducitat de 24 hores.
 
 ## RLS i Permisos
 
@@ -448,6 +521,8 @@ Estat verificat el 2026-07-09:
 - No s'han detectat policies visibles a `storage.objects`.
 
 Aquest estat s'ha de revisar abans de tocar el flux de fotogrames d'anuncis. `docs/storage.md` encara necessita alineació amb l'estat real d'aquest bucket.
+
+El 22 de desembre de 2026 s’ha confirmat que `zoom-materials` és privat. Les pujades i les descàrregues de ZOOM fan servir URL signades després de verificar els permisos.
 
 ## Invariants del Domini
 

@@ -42,11 +42,26 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   // Protegir rutas que requereixen autenticació
-  const protectedPaths = ['/admin', '/dashboard', '/visor', '/contingut', '/llistes', '/rss', '/usuaris', '/perfil'];
+  const protectedPaths = ['/admin', '/dashboard', '/visor', '/contingut', '/llistes', '/zoom', '/rss', '/usuaris', '/perfil'];
   const isProtectedPath = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path));
 
   if (isProtectedPath && !user) {
     return NextResponse.redirect(new URL('/login', request.url));
+  }
+
+  if (user && request.nextUrl.pathname.startsWith('/zoom')) {
+    const { data: profile } = await supabase
+      .from('users')
+      .select('role, is_active')
+      .eq('id', user.id)
+      .single();
+    if (!profile?.is_active || !['admin_global', 'editor_profe', 'editor_alumne'].includes(profile.role)) {
+      return NextResponse.redirect(new URL(profile?.role === 'display' ? '/pantalla' : '/login', request.url));
+    }
+    const editing = /^\/zoom\/(nova|[^/]+\/editar)\/?$/.test(request.nextUrl.pathname);
+    if (editing && profile.role !== 'admin_global') {
+      return NextResponse.redirect(new URL('/zoom', request.url));
+    }
   }
 
   // Protegir ruta /admin - només admin_global (si role està present en metadata)
@@ -83,6 +98,7 @@ export const config = {
     '/visor/:path*',
     '/contingut/:path*',
     '/llistes/:path*',
+    '/zoom/:path*',
     '/rss/:path*',
     '/usuaris/:path*',
     '/perfil/:path*',

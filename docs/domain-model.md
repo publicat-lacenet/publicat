@@ -81,6 +81,21 @@ Pendent de decisio/producte:
 - `ticker_messages` conté missatges ordenats i activables per centre; `playlist_id = null` és el ticker general del Visor i `playlist_id` en una playlist `weekday` és el ticker d'aquell dia.
 - En mode `weekday`, el ticker del dia té prioritat; si el dia no té missatges propis, el display usa el ticker general del Visor com a reserva. `display_settings.show_ticker` activa o desactiva qualsevol ticker a pantalla.
 
+## ZOOM del mes
+
+- Les seqüències són globals per a tots els centres i no tenen `center_id` ni assignacions específiques.
+- El període correspon exactament a un mes natural; `starts_on` és el primer dia i `ends_on` l'últim, amb data final inclusiva.
+- Els estats són `draft`, `published` i `archived`. Només `admin_global` pot gestionar-los.
+- Es poden publicar diverses seqüències el mateix mes. Només una pot estar marcada com a destacada. Si cap de les vigents està marcada, la pàgina en tria una automàticament i mostra la resta a «Altres propostes vigents».
+- Una seqüència publicada requereix portada completada i almenys una etiqueta global.
+- Per desar l'esborrany calen títol, mes de publicació, nivell educatiu, resum i almenys una etiqueta global. El subtítol, els objectius pedagògics, el desenvolupament i les activitats i les recomanacions d'ús són opcionals. La fitxa i el PDF ometen els apartats buits.
+- Els nivells admesos són cicle superior de primària, secundària o ambdós.
+- Els vídeos vinculats han d'estar actius, publicats i compartits amb altres centres.
+- Els fitxers viuen al bucket privat `zoom-materials`: màxim 20 materials, 20 MB per fitxer i 200 MB totals per seqüència. La portada admet PNG/JPEG/WebP fins a 5 MB.
+- Les portades noves i les substitucions requereixen almenys 800 píxels al costat llarg i 450 al curt. Es conserven les portades existents i el mínim no s'aplica a les imatges adjuntes com a material.
+- Els alumnes poden descarregar materials individuals; el ZIP complet queda restringit a `editor_profe` i `admin_global`.
+- No hi ha accés públic, rol convidat, assignatures, hashtags de centre ni còpies locals o playlists derivades.
+
 ## Invariants
 
 - Cap rol no editor ha de poder modificar contingut.

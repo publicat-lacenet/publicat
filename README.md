@@ -26,6 +26,7 @@ El projecte ja disposa dels blocs principals implementats:
 - Llistes de reproducció amb drag and drop i calendari d'assignacions.
 - Mode pantalla/display amb vídeo principal, anuncis, ticker i RSS.
 - Gestió de feeds RSS, configuració i ordre de rotació.
+- ZOOM del mes amb seqüències didàctiques, materials i arxiu.
 - Landing pública amb playlist global.
 - Gestió d'usuaris del centre per part d'editors professor.
 
@@ -208,7 +209,16 @@ Els permisos s'han de mantenir alineats entre UI, API routes i RLS. No n'hi ha p
 - Configuració de durada per item/feed i ordre de rotació.
 - Actualització via endpoint cron protegit amb `CRON_SECRET`.
 
+### ZOOM del mes
+
+- A `/zoom`, el professorat i l’alumnat amb sessió poden consultar les seqüències vigents i l’arxiu. L’administració global les crea, les publica i pot destacar-ne una. Hi pot haver diverses propostes el mateix mes.
+- El professorat i l’administració global poden descarregar un ZIP amb la fitxa en PDF, la portada i els fitxers adjunts. L’alumnat pot accedir als materials individuals.
+- La tasca diària existent arxiva les seqüències caducades i neteja les pujades abandonades i els fitxers de les seqüències eliminades.
+- `npm test` comprova, entre altres casos, el formulari, les dimensions de la portada i el ZIP.
+
 ## Migracions
+
+Les migracions de ZOOM `20260716122400` i `20261222094419` ja estan aplicades. Abans d’operar sobre la base de dades cal reconciliar l’historial complet amb les migracions de seguretat i Vimeo que s’han aplicat per separat.
 
 Les migracions viuen a `supabase/migrations/`. Abans de fer canvis de schema, RLS, triggers, indexes o Storage, segueix el flux segur descrit a `AGENTS.md`: verificar projecte Supabase, comprovar migracions locals/remotes, fer `dry-run` quan s'apliqui amb CLI i registrar decisions importants a `MEMORIA_PROJECTE.md`.
 

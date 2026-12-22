@@ -204,3 +204,9 @@ Decisió de producte implementada:
 - Validació: 8 grups de proves amb Node (autorització, contingut exclòs, fitxers invàlids, pujada parcial, concurrència, neteja i miniatura). TypeScript correcte. Chromium amb MP4 sintètic local de 7 s: 3 JPEG reals 640x360, 14105 bytes totals; prova amb interval curt limitada a 30. Això no representa la mida mitjana de vídeos reals. API local anònima HTTP 401. Lint global 67 errors / 19 warnings, igual que la base desplegada; error de setState dins effect d'AnnouncementSlideshow i warning uploading de VideoUploader preexistents.
 - La landing local carrega; el reproductor Vimeo registra errors d'embedding a localhost (no s'han modificat VimeoPlayer ni permisos Vimeo). Pendent prova completa autenticada d'una pujada real a producció i prova de neteja real. Les proves d'API usen dobles de Supabase, sense mutacions a la BD real.
 - No s'han incorporat canvis locals ZOOM, dependències addicionals, modificacions d'Auth/RLS/schema ni execucions manuals del cron.
+
+## Integració de ZOOM del mes — 2026-12-22
+
+- Versió preparada en una còpia aïllada de main (46d02aa) amb les rutes, el menú, el control de rols, l’arxivament diari i les descàrregues. La font Inter llatina del PDF es distribueix amb la llicència OFL.
+- Verificades en lectura les dues migracions de ZOOM ja aplicades i el bucket privat. La còpia de publicació no inclou les cinc migracions independents de permisos, Vimeo i RSS que també consten a Supabase. No s’ha modificat la base de dades ni s’ha executat el cron durant aquesta integració.
+- Han passat les 15 proves de la còpia aïllada, el lint i la compilació de producció.
