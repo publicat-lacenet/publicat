@@ -20,7 +20,7 @@ export async function GET(
   const { supabase, user, profile } = await getZoomSession()
   if (!user) return NextResponse.json({ error: 'No autoritzat' }, { status: 401 })
   if (!profile?.is_active || !isZoomReader(profile.role)) {
-    return NextResponse.json({ error: 'No tens accés al mòdul ZOOM' }, { status: 403 })
+    return NextResponse.json({ error: 'No tens accés al mòdul Obre els ulls' }, { status: 403 })
   }
 
   const { data, error } = await supabase

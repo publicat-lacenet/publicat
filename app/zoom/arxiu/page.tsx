@@ -38,7 +38,7 @@ export default function ZoomArchivePage() {
 
   return (
     <AdminLayout>
-      <PageHeader title="Arxiu ZOOM" description="Consulta i reutilitza les seqüències didàctiques publicades anteriorment" />
+      <PageHeader title="Arxiu d’Obre els ulls" description="Consulta i reutilitza les seqüències didàctiques publicades anteriorment" />
       <div className="mb-6 grid gap-3 rounded-xl bg-white p-4 shadow-sm md:grid-cols-3 xl:grid-cols-6">
         <input
           value={filters.search}

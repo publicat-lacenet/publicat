@@ -26,7 +26,7 @@ El projecte ja disposa dels blocs principals implementats:
 - Llistes de reproducció amb drag and drop i calendari d'assignacions.
 - Mode pantalla/display amb vídeo principal, anuncis, ticker i RSS.
 - Gestió de feeds RSS, configuració i ordre de rotació.
-- ZOOM del mes amb seqüències didàctiques, materials i arxiu.
+- Obre els ulls amb seqüències didàctiques, materials i arxiu.
 - [Recursos de Lacenet](docs/ui/recursos.md), una biblioteca global de materials i tutorials amb filtres, descàrregues i gestió de categories.
 - Landing pública amb playlist global.
 - Gestió d'usuaris del centre per part d'editors professor.
@@ -210,7 +210,7 @@ Els permisos s'han de mantenir alineats entre UI, API routes i RLS. No n'hi ha p
 - Configuració de durada per item/feed i ordre de rotació.
 - Actualització via endpoint cron protegit amb `CRON_SECRET`.
 
-### ZOOM del mes
+### Obre els ulls
 
 - A `/zoom`, el professorat i l’alumnat amb sessió poden consultar les seqüències vigents i l’arxiu. L’administració global les crea, les publica i pot destacar-ne una. Hi pot haver diverses propostes el mateix mes.
 - El professorat i l’administració global poden descarregar un ZIP amb la fitxa en PDF, la portada i els fitxers adjunts. L’alumnat pot accedir als materials individuals.

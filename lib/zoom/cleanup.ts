@@ -12,7 +12,7 @@ export async function processZoomLifecycle(admin: SupabaseClient) {
   const { data: archived, error: archiveError } = await admin.rpc(
     'archive_expired_zoom_sequences'
   )
-  if (archiveError) result.errors.push(`Arxivament ZOOM: ${archiveError.message}`)
+  if (archiveError) result.errors.push(`Arxivament d’Obre els ulls: ${archiveError.message}`)
   else result.archived = typeof archived === 'number' ? archived : 0
 
   const { data: pending, error: pendingError } = await admin
@@ -22,7 +22,7 @@ export async function processZoomLifecycle(admin: SupabaseClient) {
     .lt('expires_at', new Date().toISOString())
 
   if (pendingError) {
-    result.errors.push(`Pujades ZOOM pendents: ${pendingError.message}`)
+    result.errors.push(`Pujades pendents d’Obre els ulls: ${pendingError.message}`)
   } else {
     for (const upload of pending || []) {
       const { error: removeError } = await admin.storage
@@ -58,7 +58,7 @@ export async function processZoomLifecycle(admin: SupabaseClient) {
     .is('storage_deleted_at', null)
 
   if (deletedError) {
-    result.errors.push(`Seqüències ZOOM eliminades: ${deletedError.message}`)
+    result.errors.push(`Seqüències eliminades d’Obre els ulls: ${deletedError.message}`)
   } else {
     for (const sequence of deleted || []) {
       const paths = [

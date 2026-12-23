@@ -81,7 +81,7 @@ Pendent de decisio/producte:
 - `ticker_messages` conté missatges ordenats i activables per centre; `playlist_id = null` és el ticker general del Visor i `playlist_id` en una playlist `weekday` és el ticker d'aquell dia.
 - En mode `weekday`, el ticker del dia té prioritat; si el dia no té missatges propis, el display usa el ticker general del Visor com a reserva. `display_settings.show_ticker` activa o desactiva qualsevol ticker a pantalla.
 
-## ZOOM del mes
+## Obre els ulls
 
 - Les seqüències són globals per a tots els centres i no tenen `center_id` ni assignacions específiques.
 - El període correspon exactament a un mes natural; `starts_on` és el primer dia i `ends_on` l'últim, amb data final inclusiva.

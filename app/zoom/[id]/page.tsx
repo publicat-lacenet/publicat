@@ -94,7 +94,7 @@ export default function ZoomDetailPage() {
     <AdminLayout>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <Link href="/zoom" className="text-sm font-medium text-[#0F7F7B] hover:underline">
-          ← Tornar a ZOOM
+          ← Tornar a Obre els ulls
         </Link>
         <div className="flex flex-wrap gap-2">
           {['admin_global', 'editor_profe'].includes(role || '') && (

@@ -93,7 +93,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
     return <AdminLayout><div className="py-16 text-center">Carregant...</div></AdminLayout>
   }
   if (role !== 'admin_global') {
-    return <AdminLayout><div className="py-16 text-center">No tens permisos per gestionar ZOOM.</div></AdminLayout>
+    return <AdminLayout><div className="py-16 text-center">No tens permisos per gestionar Obre els ulls.</div></AdminLayout>
   }
 
   const save = async () => {
@@ -260,7 +260,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
   return (
     <AdminLayout>
       <PageHeader
-        title={sequenceId ? 'Editar ZOOM' : 'Nova seqüència ZOOM'}
+        title={sequenceId ? 'Editar seqüència · Obre els ulls' : 'Nova seqüència · Obre els ulls'}
         description="Prepara la proposta didàctica, la portada i els materials del mes"
       />
 

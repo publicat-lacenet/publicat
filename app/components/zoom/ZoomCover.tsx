@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react'
+import EyeWithRays from './EyeWithRays'
 
 export default function ZoomCover({ src, compact = false }: {
   src?: string | null
@@ -17,7 +17,7 @@ export default function ZoomCover({ src, compact = false }: {
           className={`w-full object-scale-down object-center ${compact ? 'h-full' : 'h-full max-h-[300px] md:h-[300px]'}`}
         />
       ) : (
-        <Search aria-hidden className="h-12 w-12 text-[#0F7F7B]" />
+        <EyeWithRays aria-hidden className="h-12 w-12 text-[#0F7F7B]" />
       )}
     </div>
   )

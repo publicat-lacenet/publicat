@@ -40,7 +40,7 @@ function safeName(value: string) {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-zA-Z0-9._-]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 100) || 'zoom'
+    .slice(0, 100) || 'material'
 }
 
 function wrapText(text: string, font: PDFFont, size: number, maxWidth: number) {
@@ -145,7 +145,7 @@ async function createSequencePdf(sequence: ManifestSequence) {
     height: 150,
     color: rgb(0.996, 0.867, 0.173),
   })
-  page.drawText('PUBLI*CAT · ZOOM DEL MES', {
+  page.drawText('PUBLI*CAT · OBRE ELS ULLS', {
     x: margin,
     y: pageSize[1] - 54,
     size: 13,
@@ -266,7 +266,7 @@ export async function downloadZoomPackage(sequenceId: string) {
 
   const pdfBytes = await createSequencePdf(sequence)
   async function* files() {
-    yield { name: 'fitxa-zoom.pdf', input: pdfBytes }
+    yield { name: 'fitxa-obre-els-ulls.pdf', input: pdfBytes }
     if (sequence.cover_url && sequence.cover_file_name) {
       const response = await fetch(sequence.cover_url)
       if (!response.ok) throw new Error('No s’ha pogut descarregar la portada')
@@ -284,7 +284,7 @@ export async function downloadZoomPackage(sequenceId: string) {
   }
 
   const zipResponse = downloadZip(files(), { buffersAreUTF8: true })
-  const fileName = `zoom-${safeName(sequence.title)}.zip`
+  const fileName = `obre-els-ulls-${safeName(sequence.title)}.zip`
   const windowWithPicker = window as typeof window & {
     showSaveFilePicker?: (options: {
       suggestedName: string

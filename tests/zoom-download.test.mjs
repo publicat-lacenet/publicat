@@ -75,7 +75,7 @@ async function download(overrides = {}) {
     navigator: { userActivation: { isActive: true } },
     window: {
       async showSaveFilePicker({ suggestedName }) {
-        assert.equal(suggestedName, 'zoom-Sequencia.zip')
+        assert.equal(suggestedName, 'obre-els-ulls-Sequencia.zip')
         return { createWritable: () => new WritableStream({ write: bytes => chunks.push(bytes) }) }
       }
     },
@@ -98,7 +98,7 @@ async function download(overrides = {}) {
 test('ZOOM empaqueta la fitxa amb font catalana, la portada i els adjunts', async () => {
   const bytes = await download()
   assert.equal(bytes.readUInt32LE(0), 0x04034b50)
-  for (const entry of ['fitxa-zoom.pdf', '%PDF-', '00-portada-portada.png', 'contingut/portada',
+  for (const entry of ['fitxa-obre-els-ulls.pdf', '%PDF-', '00-portada-portada.png', 'contingut/portada',
     '01-activitat.pdf', 'contingut/fitxer']) {
     assert.ok(bytes.includes(entry), entry)
   }

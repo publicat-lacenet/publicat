@@ -4,22 +4,22 @@ Resum curt i viu de les pantalles principals. Els documents UI llargs antics s'h
 
 ## Navegacio Principal
 
+- **Visor** (`/pantalla/config`): configuració de la pantalla. La previsualització és a `/visor` i el mode de pantalla a `/pantalla`.
 - **Contingut** (`/contingut`): gestio i revisio de videos.
 - **Llistes** (`/llistes`): mode habitual, playlists, items i calendari.
-- **ZOOM del mes** (`/zoom`) amb la proposta destacada, altres activitats vigents i l’arxiu.
-- **[Recursos](recursos.md)** (`/recursos`) biblioteca de Lacenet amb categories a Administració → Recursos.
-- **Visor/Pantalla** (`/visor`, `/pantalla`): previsualitzacio i mode display.
 - **RSS** (`/rss`): feeds, configuracio i rotacio.
+- **Obre els ulls** (`/zoom`): icona d’un ull amb raigs. Proposta destacada, propostes vigents i arxiu didàctic.
+- **[Recursos](recursos.md)** (`/recursos`): biblioteca permanent i independent d’Obre els ulls. Categories a Administració → Recursos.
 - **Usuaris** (`/usuaris`): gestio d'usuaris del centre.
-- **Admin** (`/admin`): centres, zones, usuaris globals i landing.
+- **Administració** (`/admin`): centres, zones, usuaris globals i landing.
 
 La navegacio ha de mantenir-se coherent amb `app/components/layout/AppSidebar.tsx`.
 
 ## Rols
 
-- `admin_global`: totes les seccions.
-- `editor_profe`: contingut, llistes, visor/pantalla, RSS i usuaris del centre.
-- `editor_alumne`: contingut, llistes editables segons configuracio i visor quan pertoqui.
+- `admin_global`: totes les seccions, inclosa la gestió d’Obre els ulls.
+- `editor_profe`: Visor, Contingut, Llistes, RSS, Obre els ulls, Recursos i Usuaris del centre.
+- `editor_alumne`: Visor, Contingut, Llistes editables segons configuració, Obre els ulls i Recursos.
 - `display`: mode passiu de pantalla, sense edicio.
 
 ## Pantalles
@@ -54,7 +54,7 @@ La navegacio ha de mantenir-se coherent amb `app/components/layout/AppSidebar.ts
 - Configurar intervals i altura d'imatge.
 - Reordenar rotacio.
 
-### ZOOM del mes
+### Obre els ulls
 
 - `/zoom`: proposta destacada, altres propostes vigents i estat buit amb accés a l'arxiu.
 - A la targeta destacada i a la capçalera de la fitxa, la portada ocupa el 40 % de l'amplada i el text el 60 %. En mòbil, la portada queda damunt del text. La imatge es mostra sencera, sense ampliar-la i amb una alçada màxima de 300 px.

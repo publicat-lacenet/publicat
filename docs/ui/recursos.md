@@ -1,6 +1,6 @@
 # Recursos de Lacenet
 
-Obre [Recursos](https://www.publicat.org/recursos) amb la sessió habitual de PUBLI*CAT. L’entrada apareix sota ZOOM del mes. Els dos mòduls funcionen de manera independent.
+Obre [Recursos](https://www.publicat.org/recursos) amb la sessió habitual de PUBLI*CAT. L’entrada apareix sota «Obre els ulls». Els dos mòduls funcionen de manera independent.
 
 ### Prova com a administrador global
 

@@ -3,9 +3,10 @@
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Archive, Pencil, Plus, Search, Sparkles, Trash2 } from 'lucide-react'
+import { Archive, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
 import AdminLayout from '@/app/components/layout/AdminLayout'
 import PageHeader from '@/app/components/ui/PageHeader'
+import EyeWithRays from '@/app/components/zoom/EyeWithRays'
 import ZoomCard from '@/app/components/zoom/ZoomCard'
 import { useAuth } from '@/utils/supabase/useAuth'
 import type { ZoomSequence } from '@/lib/zoom/types'
@@ -70,7 +71,7 @@ export default function ZoomPage() {
   return (
     <AdminLayout>
       <PageHeader
-        title="ZOOM del mes"
+        title="Obre els ulls"
         description="Seqüències didàctiques mensuals per treballar temes d’actualitat, efemèrides i cultura"
         action={
           role === 'admin_global' ? (
@@ -105,7 +106,7 @@ export default function ZoomPage() {
         </>
       ) : (
         <div className="rounded-2xl border border-dashed border-[#16AFAA] bg-white px-6 py-16 text-center">
-          <Search className="mx-auto mb-4 h-12 w-12 text-[#16AFAA]" />
+          <EyeWithRays className="mx-auto mb-4 h-12 w-12 text-[#16AFAA]" />
           <h2 className="text-xl font-bold">No hi ha cap proposta vigent</h2>
           <p className="mt-2 text-[var(--color-gray)]">
             Pots consultar i reutilitzar les seqüències dels mesos anteriors.
@@ -126,7 +127,7 @@ export default function ZoomPage() {
       {role === 'admin_global' && (
         <section className="rounded-2xl border border-[var(--color-border)] bg-white p-6">
           <h2 className="mb-4 font-[family-name:var(--font-montserrat)] text-2xl font-bold">
-            Gestió de ZOOM
+            Gestió d’Obre els ulls
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -156,7 +157,7 @@ export default function ZoomPage() {
                         )}
                         {sequence.status === 'published' && !sequence.is_featured && (
                           <button onClick={() => action(sequence.id, 'feature')} className="rounded p-2 hover:bg-gray-100" title="Destacar">
-                            <Search className="h-4 w-4 text-[#F91248]" />
+                            <EyeWithRays className="h-4 w-4 text-[#F91248]" />
                           </button>
                         )}
                         {sequence.status === 'published' && (

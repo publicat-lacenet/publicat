@@ -22,7 +22,7 @@ La vista principal simula (i en mode *display* es converteix en) la composició 
 
 ### Composició
 - Barra superior amb logo i opcions de sessió (en mode editor).
-- Menú lateral per navegar (Pantalla, Contingut, Llistes, RSS i, si escau, Administració).
+- El menú lateral mostra, segons el rol, Visor, Contingut, Llistes, RSS, Obre els ulls, Recursos, Usuaris i Administració.
 - Tres zones de contingut:
   1) **Reproductor principal** (llista permanent, del dia o calendaritzada).
   2) **Anuncis** en bucle.

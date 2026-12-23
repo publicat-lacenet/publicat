@@ -230,3 +230,9 @@ Decisió de producte implementada:
 - Validació en còpia aïllada amb 29 proves Node, lint, TypeScript i compilació. PostgreSQL en memòria amb el catàleg de 50 versions i dades sintètiques ha superat 32 comprovacions, inclosa la comparació de 20 taules. En Chrome, Next compilat amb serveis locals de prova i PostgreSQL en memòria ha superat el recorregut de canvi de centre, dues pestanyes, creació d’una llista, autoria, caducitat i rebuig de desaments antics. Sense invitacions, vídeos ni escriptures de prova en centres reals.
 
 - Migració `20261223102721` aplicada en solitari a `publicat_videos` després de la simulació. Historial de 51 versions coincidents, nova simulació sense pendents. Verificades 88 polítiques públiques, 14 triggers d’auditoria, tres RPC noves reservades a sessions autenticades i la taula privada amb RLS. La carpeta sincronitzada també passa lint, TypeScript i les 77 proves locals.
+
+## Obre els ulls i ordre del menú lateral · 2026-12-23
+
+- Canvi local de nom de «ZOOM del mes» a «Obre els ulls» amb la icona d’un ull amb tres raigs. El menú segueix l’ordre Visor, Contingut, Llistes, RSS, Obre els ulls, Recursos, Usuaris i Administració, segons els permisos de cada rol.
+- Es conserven les rutes `/zoom` i `/api/zoom`, els identificadors interns i les dades. Les descàrregues noves fan servir `obre-els-ulls-<títol>.zip` i `fitxa-obre-els-ulls.pdf`.
+- Còpia de publicació preparada des de main c2c30f5 amb les 29 proves, lint i compilació correctes. Es mantenen les dependències i els permisos de la versió publicada.

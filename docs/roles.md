@@ -93,4 +93,4 @@ Les taules de guest access existeixen, pero `guest_access_links` esta tancada pe
 
 ## Mode centre
 
-Un administrador global actiu pot treballar temporalment com a `editor_profe` d’un centre actiu. S’apliquen els permisos habituals del professorat, inclosa la gestió dels usuaris locals i la consulta de continguts compartits. Queden exclosos els comptes d’administració, les notificacions personals i la gestió de ZOOM, Recursos i llistes globals. L’autoria continua sent de l’administrador. El centre de treball és el seleccionat. No es modifica el perfil ni es crea cap compte de professor.
+Un administrador global actiu pot treballar temporalment com a `editor_profe` d’un centre actiu. S’apliquen els permisos habituals del professorat, inclosa la gestió dels usuaris locals i la consulta de continguts compartits. Queden exclosos els comptes d’administració, les notificacions personals i la gestió d’Obre els ulls, Recursos i llistes globals. L’autoria continua sent de l’administrador. El centre de treball és el seleccionat. No es modifica el perfil ni es crea cap compte de professor.
