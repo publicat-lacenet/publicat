@@ -18,7 +18,14 @@
 .modes { display:flex; flex-wrap:wrap; background:#f1f5f9; padding:4px; gap:3px; border-radius:9px; margin:18px 0 12px }
 .modes button { display:flex; align-items:center; justify-content:center; flex:1 1 auto; gap:6px; font-size:13px; color:#475569; padding:10px 5px }
 .modes button[aria-pressed=true] { box-shadow:0 1px 4px #11213920; border-radius:6px; background:white; color:#111827; font-weight:650 }
-.row { display:grid; width:100%; min-height:49px; padding:7px 10px; text-align:left; align-items:center; gap:10px; grid-template-columns:26px minmax(135px,39%) 1fr 46px 14px; border-radius:9px }
+.sources { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 }
+.sources button { font-size:13px; font-weight:500; color:#475569; padding:9px 14px; border:1px solid #d6dce5; border-radius:24px }
+.sources button[aria-pressed=true] { color:#9e1236; background:#fff1f4; border-color:#f91248; font-weight:700 }
+.item .head b { overflow-wrap:anywhere }
+.item small { display:block; font-size:12px; color:#475569; margin-top:3px }
+.side .card { overflow-wrap:anywhere }
+.side p[role=status] { color:#92400e; font-weight:600 }
+.row { display:grid; width:100%; min-height:49px; padding:7px 10px; text-align:left; align-items:center; gap:10px; grid-template-columns:26px minmax(135px,39%) 1fr minmax(46px,max-content) 14px; border-radius:9px }
 .row:hover { background:#f8fafc }
 .row[aria-pressed=true] { background:#e9f8f7; font-weight:600 }
 .row b { text-align:right }
@@ -72,7 +79,7 @@
   .side { grid-template-columns:minmax(0,1fr) }
   .join { flex-direction:row }
   .card { padding:12px }
-  .row { grid-template-columns:24px 1fr 44px 12px }
+  .row { grid-template-columns:24px 1fr minmax(44px,max-content) 12px }
   .row .rail { grid-area:2/2/3/4; height:9px }
   .modes button { font-size:12px; padding:8px 4px; min-height:42px }
   .weekly span { font-size:10px }
@@ -80,7 +87,7 @@
 @container (max-width:320px) {
   .weekly span { display:none }
   .head select { width:100% }
-  .row { grid-template-columns:22px minmax(0,1fr) 40px 10px; gap:4px }
+  .row { grid-template-columns:22px minmax(0,1fr) minmax(40px,max-content) 10px; gap:4px }
   .root h2 { font-size:19px }
   .root h3 { font-size:16px }
 }

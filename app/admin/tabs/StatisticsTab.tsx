@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronRight, Monitor, Play, Video } from 'lucide-react'
-import { displayDate, months, statistics, sum, type Metric, type Period, type Report, type Snapshot } from '@/lib/statistics'
+import { displayDate, months, statistics, sum, type Metric, type Period, type Report, type Snapshot, type VimeoLibrary } from '@/lib/statistics'
 import s from './statistics.module.css'
 
 const metrics = [
   { id: 'videos', label: 'Vídeos publicats', icon: Video, color: '#16AFAA' },
   { id: 'weeks', label: 'Setmanes actives', icon: CalendarDays, color: '#5273c7' },
-  { id: 'manual', label: 'Visualitzacions', icon: Play, color: '#F91248' },
+  { id: 'vimeo', label: 'Visualitzacions', icon: Play, color: '#F91248' },
 ] as const
 const fmt = (n: number) => n.toLocaleString('ca-ES')
 const width = (n: number, max: number) => (100*n / Math.max(1,max)) + '%'
@@ -52,7 +52,11 @@ function Dashboard({ data }: { data: Snapshot }) {
   const total = ranked.length
   const leader = ranked[0]
   const current = ranked.find(row => row.id === selected) ?? leader
-  const color = metrics.find(m => m.id === metric)!.color
+  const isVimeo = metric === 'vimeo'
+  const showViews = isVimeo || metric === 'manual'
+  const color = metrics.find(m => m.id === (showViews ? 'vimeo' : metric))!.color
+  const library = data.library
+  const change = (next: Metric) => { setMetric(next); select(''); expand(false) }
   const percent = Math.round(active*100/total)
   const series = metric === 'manual' ? current.views : current.weekly
   const max = Math.max(...series,1)
@@ -62,23 +66,32 @@ function Dashboard({ data }: { data: Snapshot }) {
   return <>
     <div className={s.head}>
       <h2>Activitat dels centres</h2>
-      <div className={s.head}><span>{range}</span>
+      {isVimeo ? <span>{library && 'Última sincronització · '+new Date(library.syncedAt).toLocaleString('ca-ES',{
+        dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Madrid',
+      })}</span> : <div className={s.head}><span>{range}</span>
         <select aria-label="Període del rànquing i les zones" value={period}
           onChange={e => { setPeriod(e.target.value === 'course' ? 'course' : Number(e.target.value) as Period); select('') }}>
           <option value="4">4 setmanes</option><option value="12">12 setmanes</option>
           <option value="course">Curs actual</option>
         </select>
-      </div>
+      </div>}
     </div>
     <div className={s.grid}>
       <section className={s.card}>
         <div className={s.head}><h3>Rànquing de centres</h3><span>{total} centres</span></div>
         <div className={s.modes} role="group" aria-label="Criteri del rànquing">
-          {metrics.map(m => <button key={m.id} aria-pressed={metric===m.id}
-            onClick={() => { setMetric(m.id); select('') }}>
-            <m.icon size={16} color={metric===m.id ? color : undefined} />{m.label}
+          {metrics.map(m => <button key={m.id} aria-pressed={m.id==='vimeo' ? showViews : metric===m.id}
+            onClick={() => change(m.id)}>
+            <m.icon size={16} color={metric===m.id || (m.id==='vimeo' && showViews) ? color : undefined} />{m.label}
           </button>)}
         </div>
+        {showViews && <div role="group" aria-label="Origen de les visualitzacions" className={s.sources}>
+          <button aria-pressed={isVimeo} onClick={() => change('vimeo')}>Històric Vimeo</button>
+          <button aria-pressed={!isVimeo} onClick={() => change('manual')}>Activitat PUBLI*CAT</button>
+        </div>}
+        {isVimeo && !library ? <p role="status">{data.libraryError
+          ? 'No s’ha pogut obtenir l’històric de Vimeo.' : 'Pendent de la primera sincronització de Vimeo.'}</p> : <>
+        {isVimeo && <p className="mb-2">Reproduccions acumulades · Només vídeos del compte del projecte</p>}
         {noViews && <p role="status">Encara no hi ha visualitzacions manuals registrades en aquest període.</p>}
         {ranked.slice(0,expanded ? total : 8).map(row => <button key={row.id}
           className={s.row} aria-pressed={row.id===current.id}
@@ -92,16 +105,38 @@ function Dashboard({ data }: { data: Snapshot }) {
           <span className={row.rank===1 ? s.first : s.pos}>{row.rank ?? '–'}</span>
           <span>{row.name}</span>
           <span className={s.rail}><i style={{ background: color, width: width(row[metric],metric==='weeks' ? weeks : leader[metric]) }} /></span>
-          <b>{fmt(row[metric])}</b><ChevronRight size={14} />
+          <b>{isVimeo && !row.matched ? '—' : fmt(row[metric])}</b><ChevronRight size={14} />
         </button>)}
         <div className={s.footer}>
-          <span>{metric === 'weeks' ? 'Setmanes amb alguna publicació' :
+          <span>{isVimeo ? fmt(report.vimeo)+' reproduccions a Vimeo' : metric === 'weeks' ? 'Setmanes amb alguna publicació' :
             metric === 'manual' ? fmt(report.manual)+' visualitzacions manuals' : fmt(report.total)+' vídeos sense anuncis'}</span>
           {total>8 && <button onClick={() => { expand(!expanded); select('') }} aria-expanded={expanded}>
             {expanded ? 'Mostra els 8 primers' : 'Mostra els '+total+' centres'}</button>}
         </div>
+        </>}
       </section>
-      <div className={s.side}>
+      {isVimeo ? <div className={s.side}>
+        {library && <>
+          <section className={s.card}>
+            <small>Històric Vimeo · Tots els centres</small>
+            <h3 className="mt-1">{fmt(report.vimeo)} reproduccions</h3>
+            <Viewed videos={report.matched} viewed={report.viewed} />
+          </section>
+          <section className={s.card} ref={detail} aria-live="polite">
+            <small>Detall del centre</small><h3>{current.name}</h3>
+            {current.matched ? <>
+              <p>{fmt(current.vimeo)} reproduccions a Vimeo</p>
+              <Viewed videos={current.matched} viewed={current.viewed} />
+            </> : <p>Sense vídeos propis sincronitzats.</p>}
+          </section>
+        </>}
+        <section className={s.card}>
+          <h3>Com es compten?</h3>
+          <p>Vimeo acumula reproduccions de diferents orígens. No permet distingir els passis automàtics de les reproduccions manuals. Els comptadors de PUBLI*CAT es mostren per separat.</p>
+          {library && Date.parse(data.today)-Date.parse(library.day)>86400000 &&
+            <p role="status">La sincronització diària està endarrerida. Es mostra l’última lectura disponible.</p>}
+        </section>
+      </div> : <div className={s.side}>
         <section className={s.card}>
           <h3>Participació dels centres</h3>
           <div className={s.join}>
@@ -116,7 +151,7 @@ function Dashboard({ data }: { data: Snapshot }) {
           <small>Detall del centre</small><h3>{current.name}</h3>
           <div className={s.numbers}>
             <span><b>{fmt(current.videos)}</b>Vídeos nous</span>
-            <span><b>{fmt(current.manual)}</b>Visualitzacions</span>
+            <span><b>{fmt(current.manual)}</b>Manuals</span>
             <span><b>{current.weeks} / {weeks}</b>Setm. actives</span>
           </div>
           <strong>{weekly} per setmana</strong>
@@ -133,8 +168,9 @@ function Dashboard({ data }: { data: Snapshot }) {
           <div className={s.head}><span>{displayDate(bins[0])}</span><span>{displayDate(data.today)}</span></div>
           <div className={s.footer}><span className="flex items-center gap-2"><Monitor size={15}/>Passis en pantalles</span><b>{fmt(current.screen)}</b></div>
         </section>
-      </div>
+      </div>}
     </div>
+    {isVimeo ? library && <VimeoCharts library={library} report={report} /> : <>
     <div className={s.notes}>
       <p>Visualitzacions manuals a Contingut i passis automàtics de pantalla des del {displayDate(data.trackingSince)}, atribuïts al centre que publica el vídeo. S’exclouen la portada i el Visor de prova.</p>
       {report.estimated && <p>Quan falta la data de publicació històrica, s’utilitza la de creació del vídeo.</p>}
@@ -159,6 +195,57 @@ function Dashboard({ data }: { data: Snapshot }) {
       <Trend values={report.monthly} />
     </section>
     <Heatmap report={report} />
+    </>}
+  </>
+}
+
+function Viewed({ videos, viewed }: { videos: number; viewed: number }) {
+  if (!videos) return <p>Sense vídeos propis sincronitzats.</p>
+  return <div className={s.join}>
+    <div className={s.ring} style={{background:'conic-gradient(#16afaa '+width(viewed,videos)+', #cbd5e1 0)'}}>
+      <b>{Math.round(100*viewed/videos)} %</b>
+    </div>
+    <div><p><i className={s.dot}/><b>{fmt(viewed)}</b> vídeos vistos</p>
+      <p><i className={s.dot} style={{background:'#cbd5e1'}}/><b>{fmt(videos-viewed)}</b> sense reproduccions</p>
+      <p>{fmt(videos)} vídeos en total</p></div>
+  </div>
+}
+
+function VimeoCharts({ library, report }: { library: VimeoLibrary; report: Report }) {
+  const { top, history } = library
+  const names = new Map(report.ranked.map(r => [r.id, r.name]))
+  const coverage = report.ranked.filter(r => r.matched)
+    .sort((a,b) => b.viewed/b.matched - a.viewed/a.matched)
+  const dates = history.map(d => d.day.slice(8)+'/'+d.day.slice(5,7))
+  return <>
+    <div className={s.pair}>
+      <section className={s.card}>
+        <h3>Els 10 vídeos més vistos a Vimeo</h3>
+        <p>Reproduccions acumulades del catàleg actual</p>
+        {!top.length && <p>Encara no hi ha reproduccions.</p>}
+        {top.map((video,i) => <div key={video.id} className={s.item}>
+          <div className={s.head}><b>{i+1}. {video.title}</b><strong>{fmt(video.plays)}</strong></div>
+          <small>{names.get(video.center)}</small>
+          <div className={s.rail}><i style={{width:width(video.plays,top[0].plays),background:'#F91248'}} /></div>
+        </div>)}
+      </section>
+      <section className={s.card}>
+        <h3>Percentatge de vídeos vistos</h3>
+        <p>Vídeos amb almenys una reproducció a Vimeo sobre el total sincronitzat de cada centre.</p>
+        {coverage.map(r => <div key={r.id} className={s.item}>
+          <div className={s.head}><b>{r.name}</b>
+            <span>{fmt(r.viewed)} de {fmt(r.matched)} · <b>{Math.round(100*r.viewed/r.matched)} %</b></span>
+          </div>
+          <div className={s.rail}><i style={{width:width(r.viewed,r.matched)}} /></div>
+        </div>)}
+      </section>
+    </div>
+    <section className={s.card}>
+      <div className={s.head}><h3>Evolució de les reproduccions de Vimeo</h3><span>Últims 30 dies</span></div>
+      <p>Acumulat del catàleg en cada sincronització diària. Les altes i les baixes de vídeos també poden modificar el total.</p>
+      {history.length===1 && <p>Primera lectura del {displayDate(history[0].day)}. La línia apareixerà amb la pròxima sincronització.</p>}
+      <Trend values={history.map(d => d.plays)} labels={dates} />
+    </section>
   </>
 }
 
@@ -180,18 +267,19 @@ function Collaboration({ rows }: { rows: Report['collaboration'] }) {
   </>
 }
 
-function Trend({ values }: { values: number[] }) {
-  const max = Math.max(...values,1)
+function Trend({ values, labels }: { values: number[]; labels?: string[] }) {
+  const min = !labels || values.length < 2 ? 0 : Math.min(...values)
+  const span = Math.max(Math.max(...values)-min,1)
   const x = (i: number) => (i+.5)*100/values.length
-  const y = (v: number) => 92-70*v/max
+  const y = (v: number) => 92-70*(v-min)/span
   return <div className={s.scroll}>
-    <div className={s.trend} style={{minWidth: values.length*50}}>
+    <div className={s.trend} style={{minWidth: values.length*60}}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <polyline fill="none" stroke="#07938f" strokeWidth="3" vectorEffect="non-scaling-stroke"
           points={values.map((v,i)=>x(i)+','+y(v)).join(' ')} />
       </svg>
       {values.map((v,i) => <div key={i} style={{left:x(i)+'%'}}>
-        <span>{months[i]}</span><b style={{top:y(v)+'%'}}>{fmt(v)}</b>
+        <span>{(labels ?? months)[i]}</span><b style={{top:y(v)+'%'}}>{fmt(v)}</b>
       </div>)}
     </div>
   </div>

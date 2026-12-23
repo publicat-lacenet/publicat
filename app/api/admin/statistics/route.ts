@@ -11,9 +11,12 @@ export async function GET() {
     return NextResponse.json({ error: 'Accés denegat.' }, { status: 403 })
   }
 
-  const { data, error } = await db.rpc('center_statistics')
+  const [{ data, error }, vimeo] = await Promise.all([
+    db.rpc('center_statistics'), db.rpc('vimeo_statistics'),
+  ])
   if (error || !data) {
     return NextResponse.json({ error: 'No s’han pogut consultar les estadístiques.' }, { status: 503 })
   }
-  return NextResponse.json(data, { headers: { 'Cache-Control': 'private, no-store' } })
+  return NextResponse.json({ ...data, library: vimeo.data, libraryError: !!vimeo.error },
+    { headers: { 'Cache-Control': 'private, no-store' } })
 }

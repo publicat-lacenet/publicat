@@ -1,13 +1,22 @@
 export type School = { id: string; name: string; zone: string; shared: number; reused: number }
 type Day = { id: string; day: string; videos: number; manual: number; screen: number; estimated: boolean }
+export type VimeoLibrary = {
+  day: string
+  syncedAt: string
+  centers: { id: string; videos: number; viewed: number; plays: number }[]
+  top: { id: string; center: string; title: string; plays: number }[]
+  history: { day: string; plays: number; videos: number }[]
+}
 export type Snapshot = {
+  library?: VimeoLibrary | null
+  libraryError?: boolean
   today: string
   trackingSince: string
   centers: School[]
   days: Day[]
   vimeo: { ready: number; review: number }
 }
-export type Metric = 'videos' | 'weeks' | 'manual'
+export type Metric = 'videos' | 'weeks' | 'manual' | 'vimeo'
 export type Period = 4 | 12 | 'course'
 export const months = ['Set.', 'Oct.', 'Nov.', 'Des.', 'Gen.', 'Febr.', 'Març', 'Abr.', 'Maig', 'Juny', 'Jul.', 'Ag.']
 const ms = 86400000
@@ -29,7 +38,11 @@ export function statistics(data: Snapshot, period: Period, metric: Metric) {
   const weeks = (monday(end) - monday(start)) / 7 + 1
   const bins = Array.from({ length: weeks }, (_,i) => iso(Math.max(start, monday(start) + 7*i)))
   const elapsed = (month + 3) % 12 + 1
+  const library = new Map(data.library?.centers.map(c => [c.id,c]))
   const rows = data.centers.map(c => ({
+    vimeo: library.get(c.id)?.plays ?? 0,
+    matched: library.get(c.id)?.videos ?? 0,
+    viewed: library.get(c.id)?.viewed ?? 0,
     ...c, videos: 0, weeks: 0, manual: 0, screen: 0,
     monthly: months.map(() => 0), weekly: bins.map(() => 0), views: bins.map(() => 0),
   }))
@@ -60,7 +73,8 @@ export function statistics(data: Snapshot, period: Period, metric: Metric) {
     zone.count++
     zones.set(row.zone,zone)
   }
-  const ranking = [...rows].sort((a,b) => b[metric]-a[metric] || a.name.localeCompare(b.name,'ca'))
+  const ranking = [...rows].sort((a,b) => b[metric]-a[metric] ||
+    (metric === 'vimeo' ? Number(!!b.matched)-Number(!!a.matched) : 0) || a.name.localeCompare(b.name,'ca'))
   let rank = 0
   const ranked = ranking.map((row,i) => {
     if (!i || row[metric] !== ranking[i-1][metric]) rank = i+1
@@ -69,6 +83,8 @@ export function statistics(data: Snapshot, period: Period, metric: Metric) {
   return {
     ranked, weeks, bins, estimated, year, elapsed, monthly: monthly.slice(0,elapsed),
     active: rows.filter(r => r.videos > 0).length,
+    vimeo: sum(rows.map(r => r.vimeo)), matched: sum(rows.map(r => r.matched)),
+    viewed: sum(rows.map(r => r.viewed)),
     total: sum(rows.map(r => r.videos)), manual: sum(rows.map(r => r.manual)),
     zones: [...zones.values()].sort((a,b) => b.videos-a.videos || a.name.localeCompare(b.name,'ca')),
     collaboration: rows.filter(r => r.shared).sort((a,b) => b.reused-a.reused || b.shared-a.shared),

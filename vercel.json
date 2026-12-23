@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/fetch-rss",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/vimeo-statistics",
+      "schedule": "0 2 * * *"
     }
   ]
 }

@@ -255,3 +255,9 @@ Decisió de producte implementada:
 - [Tradueix](docs/ui/pantalles.md#idioma-de-les-pàgines-públiques) canvia els textos de la portada i dels formularis d’accés, invitació i recuperació entre català, castellà, anglès i aranès (`oc-aranes`). Els diccionaris locals de `lib/i18n/` inclouen les traduccions generades. Quan canviï el contingut cal actualitzar els textos de les quatre llengües.
 - El navegador desa només el codi d’idioma a `publicat.language`. El selector no envia dades a tercers. Es mantenen els noms dels centres, els vídeos i la llengua de l’àrea privada.
 - Integració sobre main 1ac755c amb el menú d’accessibilitat de la capçalera pública. Es mantenen els criteris de contrasenya i el flux d’activació de main. Pendent de revisió lingüística de l’aranès.
+
+## Històric i sincronització de Vimeo · 2026-12-23
+
+- [Visualitzacions](docs/ui/pantalles.md#visualitzacions-de-vimeo-i-activitat-de-publicat) separa l’acumulat de Vimeo de les reproduccions manuals i de pantalla locals. Cron independent a les 02.00 UTC. Primera importació confirmada de 2.160 reproduccions en 793 vídeos propis de 10 centres, 620 vídeos amb reproduccions. S’exclou l’enllaç extern.
+- La migració 20261223114539 s’ha aplicat en solitari després de la simulació. Incorporada després la versió independent del tutorial del Visor a la còpia de comprovació. 54 versions coincidents, simulació sense pendents. Verificats RLS, permisos, repetició i canvi de dia amb PostgreSQL en memòria i permisos a la BD real.
+- Validació sobre main fa79523 amb 39 proves, lint, compilació i Chrome amb dades de prova de 320 a 1440 px.

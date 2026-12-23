@@ -576,3 +576,10 @@ S’han adaptat 30 polítiques que llegien directament el perfil, les RPC de bai
 - `private.video_publications` conserva la primera publicació per `video_id` amb `center_id → centers.id`, dia local i indicador d’estimació. El trigger de `videos` captura altes i canvis d’estat, tipus o activitat. La referència al vídeo es conserva sense clau externa perquè les baixes no alterin la sèrie.
 - `private.daily_plays` acumula comptadors manuals i de pantalla per dia i centre autor. `private.play_guard` evita repeticions per sessió, vídeo i canal durant un minut en manual i dos segons en pantalla. El següent registre vàlid neteja les marques de més d’un minut.
 - Les RPC públiques `center_statistics()` i `record_video_play(uuid,boolean)` són invocadores i requereixen sessió autenticada. Les funcions privades validen el perfil efectiu amb camí de cerca fix. La primera restringeix els agregats a administració global. La segona valida el vídeo, el centre, la compartició i, per a pantalles, la llista local. Els perfils de pantalla no poden sumar reproduccions manuals.
+
+## Històric de Vimeo · 2026-12-23
+
+La [migració 20261223114539](../supabase/migrations/20261223114539_vimeo_daily_statistics.sql) crea `private.vimeo_daily_views` amb RLS i sense permisos directes de client. La clau és el dia de Catalunya i l’ID de Vimeo. Cada fila conserva hora de lectura, ID del vídeo, centre d’origen (`centers.id` amb baixa en cascada) i reproduccions acumulades. L’ID local es conserva sense clau externa perquè una baixa posterior no alteri els totals diaris anteriors.
+
+- `public.save_vimeo_statistics(jsonb)` només admet el rol de servei. La funció amb camí fix encreua els comptadors amb el catàleg actiu i evita duplicats amb un bloqueig transaccional i una sola lectura per dia. En cas de diversos registres pel mateix ID de Vimeo, preval el primer registre elegible.
+- `public.vimeo_statistics()` és invocadora. La funció privada restringeix la lectura al perfil efectiu d’administració global. Revalida el catàleg per als rànquings i retorna l’acumulat per dia dels darrers 30 dies fins a l’última mostra. No modifica `private.daily_plays`.

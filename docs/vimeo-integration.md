@@ -72,3 +72,9 @@ Flux:
 
 - Cache local de thumbnails en Storage: no forma part de l'estat verificat actual i s'ha mogut a documentacio obsoleta.
 - Webhooks Vimeo: no documentats com a flux actiu.
+
+## Sincronització diària de reproduccions
+
+Vercel programa `GET /api/cron/vimeo-statistics` a les 02.00 UTC independentment del manteniment RSS. Requereix `CRON_SECRET` com a Bearer i utilitza el token de lectura i pujada de Vimeo. Només s’accepten vídeos del titular de `/me`. Es llegeix `/me/videos` en pàgines de 100 amb els camps URI, titular i `stats.plays`. Una resposta incompleta, un duplicat, un error o un comptador invàlid cancel·len l’escriptura. La darrera lectura vàlida queda disponible. Es pot repetir l’execució autoritzada sense duplicar dades.
+
+El servidor desa el lot mitjançant la [funció de servei](database.schema.md#històric-de-vimeo--2026-12-23). Les consultes d’administració llegeixen Supabase i no fan peticions a Vimeo. Els comptadors poden incloure reproduccions externes i el paràmetre DNT dels reproductors de pantalla pot limitar la informació recollida. No equivalen a espectadors únics ni a passis de PUBLI*CAT.

@@ -124,3 +124,12 @@ A **Administració → Estadístiques**, l’administrador global pot comparar e
 - La col·laboració mostra el catàleg actual. Un vídeo compartit que figura en diverses llistes actives de centres diferents del propietari compta com un sol vídeo reutilitzat. S’exclou la llista global.
 - Des del 23 de desembre de 2026 es mesuren els inicis manuals a Contingut i els passis automàtics de la pantalla principal per separat. Tots dos s’atribueixen al centre autor. No es mesuren espectadors únics ni reproduccions externes. S’exclouen anuncis, portada pública, Visor de prova i contingut pendent.
 - Les incidències de les baixes noves de Vimeo es consulten al final, sense accions de manteniment.
+
+### Visualitzacions de Vimeo i activitat de PUBLI*CAT
+
+A Administració → Estadístiques → Visualitzacions, tria una de les dues fonts.
+
+- **Històric Vimeo** mostra les reproduccions acumulades dels vídeos propis sincronitzats, publicats i actius. Inclou el rànquing de centres, els deu vídeos més vistos, el percentatge de vídeos amb alguna reproducció per centre i l’evolució de l’acumulat dels últims 30 dies des de la primera lectura. Un guió indica que el centre no té vídeos sincronitzats. Un zero indica que té vídeos però cap reproducció. Les altes i les baixes poden fer variar el total. La data de l’última lectura es mostra en hora catalana.
+- **Activitat PUBLI*CAT** manté els períodes de 4 i 12 setmanes i curs actual. El rànquing compta els inicis manuals a Contingut i el detall separa els passis automàtics de la pantalla.
+
+Les fonts es poden solapar i no se sumen. Vimeo no permet atribuir l’acumulat a un període anterior a la primera lectura ni distingir els inicis manuals dels automàtics.
