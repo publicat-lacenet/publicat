@@ -42,6 +42,8 @@ La navegacio ha de mantenir-se coherent amb `app/components/layout/AppSidebar.ts
 
 ### Pantalla/Visor
 
+- A «Configuració de Pantalla», el botó «Vídeo tutorial» al costat de «Previsualitzar» obre «Com configurar el visor» en una pestanya nova. Només apareix per a professors editors i administradors globals. També es pot veure a Recursos.
+
 - Reproduccio de playlist principal segons calendari i mode habitual.
 - Zona d'anuncis.
 - RSS.

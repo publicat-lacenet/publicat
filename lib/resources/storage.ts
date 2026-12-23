@@ -29,6 +29,11 @@ function initialCatalog(): Catalog {
       description: 'Aprèn a crear, editar i organitzar les llistes de reproducció del teu centre.',
       category: 'cat-0', teachers: true, featured: true, published: true, format: 'video',
       created: '2026-12-22T00:00:00Z', duration: 316, cover: false, author: 'Lacenet', center: null,
+    }, {
+      id: 'tutorial-visor', tutorial: 'visor', title: 'Com configurar el visor',
+      description: 'Aprèn a configurar el logotip, la capçalera, el rellotge, els anuncis i la franja de missatges. Comprova el resultat a la pantalla de la biblioteca.',
+      category: 'cat-0', teachers: true, featured: true, published: true, format: 'video',
+      created: '2026-12-23T00:00:00Z', duration: 266, cover: false, author: 'Lacenet', center: null,
     }],
   }
 }

@@ -243,3 +243,9 @@ Decisió de producte implementada:
 - La migració 20261223111918 s’ha aplicat sola a publicat_videos a partir de les 51 versions remotes verificades. La còpia de main no contenia cinc migracions ja aplicades. S’han exclòs les dues locals pendents 20261222101256 i 20261222101305. Simulació posterior sense pendents en la còpia aïllada, 52 versions remotes. RLS i privilegis verificats.
 - La consulta integrada retorna 24 centres actius. Els 794 vídeos de contingut publicats no tenien approved_at i es daten per creació. Les reproduccions es compten des del desplegament i no es reconstrueixen.
 - Publicació preparada des de main 6a01c47. PostgreSQL en memòria amb dades sintètiques, lint, 34 proves i compilació correctes. Chrome ha validat la vista compilada amb dades simulades, els tres criteris, selecció, períodes i amplades de 320 a 1440 px.
+
+## Videotutorial del Visor · 2026-12-23
+
+- Vídeo aprovat de 4 min 26 s amb la veu de l’Enric i 15 capítols. Vimeo ha completat la pujada i la conversió. S’ha verificat la miniatura i el reproductor per a www.publicat.org. Té els mateixos dominis d’incrustació i privacitat oculta que Llistes. Qui rebi l’enllaç directe de Vimeo el pot compartir.
+- El botó de Configuració de Pantalla i el reproductor de Recursos fan servir `/api/tutorials/visor`. Només hi accedeixen `editor_profe` i `admin_global` actius. El vídeo queda fora del catàleg dels centres.
+- La migració `20261223114404` amplia la restricció de tutorials, afegeix la fitxa destacada a «Tutorials de PUBLI*CAT» i incrementa la revisió. Simulació aïllada amb les 52 versions remotes coincidents, sense les dues migracions locals independents. Lint, 35 proves i compilació correctes a partir de main `f0ec7ae`.

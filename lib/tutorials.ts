@@ -9,6 +9,7 @@ type Tutorial = {
 // Només per a ús del servidor. Cada perfil rep exclusivament la seva versió.
 const tutorials: Tutorial[] = [
   { section: 'llistes', roles: ['admin_global', 'editor_profe'], videoId: '1257302782' },
+  { section: 'visor', roles: ['admin_global', 'editor_profe'], videoId: '1257575066' },
 ]
 
 export function findTutorial(section: string, role: UserRole) {

@@ -104,7 +104,10 @@ test('Cal un perfil actiu i només administració escriu. Producció queda aïll
     act(role)
     const result = await send()
     assert.equal(result.status,status)
-    if (status === 200) assert.equal((await result.json()).resources.length,role === 'editor_profe' ? 1 : 0)
+    if (status === 200) {
+      const {resources} = await result.json()
+      assert.deepEqual(resources.map(r => r.tutorial), role === 'editor_profe' ? ['llistes', 'visor'] : [])
+    }
     assert.equal((await send('POST',fields)).status, role ? 403 : 401)
     assert.equal((await send('POST',{ name:'Test' },0,'categories')).status,role ? 403 : 401)
   }
@@ -121,8 +124,9 @@ test('Fitxers privats, lectura parcial, revisió simultània, ocultació i baixa
   const response = await send('POST',{ ...fields,mode:'file',file,teachers:'on' })
   assert.equal(response.status,200)
   const {resources} = await response.json()
-  const id = resources[1].id
-  assert.equal(resources[1].file,undefined)
+  const uploaded = resources.find(r => r.filename === file.name)
+  const id = uploaded.id
+  assert.equal(uploaded.file,undefined)
   assert.equal((await send('POST',{...fields,mode:'file',file},0)).status,409)
   assert.equal(files().length,2)
   act('editor_alumne')

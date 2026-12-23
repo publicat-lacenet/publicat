@@ -28,7 +28,7 @@ export default function ResourceEditor({ item, categories, busy, error, close, s
       await submit(form)
     }}>
       <input type="hidden" name="mode" value={mode}/>
-      {item?.tutorial ? <p className="rounded-lg bg-teal-50 p-3">Videotutorial de Llistes · Accés reservat al professorat i a l’administració.</p> : <>
+      {item?.tutorial ? <p className="rounded-lg bg-teal-50 p-3">Videotutorial de PUBLI*CAT · Accés reservat al professorat i a l’administració.</p> : <>
         <div className="flex flex-wrap gap-2">{modes.map(({id,label,Icon}) =>
           <Button type="button" key={id} variant={mode === id ? 'primary' : 'outline'} aria-pressed={mode === id} onClick={() => setMode(id)}>
             <Icon size={16}/>{label}

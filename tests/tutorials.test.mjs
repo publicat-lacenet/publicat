@@ -56,8 +56,8 @@ function fixture(role, options = {}) {
   })
   return {
     calls, filters, access,
-    get: (section = 'llistes') => GET(null, { params: Promise.resolve({ section }) }),
-    status: () => load('app/api/vimeo/status/[videoId]/route.ts', dependencies).GET(null, { params: { videoId } })
+    get: (section = 'llistes', player = false) => GET(new Request('https://publicat.org/api/tutorials/' + section + (player ? '?player=1' : '')), { params: Promise.resolve({ section }) }),
+    status: (id = videoId) => load('app/api/vimeo/status/[videoId]/route.ts', dependencies).GET(null, { params: { videoId: id } })
   }
 }
 
@@ -113,4 +113,25 @@ test('No redirigeix si Vimeo canvia el domini, el vídeo, la privacitat o l’es
     assert.equal(result.status, 502)
     assert.equal(result.headers.has('location'), false)
   }
+})
+
+test('Visor i Recursos autoritzen només el professorat editor i administració', async () => {
+  const id = registry.findTutorial('visor', 'editor_profe').videoId
+  assert.notEqual(id, videoId)
+  const target = 'https://vimeo.com/' + id + '/visorHash'
+  for (const role of ['editor_profe', 'admin_global']) {
+    const { get } = fixture(role, { video: { link: target } })
+    const direct = await get('visor')
+    assert.equal(direct.status, 307)
+    assert.equal(direct.headers.get('location'), target)
+    const embedded = await get('visor', true)
+    assert.equal(embedded.headers.get('cache-control'), 'private, no-store')
+    assert.deepEqual(await embedded.json(), { player: 'https://player.vimeo.com/video/' + id + '?h=visorHash' })
+  }
+  for (const [role, profile] of [[null], ['display'], ['editor_alumne'], ['editor_profe', {is_active:false}], ['admin_global', {is_active:false}]]) {
+    const { get, calls } = fixture(role, { profile, editable: true })
+    for (const player of [false, true]) assert.equal((await get('visor', player)).status, role ? 403 : 401)
+    assert.equal(calls.length, 0)
+  }
+  assert.equal((await fixture('editor_alumne').status(id)).status, 404)
 })
