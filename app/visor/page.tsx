@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/utils/supabase/useAuth';
@@ -7,6 +8,7 @@ import AdminLayout from '@/app/components/layout/AdminLayout';
 import VisorPreview from './VisorPreview';
 
 export default function VisorPage() {
+  const tr = useTranslation()
   const router = useRouter();
   const { role, centerId, loading } = useAuth();
 
@@ -21,7 +23,7 @@ export default function VisorPage() {
     return (
       <AdminLayout noPadding>
         <div className="flex items-center justify-center h-full">
-          <div className="text-gray-500">Carregant...</div>
+          <div className="text-gray-500">{tr("Carregant...")}</div>
         </div>
       </AdminLayout>
     );
@@ -31,7 +33,7 @@ export default function VisorPage() {
     return (
       <AdminLayout noPadding>
         <div className="flex items-center justify-center h-full">
-          <div className="text-red-500">No s&apos;ha pogut determinar el centre</div>
+          <div className="text-red-500">{tr("No s'ha pogut determinar el centre")}</div>
         </div>
       </AdminLayout>
     );

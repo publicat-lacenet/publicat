@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -51,6 +52,7 @@ const getErrorMessage = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback;
 
 export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
+  const tr = useTranslation()
   const router = useRouter();
   const { role, centerId } = useAuth();
 
@@ -235,13 +237,13 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl">
-        <p className="font-medium">Error carregant la llista</p>
+        <p className="font-medium">{tr("Error carregant la llista")}</p>
         <p className="text-sm">{error}</p>
         <button
           onClick={() => router.push('/llistes')}
           className="mt-2 text-sm underline hover:no-underline"
         >
-          Tornar a les llistes
+          {tr("Tornar a les llistes")}
         </button>
       </div>
     );
@@ -250,12 +252,12 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
   if (!playlist) {
     return (
       <div className="text-center py-12">
-        <p className="text-[var(--color-gray)]">Llista no trobada</p>
+        <p className="text-[var(--color-gray)]">{tr("Llista no trobada")}</p>
         <button
           onClick={() => router.push('/llistes')}
           className="mt-2 text-[var(--color-secondary)] underline hover:no-underline"
         >
-          Tornar a les llistes
+          {tr("Tornar a les llistes")}
         </button>
       </div>
     );
@@ -283,7 +285,7 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
                 <button
                   onClick={() => setShowEditModal(true)}
                   className="p-1.5 text-[var(--color-gray)] hover:text-[var(--color-dark)] hover:bg-gray-100 rounded-lg transition-colors"
-                  title="Editar nom i configuració"
+                  title={tr("Editar nom i configuració")}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -303,7 +305,7 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
               )}
             </div>
             <p className="text-[var(--color-gray)] text-sm">
-              {kindDescriptions[playlist.kind] || ''}
+              {tr(kindDescriptions[playlist.kind] || '')}
             </p>
             <div className="flex flex-wrap gap-2 mt-2">
               {(role === 'admin_global' || (role === 'editor_profe' && playlist.center_id === centerId)) ? (
@@ -316,16 +318,16 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
                   <div className={`relative w-8 h-4 rounded-full transition-colors ${playlist.is_student_editable ? 'bg-green-500' : 'bg-gray-300'}`}>
                     <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full shadow transition-transform ${playlist.is_student_editable ? 'translate-x-4' : 'translate-x-0.5'}`} />
                   </div>
-                  Editable per alumnes
+                  {tr("Editable per alumnes")}
                 </button>
               ) : playlist.is_student_editable ? (
                 <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">
-                  Editable per alumnes
+                  {tr("Editable per alumnes")}
                 </span>
               ) : null}
               {!userCanEdit && (
                 <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs font-medium">
-                  Només lectura
+                  {tr("Només lectura")}
                 </span>
               )}
             </div>
@@ -337,7 +339,7 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
                 onClick={() => setShowAddVideos(true)}
                 className="px-4 py-2 bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] text-white rounded-lg text-sm font-medium transition-colors"
               >
-                + Afegir vídeos
+                {tr("+ Afegir vídeos")}
               </button>
             )}
           </div>
@@ -347,7 +349,7 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
       {/* Info banner for announcements playlist */}
       {playlist.kind === 'announcements' && (
         <div className="bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3 text-sm text-yellow-800">
-          Aquesta llista només accepta vídeos de tipus Anunci
+          {tr("Aquesta llista només accepta vídeos de tipus Anunci")}
         </div>
       )}
 
@@ -355,10 +357,10 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
       {playlist.kind === 'weekday' && playlist.center_id && (
         <div className="bg-white border border-[var(--color-border)] rounded-xl p-6">
           <h2 className="text-lg font-semibold text-[var(--color-dark)] font-[family-name:var(--font-montserrat)] mb-2">
-            Ticker d&apos;aquest dia
+            {tr("Ticker d'aquest dia")}
           </h2>
           <p className="text-sm text-[var(--color-gray)] mb-4">
-            Aquest ticker té prioritat sobre el ticker general del Visor quan es reprodueix aquest dia. Si el deixes buit, s&apos;utilitzarà el ticker general del Visor.
+            {tr("Aquest ticker té prioritat sobre el ticker general del Visor quan es reprodueix aquest dia. Si el deixes buit, s'utilitzarà el ticker general del Visor.")}
           </p>
           <TickerMessageEditor
             centerId={playlist.center_id}
@@ -392,7 +394,7 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             ></path>
           </svg>
-          Guardant canvis...
+          {tr("Guardant canvis...")}
         </div>
       )}
 
@@ -400,14 +402,14 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
       {items.length === 0 ? (
         <div className="bg-white border border-[var(--color-border)] rounded-xl p-12 text-center">
           <p className="text-[var(--color-gray)] mb-4">
-            Aquesta llista està buida
+            {tr("Aquesta llista està buida")}
           </p>
           {userCanEdit && (
             <button
               onClick={() => setShowAddVideos(true)}
               className="px-4 py-2 bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] text-white rounded-lg text-sm font-medium transition-colors"
             >
-              Afegir els primers vídeos
+              {tr("Afegir els primers vídeos")}
             </button>
           )}
         </div>
@@ -416,7 +418,7 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
           {/* Helper text */}
           {userCanEdit && (
             <p className="text-sm text-[var(--color-gray)]">
-              Arrossega els vídeos per canviar l&apos;ordre de reproducció
+              {tr("Arrossega els vídeos per canviar l'ordre de reproducció")}
             </p>
           )}
 
@@ -443,14 +445,14 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
                       <div className="absolute inset-0 bg-white/95 rounded-lg flex items-center justify-center">
                         <div className="text-center p-4">
                           <p className="text-sm text-[var(--color-dark)] mb-3">
-                            Eliminar aquest vídeo de la llista?
+                            {tr("Eliminar aquest vídeo de la llista?")}
                           </p>
                           <div className="flex gap-2 justify-center">
                             <button
                               onClick={() => setRemoveConfirm(null)}
                               className="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
                             >
-                              Cancel·lar
+                              {tr("Cancel·lar")}
                             </button>
                             <button
                               onClick={() =>
@@ -458,7 +460,7 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
                               }
                               className="px-3 py-1.5 text-sm bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
                             >
-                              Eliminar
+                              {tr("Eliminar")}
                             </button>
                           </div>
                         </div>
@@ -472,8 +474,7 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
 
           {/* Summary */}
           <p className="text-sm text-[var(--color-gray)] text-center">
-            {items.length} {items.length === 1 ? 'vídeo' : 'vídeos'} en aquesta
-            llista
+            {items.length} {items.length === 1 ? tr("vídeo") : tr("vídeos")} {tr("en aquesta llista")}
           </p>
         </>
       )}
@@ -482,10 +483,10 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
       {playlist.kind === 'custom' && playlist.center_id && (role === 'admin_global' || role === 'editor_profe') && (
         <div className="bg-white border border-[var(--color-border)] rounded-xl p-6">
           <h2 className="text-lg font-semibold text-[var(--color-dark)] font-[family-name:var(--font-montserrat)] mb-2">
-            Programació
+            {tr("Programació")}
           </h2>
           <p className="text-sm text-[var(--color-gray)] mb-4">
-            Selecciona els dies en què vols que aquesta llista substitueixi el mode habitual de reproducció.
+            {tr("Selecciona els dies en què vols que aquesta llista substitueixi el mode habitual de reproducció.")}
           </p>
           <ScheduleCalendar
             centerId={playlist.center_id}

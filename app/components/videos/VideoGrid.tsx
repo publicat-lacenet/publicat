@@ -1,3 +1,4 @@
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { Video as VideoIcon } from 'lucide-react';
 import VideoCard, { Video } from './VideoCard';
 
@@ -28,6 +29,7 @@ export default function VideoGrid({
   userRole,
   userId,
 }: VideoGridProps) {
+  const tr = useTranslation()
   if (loading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -50,10 +52,10 @@ export default function VideoGrid({
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <VideoIcon className="w-16 h-16 text-[var(--color-gray)] mx-auto mb-4" />
         <h3 className="text-xl font-semibold text-[var(--color-dark)] mb-2 font-[family-name:var(--font-montserrat)]">
-          No s&apos;han trobat vídeos
+          {tr("No s'han trobat vídeos")}
         </h3>
         <p className="text-[var(--color-gray)] font-[family-name:var(--font-inter)]">
-          Prova de canviar els filtres o puja el primer vídeo
+          {tr("Prova de canviar els filtres o puja el primer vídeo")}
         </p>
       </div>
     );

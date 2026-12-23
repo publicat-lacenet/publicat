@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
@@ -16,6 +17,7 @@ interface RSSConfigFormProps {
 }
 
 export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
+  const tr = useTranslation()
   const [settings, setSettings] = useState<RSSSettings>({
     seconds_per_item: 15,
     seconds_per_feed: 120,
@@ -107,10 +109,10 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
     <div className="bg-white border border-[var(--color-border)] rounded-xl p-6 space-y-6">
       <div>
         <h3 className="text-lg font-semibold text-[var(--color-dark)] font-[family-name:var(--font-montserrat)]">
-          Configuració RSS del Centre
+          {tr("Configuració RSS del Centre")}
         </h3>
         <p className="text-sm text-[var(--color-gray)] mt-1">
-          Aquests paràmetres controlen com es mostren els feeds a la pantalla
+          {tr("Aquests paràmetres controlen com es mostren els feeds a la pantalla")}
         </p>
       </div>
 
@@ -119,10 +121,10 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="text-sm font-medium text-gray-700">
-              Temps per ítem
+              {tr("Temps per ítem")}
             </label>
             <span className="text-sm font-semibold text-[var(--color-secondary)]">
-              {settings.seconds_per_item} segons
+              {settings.seconds_per_item} {tr("segons")}
             </span>
           </div>
           <input
@@ -136,7 +138,7 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
             className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[var(--color-secondary)]"
           />
           <p className="text-xs text-[var(--color-gray)] mt-1">
-            Quant temps es mostra cada notícia (5-30 segons)
+            {tr("Quant temps es mostra cada notícia (5-30 segons)")}
           </p>
         </div>
 
@@ -144,10 +146,10 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="text-sm font-medium text-gray-700">
-              Temps per feed
+              {tr("Temps per feed")}
             </label>
             <span className="text-sm font-semibold text-[var(--color-secondary)]">
-              {settings.seconds_per_feed} segons
+              {settings.seconds_per_feed} {tr("segons")}
             </span>
           </div>
           <input
@@ -162,7 +164,7 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
             className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[var(--color-secondary)]"
           />
           <p className="text-xs text-[var(--color-gray)] mt-1">
-            Quant temps es mostra cada feed abans de passar al següent (60-300 segons)
+            {tr("Quant temps es mostra cada feed abans de passar al següent (60-300 segons)")}
           </p>
         </div>
 
@@ -170,7 +172,7 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
         <div>
           <div className="flex items-center justify-between mb-3">
             <label className="text-sm font-medium text-gray-700">
-              Alçada de la imatge
+              {tr("Alçada de la imatge")}
             </label>
             <span className="text-sm font-semibold text-[var(--color-secondary)]">
               {settings.image_height_percent}%
@@ -193,7 +195,7 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
             ))}
           </div>
           <p className="text-xs text-[var(--color-gray)] mt-1">
-            Percentatge de la targeta de notícia que ocupa la imatge (valor més alt = imatge major)
+            {tr("Percentatge de la targeta de notícia que ocupa la imatge (valor més alt = imatge major)")}
           </p>
         </div>
 
@@ -201,10 +203,10 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
         <div className="opacity-60">
           <div className="flex items-center justify-between mb-2">
             <label className="text-sm font-medium text-gray-700">
-              Interval d&apos;actualització
+              {tr("Interval d'actualització")}
             </label>
             <span className="text-sm font-semibold text-gray-500">
-              1 vegada/dia
+              {tr("1 vegada/dia")}
             </span>
           </div>
           <input
@@ -217,7 +219,7 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
             className="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-not-allowed"
           />
           <p className="text-xs text-[var(--color-gray)] mt-1">
-            Actualització automàtica diària (mitjanit UTC)
+            {tr("Actualització automàtica diària (mitjanit UTC)")}
           </p>
         </div>
 
@@ -227,12 +229,10 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
             <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
             <div>
               <p className="text-sm font-medium text-amber-800">
-                Limitació del pla gratuït de Vercel
+                {tr("Limitació del pla gratuït de Vercel")}
               </p>
               <p className="text-xs text-amber-700 mt-1">
-                Amb el pla Hobby, els feeds RSS només s&apos;actualitzen una vegada al dia
-                (mitjanit UTC). Per habilitar actualitzacions més freqüents, cal actualitzar
-                a Vercel Pro.
+                {tr("Amb el pla Hobby, els feeds RSS només s'actualitzen una vegada al dia (mitjanit UTC). Per habilitar actualitzacions més freqüents, cal actualitzar a Vercel Pro.")}
               </p>
             </div>
           </div>
@@ -248,7 +248,7 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
 
       {success && (
         <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700">
-          Configuració guardada correctament
+          {tr("Configuració guardada correctament")}
         </div>
       )}
 
@@ -259,7 +259,7 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
           disabled={!hasChanges || saving}
           className="px-4 py-2 bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {saving ? 'Guardant...' : 'Guardar configuració'}
+          {saving ? tr("Guardant...") : tr("Guardar configuració")}
         </button>
       </div>
     </div>

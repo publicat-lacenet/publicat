@@ -1,10 +1,12 @@
+'use client'
+
 import Image from 'next/image'
 import Link from 'next/link'
 import AccessibilityMenu from '@/app/components/ui/AccessibilityMenu'
-import TranslationMenu, { type TranslationMenuProps } from '@/app/components/ui/TranslationMenu'
+import TranslationMenu from '@/app/components/ui/TranslationMenu'
 import { usePublicMessages } from './PublicMessages'
 
-export default function PublicHeader({ home = false, ...menu }: TranslationMenuProps & { home?: boolean }) {
+export default function PublicHeader({ home = false }: { home?: boolean }) {
   const t = usePublicMessages()
   return (
     <header className="relative z-40 w-full border-b border-[#E5E7EB] bg-white">
@@ -16,7 +18,7 @@ export default function PublicHeader({ home = false, ...menu }: TranslationMenuP
           </span>
         </Link>
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-          <TranslationMenu {...menu} />
+          <TranslationMenu />
           <AccessibilityMenu />
           {home && (
             <Link

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import { Mail, Pencil, Power, XCircle, Clock, Info } from 'lucide-react';
@@ -36,6 +37,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 export default function UsersTab() {
+  const tr = useTranslation()
   const [users, setUsers] = useState<User[]>([]);
   const [centers, setCenters] = useState<Center[]>([]);
   const [loading, setLoading] = useState(true);
@@ -208,7 +210,7 @@ export default function UsersTab() {
   };
 
   const handleResendInvite = async (user: User) => {
-    if (!confirm(`Reenviar invitació a ${user.email}?`)) {
+    if (!confirm(tr("Reenviar invitació a {name}?", { name: user.email }))) {
       return;
     }
 
@@ -220,7 +222,7 @@ export default function UsersTab() {
       const data = await res.json();
 
       if (res.ok) {
-        alert(data.message || 'Invitació reenviada correctament');
+        alert(tr(data.message || 'Invitació reenviada correctament'));
       } else {
         alert(data.error || 'Error al reenviar la invitació');
       }
@@ -231,7 +233,7 @@ export default function UsersTab() {
   };
 
   if (loading) {
-    return <div className="text-center py-8">Carregant usuaris...</div>;
+    return <div className="text-center py-8">{tr("Carregant usuaris...")}</div>;
   }
 
   return (
@@ -242,7 +244,7 @@ export default function UsersTab() {
           {/* Cerca per email */}
           <input
             type="text"
-            placeholder="Cerca per email..."
+            placeholder={tr("Cerca per email...")}
             value={searchEmail}
             onChange={(e) => setSearchEmail(e.target.value)}
             className="px-4 py-2 border border-[var(--color-border)] rounded-lg 
@@ -256,10 +258,10 @@ export default function UsersTab() {
             className="px-4 py-2 border border-[var(--color-border)] rounded-lg 
                      focus:outline-none focus:border-[var(--color-secondary)]"
           >
-            <option value="">Tots els rols</option>
+            <option value="">{tr("Tots els rols")}</option>
             {Object.entries(ROLE_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
-                {label}
+                {tr(label)}
               </option>
             ))}
           </select>
@@ -271,7 +273,7 @@ export default function UsersTab() {
             className="px-4 py-2 border border-[var(--color-border)] rounded-lg 
                      focus:outline-none focus:border-[var(--color-secondary)]"
           >
-            <option value="">Tots els centres</option>
+            <option value="">{tr("Tots els centres")}</option>
             {centers.map((center) => (
               <option key={center.id} value={center.id}>
                 {center.name}
@@ -286,15 +288,15 @@ export default function UsersTab() {
             className="px-4 py-2 border border-[var(--color-border)] rounded-lg 
                      focus:outline-none focus:border-[var(--color-secondary)]"
           >
-            <option value="">Tots els estats</option>
-            <option value="true">Actius</option>
-            <option value="false">Inactius</option>
+            <option value="">{tr("Tots els estats")}</option>
+            <option value="true">{tr("Actius")}</option>
+            <option value="false">{tr("Inactius")}</option>
           </select>
         </div>
 
         <div className="flex justify-end">
           <Button variant="primary" onClick={handleCreate}>
-            + Crear Usuari
+            {tr("+ Crear Usuari")}
           </Button>
         </div>
       </div>
@@ -308,22 +310,22 @@ export default function UsersTab() {
                 Email
               </th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                Nom
+                {tr("Nom")}
               </th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                Rol
+                {tr("Rol")}
               </th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                Centre
+                {tr("Centre")}
               </th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                Estat
+                {tr("Estat")}
               </th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                Onboarding
+                {tr("Onboarding")}
               </th>
               <th className="px-6 py-3 text-right text-sm font-semibold text-[var(--color-dark)]">
-                Accions
+                {tr("Accions")}
               </th>
             </tr>
           </thead>
@@ -331,7 +333,7 @@ export default function UsersTab() {
             {users.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-6 py-8 text-center text-[var(--color-gray)]">
-                  No s&apos;han trobat usuaris
+                  {tr("No s'han trobat usuaris")}
                 </td>
               </tr>
             ) : (
@@ -345,7 +347,7 @@ export default function UsersTab() {
                   </td>
                   <td className="px-6 py-4">
                     <span className="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-sm">
-                      {ROLE_LABELS[user.role]}
+                      {tr(ROLE_LABELS[user.role])}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-[var(--color-gray)] font-[family-name:var(--font-inter)]">
@@ -354,21 +356,21 @@ export default function UsersTab() {
                   <td className="px-6 py-4">
                     {user.is_active ? (
                       <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-md text-sm">
-                        ✓ Actiu
+                        {tr("✓ Actiu")}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-600 rounded-md text-sm">
-                        ○ Inactiu
+                        {tr("○ Inactiu")}
                       </span>
                     )}
                   </td>
                   <td className="px-6 py-4">
                     {user.onboarding_status === 'active' ? (
-                      <span className="text-green-600 text-sm">✓ Actiu</span>
+                      <span className="text-green-600 text-sm">{tr("✓ Actiu")}</span>
                     ) : user.onboarding_status === 'disabled' ? (
-                      <span className="inline-flex items-center gap-1 text-red-600 text-sm"><XCircle className="w-3.5 h-3.5" /> Desactivat</span>
+                      <span className="inline-flex items-center gap-1 text-red-600 text-sm"><XCircle className="w-3.5 h-3.5" /> {tr("Desactivat")}</span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-yellow-600 text-sm"><Clock className="w-3.5 h-3.5" /> Convidat</span>
+                      <span className="inline-flex items-center gap-1 text-yellow-600 text-sm"><Clock className="w-3.5 h-3.5" /> {tr("Convidat")}</span>
                     )}
                   </td>
                   <td className="px-6 py-4">
@@ -377,7 +379,7 @@ export default function UsersTab() {
                         <button
                           onClick={() => handleResendInvite(user)}
                           className="p-2 hover:bg-yellow-50 rounded-lg transition-colors"
-                          title="Reenviar invitació"
+                          title={tr("Reenviar invitació")}
                         >
                           <Mail className="w-4 h-4" />
                         </button>
@@ -385,14 +387,14 @@ export default function UsersTab() {
                       <button
                         onClick={() => handleEdit(user)}
                         className="p-2 hover:bg-[var(--color-light-bg)] rounded-lg transition-colors"
-                        title="Editar"
+                        title={tr("Editar")}
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleToggleActive(user)}
                         className={`p-2 hover:bg-[var(--color-light-bg)] rounded-lg transition-colors ${user.is_active ? 'text-green-600' : 'text-[var(--color-gray)]'}`}
-                        title={user.is_active ? 'Desactivar' : 'Activar'}
+                        title={user.is_active ? tr("Desactivar") : tr("Activar")}
                       >
                         <Power className="w-4 h-4" />
                       </button>
@@ -409,12 +411,12 @@ export default function UsersTab() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingUser ? 'Editar Usuari' : 'Crear Usuari'}
+        title={editingUser ? tr("Editar Usuari") : tr("Crear Usuari")}
       >
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
-              Email *
+              {tr("Email *")}
             </label>
             <input
               type="email"
@@ -428,20 +430,20 @@ export default function UsersTab() {
             />
             {editingUser && (
               <p className="text-xs text-[var(--color-gray)] mt-1">
-                L&apos;email no es pot modificar
+                {tr("L'email no es pot modificar")}
               </p>
             )}
           </div>
 
           <div>
             <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
-              Nom complet
+              {tr("Nom complet")}
             </label>
             <input
               type="text"
               value={formData.full_name}
               onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-              placeholder="Nom i cognoms"
+              placeholder={tr("Nom i cognoms")}
               className="w-full px-4 py-2 border border-[var(--color-border)] rounded-lg 
                        focus:outline-none focus:border-[var(--color-secondary)]"
             />
@@ -449,7 +451,7 @@ export default function UsersTab() {
 
           <div>
             <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
-              Telèfon
+              {tr("Telèfon")}
             </label>
             <input
               type="tel"
@@ -463,7 +465,7 @@ export default function UsersTab() {
 
           <div>
             <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
-              Rol *
+              {tr("Rol *")}
             </label>
             <select
               value={formData.role}
@@ -479,7 +481,7 @@ export default function UsersTab() {
             >
               {Object.entries(ROLE_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {tr(label)}
                 </option>
               ))}
             </select>
@@ -488,7 +490,7 @@ export default function UsersTab() {
           {formData.role !== 'admin_global' && (
             <div>
               <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
-                Centre *
+                {tr("Centre *")}
               </label>
               <select
                 value={formData.center_id}
@@ -496,7 +498,7 @@ export default function UsersTab() {
                 className="w-full px-4 py-2 border border-[var(--color-border)] rounded-lg 
                          focus:outline-none focus:border-[var(--color-secondary)]"
               >
-                <option value="">Selecciona un centre</option>
+                <option value="">{tr("Selecciona un centre")}</option>
                 {centers.map((center) => (
                   <option key={center.id} value={center.id}>
                     {center.name}
@@ -509,7 +511,7 @@ export default function UsersTab() {
           {!editingUser && (
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-sm text-blue-800">
-                <Info className="w-4 h-4 inline" /> S&apos;enviarà un email d&apos;invitació a l&apos;usuari per completar el registre
+                <Info className="w-4 h-4 inline" /> {tr("S'enviarà un email d'invitació a l'usuari per completar el registre")}
               </p>
             </div>
           )}
@@ -520,10 +522,10 @@ export default function UsersTab() {
               onClick={() => setIsModalOpen(false)}
               disabled={saving}
             >
-              Cancel·lar
+              {tr("Cancel·lar")}
             </Button>
             <Button variant="primary" onClick={handleSave} loading={saving}>
-              {editingUser ? 'Actualitzar' : 'Crear i Enviar Invitació'}
+              {editingUser ? tr("Actualitzar") : tr("Crear i Enviar Invitació")}
             </Button>
           </div>
         </div>

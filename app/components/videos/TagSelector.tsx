@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useEffect, useState } from 'react';
 import { createClient } from '@/utils/supabase/client';
 
@@ -14,6 +15,7 @@ interface TagSelectorProps {
 }
 
 export default function TagSelector({ selectedTagIds, onChange }: TagSelectorProps) {
+  const tr = useTranslation()
   const [tags, setTags] = useState<Tag[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,21 +51,21 @@ export default function TagSelector({ selectedTagIds, onChange }: TagSelectorPro
   };
 
   if (loading) {
-    return <div className="text-sm text-gray-500">Carregant etiquetes...</div>;
+    return <div className="text-sm text-gray-500">{tr("Carregant etiquetes...")}</div>;
   }
 
   if (error) {
-    return <div className="text-sm text-red-600">Error carregant etiquetes: {error}</div>;
+    return <div className="text-sm text-red-600">{tr("Error carregant etiquetes:")} {error}</div>;
   }
 
   if (tags.length === 0) {
-    return <div className="text-sm text-amber-600">No hi ha etiquetes disponibles. Si us plau, contacta amb l&apos;administrador.</div>;
+    return <div className="text-sm text-amber-600">{tr("No hi ha etiquetes disponibles. Si us plau, contacta amb l'administrador.")}</div>;
   }
 
   return (
     <div className="space-y-2">
       <label className="block text-sm font-medium text-gray-700">
-        Etiquetes globals * (mínim 1)
+        {tr("Etiquetes globals * (mínim 1)")}
       </label>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-2 border border-gray-200 rounded-lg">
         {tags.map((tag) => (
@@ -83,7 +85,7 @@ export default function TagSelector({ selectedTagIds, onChange }: TagSelectorPro
         ))}
       </div>
       {selectedTagIds.length === 0 && (
-        <p className="text-xs text-red-600">Cal seleccionar almenys una etiqueta</p>
+        <p className="text-xs text-red-600">{tr("Cal seleccionar almenys una etiqueta")}</p>
       )}
     </div>
   );

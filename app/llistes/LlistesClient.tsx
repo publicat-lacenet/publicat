@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useState } from 'react';
 import AdminLayout from '@/app/components/layout/AdminLayout';
 import Breadcrumb from '@/app/components/ui/Breadcrumb';
@@ -10,6 +11,7 @@ import TutorialButton from '@/app/components/ui/TutorialButton';
 import { useAuth, type UserRole } from '@/utils/supabase/useAuth';
 
 export default function LlistesClient({ tutorialRole }: { tutorialRole: UserRole | null }) {
+  const tr = useTranslation()
   const { role } = useAuth();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -27,8 +29,8 @@ export default function LlistesClient({ tutorialRole }: { tutorialRole: UserRole
       <Breadcrumb items={['Llistes']} />
 
       <PageHeader
-        title="Llistes de Reproducció"
-        description="Organitza els teus vídeos en una llista permanent, llistes per dia de la setmana i llistes amb calendari"
+        title={tr("Llistes de Reproducció")}
+        description={tr("Organitza els teus vídeos en una llista permanent, llistes per dia de la setmana i llistes amb calendari")}
         stackActions
         action={
           canCreatePlaylist || showTutorial ? (
@@ -39,7 +41,7 @@ export default function LlistesClient({ tutorialRole }: { tutorialRole: UserRole
                   onClick={() => setShowCreateModal(true)}
                   className="px-4 py-2 bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] text-white rounded-lg text-sm font-medium transition-colors"
                 >
-                  + Nova llista amb calendari
+                  {tr("+ Nova llista amb calendari")}
                 </button>
               )}
             </div>

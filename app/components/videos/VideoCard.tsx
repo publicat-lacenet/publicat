@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguage } from '@/app/components/layout/LanguageProvider'
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { Video, Clock, Megaphone, Globe, Play, Pencil, Trash2, X, MessageSquareWarning, Wrench, CalendarClock, ListVideo } from 'lucide-react';
@@ -79,6 +81,8 @@ export default function VideoCard({
   userRole,
   userId,
 }: VideoCardProps) {
+  const language = useLanguage()
+  const tr = useTranslation()
   const [thumbnail, setThumbnail] = useState(video.thumbnail_url);
   const tags = video.video_tags?.map(vt => vt.tags).filter(Boolean) || [];
   const hashtags = video.video_hashtags?.map(vh => vh.hashtags).filter(Boolean) || [];
@@ -138,12 +142,12 @@ export default function VideoCard({
         <div className="absolute top-2 right-2 flex gap-1 flex-wrap justify-end">
           {isNeedsRevision && (
             <span className="px-2 py-1 rounded-md text-xs font-semibold bg-red-500 text-white inline-flex items-center gap-1">
-              <MessageSquareWarning className="w-3 h-3" /> Necessita revisió
+              <MessageSquareWarning className="w-3 h-3" /> {tr("Necessita revisió")}
             </span>
           )}
           {isPending && (
             <span className="px-2 py-1 rounded-md text-xs font-semibold bg-yellow-500 text-white inline-flex items-center gap-1">
-              <Clock className="w-3 h-3" /> Pendent
+              <Clock className="w-3 h-3" /> {tr("Pendent")}
             </span>
           )}
           <span className={`px-2 py-1 rounded-md text-xs font-semibold ${
@@ -151,11 +155,11 @@ export default function VideoCard({
               ? 'bg-white/95 text-[var(--color-accent)]'
               : 'bg-white/95 text-[var(--color-secondary)]'
           }`}>
-            {video.type === 'announcement' ? <><Megaphone className="w-3 h-3 inline" /> Anunci</> : <><Video className="w-3 h-3 inline" /> Contingut</>}
+            {video.type === 'announcement' ? <><Megaphone className="w-3 h-3 inline" /> {tr("Anunci")}</> : <><Video className="w-3 h-3 inline" /> {tr("Contingut")}</>}
           </span>
           {video.is_shared_with_other_centers && (
             <span className="px-2 py-1 rounded-md text-xs font-semibold bg-[var(--color-secondary)] text-white inline-flex items-center gap-1">
-              <Globe className="w-3 h-3" /> Compartit
+              <Globe className="w-3 h-3" /> {tr("Compartit")}
             </span>
           )}
         </div>
@@ -177,14 +181,14 @@ export default function VideoCard({
 
         {/* Center and Zone */}
         <p className="text-sm text-[var(--color-gray)] mb-2 font-[family-name:var(--font-inter)]">
-          {video.centers?.name || 'Centre desconegut'} · {video.centers?.zones?.name || 'Zona desconeguda'}
+          {video.centers?.name || tr("Centre desconegut")} · {video.centers?.zones?.name || tr("Zona desconeguda")}
         </p>
 
         <p className="mb-3 flex items-center gap-1.5 text-xs text-[var(--color-gray)] font-[family-name:var(--font-inter)]">
           <CalendarClock className="h-3.5 w-3.5" />
           {formatVideoRetentionSummary(
             video.retention_policy || 'indefinite',
-            video.delete_on
+            video.delete_on, language, tr
           )}
         </p>
 
@@ -197,17 +201,17 @@ export default function VideoCard({
         >
           <ListVideo className="h-3.5 w-3.5" />
           {video.playlist_count === null || video.playlist_count === undefined
-            ? 'Ús no disponible'
+            ? tr("Ús no disponible")
             : video.playlist_count === 0
-              ? 'Cap llista'
-              : `${video.playlist_count} ${video.playlist_count === 1 ? 'llista' : 'llistes'}`}
+              ? tr("Cap llista")
+              : `${video.playlist_count} ${video.playlist_count === 1 ? tr('llista') : tr('llistes')}`}
         </p>
 
         {/* Comentari del professor (visible per alumne en needs_revision) */}
         {isNeedsRevision && video.rejection_comment && (
           <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-lg">
             <p className="text-xs font-semibold text-red-700 mb-1 flex items-center gap-1">
-              <MessageSquareWarning className="w-3 h-3" /> Comentari del professor:
+              <MessageSquareWarning className="w-3 h-3" /> {tr("Comentari del professor:")}
             </p>
             <p className="text-xs text-red-800 leading-relaxed">{video.rejection_comment}</p>
           </div>
@@ -249,9 +253,9 @@ export default function VideoCard({
               <button
                 onClick={() => onApprove(video)}
                 className="flex-1 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1"
-                title="Aprovar vídeo"
+                title={tr("Aprovar vídeo")}
               >
-                ✓ Aprovar
+                {tr("✓ Aprovar")}
               </button>
             )}
 
@@ -260,7 +264,7 @@ export default function VideoCard({
               <button
                 onClick={() => onRequestRevision(video)}
                 className="px-3 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1"
-                title="Demanar revisió amb comentari"
+                title={tr("Demanar revisió amb comentari")}
               >
                 <MessageSquareWarning className="w-4 h-4" />
               </button>
@@ -272,7 +276,7 @@ export default function VideoCard({
                 onClick={() => onPreview(video)}
                 className={`${(onApprove && isPending && isOwnCenterVideo) ? '' : 'flex-1'} px-3 py-2 bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1`}
               >
-                <Play className="w-4 h-4" /> Veure
+                <Play className="w-4 h-4" /> {tr("Veure")}
               </button>
             )}
 
@@ -281,9 +285,9 @@ export default function VideoCard({
               <button
                 onClick={() => onEdit(video)}
                 className="flex-1 px-3 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1"
-                title="Corregir el vídeo"
+                title={tr("Corregir el vídeo")}
               >
-                <Wrench className="w-4 h-4" /> Corregir
+                <Wrench className="w-4 h-4" /> {tr("Corregir")}
               </button>
             )}
 
@@ -302,7 +306,7 @@ export default function VideoCard({
               <button
                 onClick={() => onDelete(video)}
                 className="px-3 py-2 bg-[var(--color-light-bg)] hover:bg-red-500 hover:text-white text-[var(--color-dark)] rounded-lg text-sm font-medium transition-colors"
-                title={isPending ? 'Rebutjar vídeo' : 'Eliminar vídeo'}
+                title={isPending ? tr("Rebutjar vídeo") : tr("Eliminar vídeo")}
               >
                 {isPending ? <X className="w-4 h-4" /> : <Trash2 className="w-4 h-4" />}
               </button>

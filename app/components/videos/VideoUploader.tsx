@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useRef } from 'react';
 import * as tus from 'tus-js-client';
@@ -18,6 +19,7 @@ export interface VimeoMetadata {
 }
 
 export default function VideoUploader({ onUploadComplete, onError, onStatusChange }: VideoUploaderProps) {
+  const tr = useTranslation()
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<'idle' | 'uploading' | 'processing' | 'complete'>('idle');
   const [fileName, setFileName] = useState('');
@@ -200,8 +202,8 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
             <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
-            <p className="mt-2 text-sm font-medium">Arrossega un vídeo aquí o fes clic per seleccionar</p>
-            <p className="mt-1 text-xs text-gray-500">MP4, MOV, AVI, MKV o WebM (màx. 2GB)</p>
+            <p className="mt-2 text-sm font-medium">{tr("Arrossega un vídeo aquí o fes clic per seleccionar")}</p>
+            <p className="mt-1 text-xs text-gray-500">{tr("MP4, MOV, AVI, MKV o WebM (màx. 2GB)")}</p>
           </div>
         </div>
       ) : (
@@ -213,7 +215,7 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
                 onClick={handleCancel}
                 className="text-sm text-red-600 hover:text-red-800 font-medium"
               >
-                Cancel·lar
+                {tr("Cancel·lar")}
               </button>
             )}
           </div>
@@ -226,15 +228,15 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <p className="text-sm text-gray-600 text-center">{progress}% pujat</p>
+              <p className="text-sm text-gray-600 text-center">{progress}{tr("% pujat")}</p>
             </>
           )}
           
           {status === 'processing' && (
             <div className="text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-secondary mx-auto mb-2"></div>
-              <p className="text-sm text-gray-600">Processant vídeo a Vimeo...</p>
-              <p className="text-xs text-gray-500 mt-1">Això pot trigar uns minuts</p>
+              <p className="text-sm text-gray-600">{tr("Processant vídeo a Vimeo...")}</p>
+              <p className="text-xs text-gray-500 mt-1">{tr("Això pot trigar uns minuts")}</p>
             </div>
           )}
           
@@ -243,7 +245,7 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
               <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
-              <p className="mt-2 text-sm font-medium">Vídeo pujat correctament!</p>
+              <p className="mt-2 text-sm font-medium">{tr("Vídeo pujat correctament!")}</p>
             </div>
           )}
         </div>

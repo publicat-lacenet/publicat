@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { X, CheckCircle, XCircle, MessageSquareWarning, User, Clock, Play, Megaphone, Video, MapPin } from 'lucide-react';
 import { extractVimeoId } from '@/lib/vimeo/utils';
 import { useEffect, useRef } from 'react';
@@ -81,6 +82,7 @@ export default function VideoPreviewModal({
   onRequestRevision,
   showModerationActions = false,
 }: VideoPreviewModalProps) {
+  const tr = useTranslation()
   if (!isOpen || !video) return null;
 
   const vimeoId = extractVimeoId(video.vimeo_url);
@@ -133,10 +135,10 @@ export default function VideoPreviewModal({
           <div className="sticky top-0 bg-white border-b px-6 py-4 flex justify-between items-center z-10">
             <div className="flex items-center gap-2">
               <Play className="w-6 h-6 text-[var(--color-secondary)]" />
-              <h2 className="text-2xl font-bold text-[var(--color-dark)]">Previsualització de vídeo</h2>
+              <h2 className="text-2xl font-bold text-[var(--color-dark)]">{tr("Previsualització de vídeo")}</h2>
               {video.status === 'pending_approval' && (
                 <span className="px-3 py-1 bg-yellow-500 text-white rounded-full text-sm font-semibold inline-flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" /> Pendent d&apos;aprovació
+                  <Clock className="w-3.5 h-3.5" /> {tr("Pendent d'aprovació")}
                 </span>
               )}
             </div>
@@ -163,7 +165,7 @@ export default function VideoPreviewModal({
               {video.uploaded_by && (
                 <div className="flex items-center gap-1">
                   <User className="w-4 h-4" />
-                  <span>{video.uploaded_by.full_name || 'Desconegut'}</span>
+                  <span>{video.uploaded_by.full_name || tr("Desconegut")}</span>
                 </div>
               )}
               <div className="flex items-center gap-1">
@@ -180,21 +182,21 @@ export default function VideoPreviewModal({
                   ? 'bg-[var(--color-accent)] text-white'
                   : 'bg-[var(--color-secondary)] text-white'
               }`}>
-                {video.type === 'announcement' ? <><Megaphone className="w-3.5 h-3.5 inline" /> Anunci</> : <><Video className="w-3.5 h-3.5 inline" /> Contingut</>}
+                {video.type === 'announcement' ? <><Megaphone className="w-3.5 h-3.5 inline" /> {tr("Anunci")}</> : <><Video className="w-3.5 h-3.5 inline" /> {tr("Contingut")}</>}
               </span>
             </div>
 
             {/* Center and Zone */}
             {video.centers && (
               <div className="text-sm text-gray-600 flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5" /> {video.centers.name} · {video.centers.zones?.name || 'Zona desconeguda'}
+                <MapPin className="w-3.5 h-3.5" /> {video.centers.name} · {video.centers.zones?.name || tr("Zona desconeguda")}
               </div>
             )}
 
             {/* Description */}
             {video.description && (
               <div>
-                <h4 className="font-medium mb-2 text-[var(--color-dark)]">Descripció:</h4>
+                <h4 className="font-medium mb-2 text-[var(--color-dark)]">{tr("Descripció:")}</h4>
                 <p className="text-gray-700 whitespace-pre-wrap">{video.description}</p>
               </div>
             )}
@@ -202,7 +204,7 @@ export default function VideoPreviewModal({
             {/* Tags */}
             {tags.length > 0 && (
               <div>
-                <h4 className="font-medium mb-2 text-[var(--color-dark)]">Etiquetes globals:</h4>
+                <h4 className="font-medium mb-2 text-[var(--color-dark)]">{tr("Etiquetes globals:")}</h4>
                 <div className="flex flex-wrap gap-2">
                   {tags.map(tag => (
                     <span
@@ -219,7 +221,7 @@ export default function VideoPreviewModal({
             {/* Hashtags */}
             {hashtags.length > 0 && (
               <div>
-                <h4 className="font-medium mb-2 text-[var(--color-dark)]">Hashtags:</h4>
+                <h4 className="font-medium mb-2 text-[var(--color-dark)]">{tr("Hashtags:")}</h4>
                 <div className="flex flex-wrap gap-2">
                   {hashtags.map(hashtag => (
                     <span
@@ -241,7 +243,7 @@ export default function VideoPreviewModal({
                   className="flex-1 px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
                 >
                   <CheckCircle className="w-5 h-5" />
-                  Aprovar
+                  {tr("Aprovar")}
                 </button>
                 {onRequestRevision && (
                   <button
@@ -249,7 +251,7 @@ export default function VideoPreviewModal({
                     className="flex-1 px-4 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
                   >
                     <MessageSquareWarning className="w-5 h-5" />
-                    Demanar revisió
+                    {tr("Demanar revisió")}
                   </button>
                 )}
                 <button
@@ -257,7 +259,7 @@ export default function VideoPreviewModal({
                   className="px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
                 >
                   <XCircle className="w-5 h-5" />
-                  Eliminar
+                  {tr("Eliminar")}
                 </button>
               </div>
             )}
@@ -267,7 +269,7 @@ export default function VideoPreviewModal({
               onClick={onClose}
               className="w-full px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors"
             >
-              Tancar
+              {tr("Tancar")}
             </button>
           </div>
         </div>

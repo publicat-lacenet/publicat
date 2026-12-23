@@ -1,7 +1,9 @@
 'use client';
 
+import { useLanguage } from '@/app/components/layout/LanguageProvider'
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { formatDistanceToNow } from 'date-fns';
-import { ca } from 'date-fns/locale';
+import { ca, es, enGB } from 'date-fns/locale';
 import { AlertTriangle, Newspaper, RefreshCw, Pencil, Trash2 } from 'lucide-react';
 
 interface RSSFeed {
@@ -36,18 +38,21 @@ export default function RSSFeedCard({
   onRetry,
   isRetrying = false,
 }: RSSFeedCardProps) {
+  const language = useLanguage()
+  const tr = useTranslation()
   const hasErrors = feed.error_count >= 5 || !feed.is_active;
   const isWarning = feed.error_count > 0 && feed.error_count < 5;
 
   const formatLastFetched = () => {
-    if (!feed.last_fetched_at) return 'Mai actualitzat';
+    if (!feed.last_fetched_at) return tr('Mai actualitzat');
+    if (language === 'oc-aranes') return tr('Actualitzat') + ' ' + new Date(feed.last_fetched_at).toLocaleString('ca-ES');
     try {
-      return `Actualitzat ${formatDistanceToNow(new Date(feed.last_fetched_at), {
+      return `${tr("Actualitzat")} ${formatDistanceToNow(new Date(feed.last_fetched_at), {
         addSuffix: true,
-        locale: ca,
+        locale: language === 'es' ? es : language === 'en' ? enGB : ca,
       })}`;
     } catch {
-      return 'Data desconeguda';
+      return tr('Data desconeguda');
     }
   };
 
@@ -80,34 +85,34 @@ export default function RSSFeedCard({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {feed.is_active && !hasErrors ? (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-100 text-green-700 rounded">
-                Actiu
+                {tr("Actiu")}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-100 text-red-700 rounded">
-                Desactivat
+                {tr("Desactivat")}
               </span>
             )}
 
             {feed.is_in_rotation ? (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 rounded">
-                En rotació
+                {tr("En rotació")}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-gray-600 rounded">
-                No en rotació
+                {tr("No en rotació")}
               </span>
             )}
 
             <span className="text-[var(--color-gray)]">·</span>
             <span className="text-[var(--color-gray)]">{formatLastFetched()}</span>
             <span className="text-[var(--color-gray)]">·</span>
-            <span className="text-[var(--color-gray)]">{feed.item_count} ítems</span>
+            <span className="text-[var(--color-gray)]">{feed.item_count} {tr("ítems")}</span>
 
             {feed.error_count > 0 && (
               <>
                 <span className="text-[var(--color-gray)]">·</span>
                 <span className={feed.error_count >= 5 ? 'text-red-600' : 'text-yellow-600'}>
-                  {feed.error_count} {feed.error_count === 1 ? 'error' : 'errors'}
+                  {feed.error_count} {feed.error_count === 1 ? tr("error") : tr("errors")}
                 </span>
               </>
             )}
@@ -116,7 +121,7 @@ export default function RSSFeedCard({
           {/* Error message */}
           {feed.last_error && hasErrors && (
             <div className="mt-2 text-xs text-red-600 bg-red-100 px-2 py-1 rounded">
-              Últim error: {feed.last_error}
+              {tr("Últim error:")} {feed.last_error}
             </div>
           )}
         </div>
@@ -128,7 +133,7 @@ export default function RSSFeedCard({
               onClick={onRetry}
               disabled={isRetrying}
               className="p-2 text-[var(--color-gray)] hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors disabled:opacity-50"
-              title="Actualitzar feed"
+              title={tr("Actualitzar feed")}
             >
               <RefreshCw className={`w-[18px] h-[18px] ${isRetrying ? 'animate-spin' : ''}`} />
             </button>
@@ -137,7 +142,7 @@ export default function RSSFeedCard({
           <button
             onClick={onEdit}
             className="p-2 text-[var(--color-gray)] hover:text-[var(--color-dark)] hover:bg-gray-100 rounded-lg transition-colors"
-            title="Editar"
+            title={tr("Editar")}
           >
             <Pencil className="w-[18px] h-[18px]" />
           </button>
@@ -145,7 +150,7 @@ export default function RSSFeedCard({
           <button
             onClick={onDelete}
             className="p-2 text-[var(--color-gray)] hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-            title="Eliminar"
+            title={tr("Eliminar")}
           >
             <Trash2 className="w-[18px] h-[18px]" />
           </button>

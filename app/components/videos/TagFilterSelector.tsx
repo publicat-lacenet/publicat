@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useEffect, useState } from 'react';
 
 interface Tag {
@@ -13,6 +14,7 @@ interface TagFilterSelectorProps {
 }
 
 export default function TagFilterSelector({ selectedTagIds, onChange }: TagFilterSelectorProps) {
+  const tr = useTranslation()
   const [tags, setTags] = useState<Tag[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -41,11 +43,11 @@ export default function TagFilterSelector({ selectedTagIds, onChange }: TagFilte
   };
 
   if (loading) {
-    return <div className="text-sm text-gray-500">Carregant etiquetes...</div>;
+    return <div className="text-sm text-gray-500">{tr("Carregant etiquetes...")}</div>;
   }
 
   if (tags.length === 0) {
-    return <div className="text-sm text-gray-400">No hi ha etiquetes disponibles</div>;
+    return <div className="text-sm text-gray-400">{tr("No hi ha etiquetes disponibles")}</div>;
   }
 
   return (

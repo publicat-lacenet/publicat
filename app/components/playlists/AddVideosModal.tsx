@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import Image from 'next/image';
 import { useState, useEffect, useCallback } from 'react';
@@ -39,6 +40,7 @@ export default function AddVideosModal({
   onVideosAdded,
   existingVideoIds,
 }: AddVideosModalProps) {
+  const tr = useTranslation()
   const { centerId } = useAuth();
   const [videos, setVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState(true);
@@ -201,12 +203,12 @@ export default function AddVideosModal({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Afegir vídeos a la llista"
+      title={tr("Afegir vídeos a la llista")}
       footer={
         <div className="w-full flex items-center justify-between">
           <span className="text-sm text-[var(--color-gray)]">
             {selectedIds.size}{' '}
-            {selectedIds.size === 1 ? 'vídeo seleccionat' : 'vídeos seleccionats'}
+            {selectedIds.size === 1 ? tr("vídeo seleccionat") : tr("vídeos seleccionats")}
           </span>
           <div className="flex gap-2">
             <button
@@ -214,14 +216,14 @@ export default function AddVideosModal({
               className="px-4 py-2 text-sm font-medium text-[var(--color-dark)] bg-[var(--color-light-bg)] hover:bg-gray-200 rounded-lg transition-colors"
               disabled={adding}
             >
-              Cancel·lar
+              {tr("Cancel·lar")}
             </button>
             <button
               onClick={handleAddVideos}
               className="px-4 py-2 text-sm font-medium text-white bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={adding || selectedIds.size === 0}
             >
-              {adding ? 'Afegint...' : `Afegir ${selectedIds.size > 0 ? `(${selectedIds.size})` : ''}`}
+              {adding ? tr("Afegint...") : `${tr("Afegir")} ${selectedIds.size > 0 ? `(${selectedIds.size})` : ''}`}
             </button>
           </div>
         </div>
@@ -231,7 +233,7 @@ export default function AddVideosModal({
         {/* Info banner for announcements playlist */}
         {playlistKind === 'announcements' && (
           <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
-            Aquesta llista només accepta vídeos de tipus Anunci
+            {tr("Aquesta llista només accepta vídeos de tipus Anunci")}
           </div>
         )}
 
@@ -240,7 +242,7 @@ export default function AddVideosModal({
           <div className="relative flex-1">
             <input
               type="text"
-              placeholder="Cerca per títol..."
+              placeholder={tr("Cerca per títol...")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full px-4 py-2 pl-10 border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary)] focus:border-transparent"
@@ -267,7 +269,7 @@ export default function AddVideosModal({
                 onClick={clearAdvancedFilters}
                 className="px-1.5 py-2 border border-l-0 border-[#FEDD2C] bg-yellow-50 rounded-lg rounded-l-none
                          text-[var(--color-gray)] hover:text-[#F91248] transition-colors"
-                title="Netejar filtres"
+                title={tr("Netejar filtres")}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -300,10 +302,10 @@ export default function AddVideosModal({
             <Video className="w-10 h-10 text-[var(--color-gray)] mx-auto mb-2" />
             <p className="text-[var(--color-gray)]">
               {search
-                ? 'No s\'han trobat vídeos'
+                ? tr("No s'han trobat vídeos")
                 : playlistKind === 'announcements'
-                ? 'No hi ha vídeos de tipus Anunci disponibles'
-                : 'Tots els vídeos ja estan a la llista'}
+                ? tr("No hi ha vídeos de tipus Anunci disponibles")
+                : tr("Tots els vídeos ja estan a la llista")}
             </p>
           </div>
         )}
@@ -318,11 +320,11 @@ export default function AddVideosModal({
                 className="text-[var(--color-secondary)] hover:underline"
               >
                 {selectedIds.size === videos.length
-                  ? 'Deseleccionar tots'
-                  : 'Seleccionar tots'}
+                  ? tr("Deseleccionar tots")
+                  : tr("Seleccionar tots")}
               </button>
               <span className="text-[var(--color-gray)]">
-                {videos.length} vídeos disponibles
+                {videos.length} {tr("vídeos disponibles")}
               </span>
             </div>
 
@@ -367,7 +369,7 @@ export default function AddVideosModal({
                       {video.title}
                     </p>
                     <p className="text-xs text-[var(--color-gray)]">
-                      {video.centers?.name || 'Centre desconegut'}
+                      {video.centers?.name || tr("Centre desconegut")}
                       {video.duration_seconds &&
                         ` · ${formatDuration(video.duration_seconds)}`}
                     </p>
@@ -381,7 +383,7 @@ export default function AddVideosModal({
                         : 'bg-blue-100 text-blue-700'
                     }`}
                   >
-                    {video.type === 'announcement' ? 'Anunci' : 'Contingut'}
+                    {video.type === 'announcement' ? tr("Anunci") : tr("Contingut")}
                   </span>
                 </label>
               ))}

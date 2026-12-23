@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -17,14 +18,16 @@ import { useAuth } from '@/utils/supabase/useAuth';
 import { MessageSquareWarning } from 'lucide-react';
 
 export default function ContingutPage() {
+  const tr = useTranslation()
   return (
-    <Suspense fallback={<div>Carregant...</div>}>
+    <Suspense fallback={<div>{tr("Carregant...")}</div>}>
       <ContingutContent />
     </Suspense>
   );
 }
 
 function ContingutContent() {
+  const tr = useTranslation()
   const { user, role, centerId, loading: authLoading } = useAuth();
   const userId = user?.id;
   const searchParams = useSearchParams();
@@ -96,9 +99,9 @@ function ContingutContent() {
   if (authLoading) {
     return (
       <AdminLayout>
-        <PageHeader title="Contingut" description="Gestió de vídeos del centre" />
+        <PageHeader title={tr("Contingut")} description={tr("Gestió de vídeos del centre")} />
         <div className="flex items-center justify-center py-12">
-          <div className="text-gray-600">Carregant contingut...</div>
+          <div className="text-gray-600">{tr("Carregant contingut...")}</div>
         </div>
       </AdminLayout>
     );
@@ -107,11 +110,11 @@ function ContingutContent() {
   if (!centerId) {
     return (
       <AdminLayout>
-        <PageHeader title="Contingut" description="Gestió de vídeos del centre" />
+        <PageHeader title={tr("Contingut")} description={tr("Gestió de vídeos del centre")} />
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
-            <div className="text-gray-600 mb-2">No tens un centre associat</div>
-            <div className="text-sm text-gray-500">Contacta amb l&apos;administrador del sistema</div>
+            <div className="text-gray-600 mb-2">{tr("No tens un centre associat")}</div>
+            <div className="text-sm text-gray-500">{tr("Contacta amb l'administrador del sistema")}</div>
           </div>
         </div>
       </AdminLayout>
@@ -124,7 +127,7 @@ function ContingutContent() {
   };
 
   const handleDelete = async (video: Video) => {
-    if (!confirm(`Segur que vols eliminar "${video.title}"?`)) {
+    if (!confirm(tr("Segur que vols eliminar \"{name}\"?", { name: video.title }))) {
       return;
     }
 
@@ -145,7 +148,7 @@ function ContingutContent() {
         alert(data.error || 'Error eliminant el vídeo');
       }
     } catch {
-      alert('Error de connexió');
+      alert(tr('Error de connexió'));
     }
   };
 
@@ -165,7 +168,7 @@ function ContingutContent() {
   };
 
   const handleApprove = async (video: Video) => {
-    if (!confirm(`Aprovar el vídeo "${video.title}"?`)) {
+    if (!confirm(tr("Aprovar el vídeo \"{name}\"?", { name: video.title }))) {
       return;
     }
 
@@ -177,7 +180,7 @@ function ContingutContent() {
       });
 
       if (res.ok) {
-        alert('Vídeo aprovat correctament');
+        alert(tr('Vídeo aprovat correctament'));
         refetch();
         window.dispatchEvent(new CustomEvent('videoStatusChanged'));
       } else {
@@ -185,7 +188,7 @@ function ContingutContent() {
         alert(data.error || 'Error aprovant el vídeo');
       }
     } catch {
-      alert('Error de connexió');
+      alert(tr('Error de connexió'));
     }
   };
 
@@ -211,7 +214,7 @@ function ContingutContent() {
       });
 
       if (res.ok) {
-        alert(`S'ha notificat a l'alumne que el vídeo "${revisionVideo.title}" necessita revisió.`);
+        alert(tr("S'ha notificat a l'alumne que el vídeo \"{name}\" necessita revisió.", { name: revisionVideo.title }));
         setIsRevisionModalOpen(false);
         setRevisionVideo(null);
         refetch();
@@ -221,7 +224,7 @@ function ContingutContent() {
         alert(data.error || 'Error sol·licitant revisió');
       }
     } catch {
-      alert('Error de connexió');
+      alert(tr('Error de connexió'));
     } finally {
       setIsSubmittingRevision(false);
     }
@@ -236,8 +239,8 @@ function ContingutContent() {
   return (
     <AdminLayout>
       <PageHeader
-        title="Contingut"
-        description="Gestió de vídeos del centre"
+        title={tr("Contingut")}
+        description={tr("Gestió de vídeos del centre")}
       />
 
       {/* Banner d'avís per a editor_alumne amb vídeos en revisió */}
@@ -247,11 +250,11 @@ function ContingutContent() {
           <div>
             <p className="text-sm font-semibold text-red-700 font-[family-name:var(--font-montserrat)]">
               {revisionVideos.length === 1
-                ? 'Tens 1 vídeo que necessita revisió'
-                : `Tens ${revisionVideos.length} vídeos que necessiten revisió`}
+                ? tr("Tens 1 vídeo que necessita revisió")
+                : tr('Tens {n} vídeos que necessiten revisió', { n: revisionVideos.length })}
             </p>
             <p className="text-sm text-red-600 mt-0.5 font-[family-name:var(--font-inter)]">
-              El professor ha deixat comentaris. Fes clic a &ldquo;Corregir&rdquo; al vídeo corresponent per veure el feedback i enviar els canvis.
+              {tr("El professor ha deixat comentaris. Fes clic a \"Corregir\" al vídeo corresponent per veure el feedback i enviar els canvis.")}
             </p>
           </div>
         </div>
@@ -263,7 +266,7 @@ function ContingutContent() {
           {/* Cerca */}
           <input
             type="text"
-            placeholder="Cerca per títol..."
+            placeholder={tr("Cerca per títol...")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="px-4 py-2 border border-[var(--color-border)] rounded-lg
@@ -279,9 +282,9 @@ function ContingutContent() {
                      focus:outline-none focus:border-[var(--color-secondary)]
                      font-[family-name:var(--font-inter)]"
           >
-            <option value="all">Tots els tipus</option>
-            <option value="content">Només contingut</option>
-            <option value="announcement">Només anuncis</option>
+            <option value="all">{tr("Tots els tipus")}</option>
+            <option value="content">{tr("Només contingut")}</option>
+            <option value="announcement">{tr("Només anuncis")}</option>
           </select>
 
           {/* Estat (només per editor_profe) */}
@@ -293,9 +296,9 @@ function ContingutContent() {
                        focus:outline-none focus:border-[var(--color-secondary)]
                        font-[family-name:var(--font-inter)]"
             >
-              <option value="all">Tots els estats</option>
-              <option value="published">Publicats</option>
-              <option value="pending">Pendents d&apos;aprovació</option>
+              <option value="all">{tr("Tots els estats")}</option>
+              <option value="published">{tr("Publicats")}</option>
+              <option value="pending">{tr("Pendents d'aprovació")}</option>
             </select>
           )}
 
@@ -312,7 +315,7 @@ function ContingutContent() {
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clipRule="evenodd" />
               </svg>
-              Filtres
+              {tr("Filtres")}
               {activeFilterCount > 0 && (
                 <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-[#F91248] rounded-full">
                   {activeFilterCount}
@@ -324,7 +327,7 @@ function ContingutContent() {
                 onClick={() => { clearAdvancedFilters(); setPage(1); }}
                 className="px-2 py-2 border border-l-0 border-[#FEDD2C] bg-yellow-50 rounded-lg rounded-l-none
                          text-[var(--color-gray)] hover:text-[#F91248] transition-colors"
-                title="Netejar filtres"
+                title={tr("Netejar filtres")}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -341,7 +344,7 @@ function ContingutContent() {
                        hover:bg-[var(--color-secondary)] transition-colors
                        font-medium font-[family-name:var(--font-inter)]"
             >
-              + Pujar Vídeo
+              {tr("+ Pujar Vídeo")}
             </button>
           )}
         </div>
@@ -360,7 +363,7 @@ function ContingutContent() {
             htmlFor="includeShared"
             className="text-sm text-[var(--color-dark)] cursor-pointer font-[family-name:var(--font-inter)]"
           >
-            Incloure vídeos compartits d&apos;altres centres
+            {tr("Incloure vídeos compartits d'altres centres")}
           </label>
         </div>
       </div>
@@ -390,11 +393,11 @@ function ContingutContent() {
                      hover:bg-[var(--color-light-bg)] disabled:opacity-50
                      disabled:cursor-not-allowed font-[family-name:var(--font-inter)]"
           >
-            ← Anterior
+            {tr("← Anterior")}
           </button>
 
           <span className="px-4 py-2 font-[family-name:var(--font-inter)]">
-            Pàgina {page} de {totalPages}
+            {tr("Pàgina")} {page} {tr("de")} {totalPages}
           </span>
 
           <button
@@ -404,7 +407,7 @@ function ContingutContent() {
                      hover:bg-[var(--color-light-bg)] disabled:opacity-50
                      disabled:cursor-not-allowed font-[family-name:var(--font-inter)]"
           >
-            Següent →
+            {tr("Següent →")}
           </button>
         </div>
       )}
@@ -412,7 +415,7 @@ function ContingutContent() {
       {/* Info total */}
       {!loading && (
         <div className="mt-4 text-center text-sm text-[var(--color-gray)] font-[family-name:var(--font-inter)]">
-          Mostrant {videos.length} de {total} vídeos
+          {tr("Mostrant")} {videos.length} {tr("de")} {total} {tr("vídeos")}
         </div>
       )}
 

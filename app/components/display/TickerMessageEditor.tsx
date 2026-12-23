@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
@@ -26,6 +27,7 @@ export default function TickerMessageEditor({
   disabled = false,
   emptyText = 'No hi ha missatges configurats',
 }: TickerMessageEditorProps) {
+  const tr = useTranslation()
   const [messages, setMessages] = useState<TickerMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -159,7 +161,7 @@ export default function TickerMessageEditor({
   };
 
   if (loading) {
-    return <div className="text-sm text-gray-500">Carregant missatges...</div>;
+    return <div className="text-sm text-gray-500">{tr("Carregant missatges...")}</div>;
   }
 
   return (
@@ -172,13 +174,13 @@ export default function TickerMessageEditor({
 
       {success && (
         <div className="text-sm text-green-700 bg-green-50 border border-green-200 px-3 py-2 rounded-lg">
-          {success}
+          {tr(success)}
         </div>
       )}
 
       {messages.length === 0 ? (
         <div className="text-sm text-gray-500 bg-gray-50 border border-gray-200 rounded-lg p-4">
-          {emptyText}
+          {tr(emptyText)}
         </div>
       ) : (
         <div className="space-y-3">
@@ -194,13 +196,13 @@ export default function TickerMessageEditor({
                   onChange={(event) => updateMessageText(message.id, event.target.value)}
                   disabled={!canEdit}
                   className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 disabled:bg-gray-50 disabled:text-gray-500"
-                  placeholder="Escriu el missatge..."
+                  placeholder={tr("Escriu el missatge...")}
                 />
                 {canDelete ? (
                   <button
                     onClick={() => deleteMessage(message.id)}
                     className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                    title="Eliminar missatge"
+                    title={tr("Eliminar missatge")}
                     type="button"
                   >
                     <Trash2 className="h-5 w-5" />
@@ -222,7 +224,7 @@ export default function TickerMessageEditor({
             className="inline-flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <Plus className="h-4 w-4" />
-            Afegir missatge
+            {tr("Afegir missatge")}
           </button>
 
           <button
@@ -232,7 +234,7 @@ export default function TickerMessageEditor({
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-yellow-500 hover:bg-yellow-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-gray-900 rounded-lg transition-colors"
           >
             <Save className="h-4 w-4" />
-            {saving ? 'Guardant...' : 'Guardar missatges'}
+            {saving ? tr("Guardant...") : tr("Guardar missatges")}
           </button>
         </div>
       )}

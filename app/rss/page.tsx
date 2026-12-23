@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -17,6 +18,7 @@ import type { RSSFeed } from '@/app/components/rss/RSSFeedCard';
 type TabType = 'feeds' | 'config' | 'rotation';
 
 export default function RSSPage() {
+  const tr = useTranslation()
   const router = useRouter();
   const { role, loading: authLoading } = useAuth();
 
@@ -80,16 +82,16 @@ export default function RSSPage() {
         <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-8 text-center">
           <Lock className="w-10 h-10 text-yellow-600 mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-yellow-800 mb-2">
-            Accés restringit
+            {tr("Accés restringit")}
           </h2>
           <p className="text-yellow-700">
-            Només els editors i administradors poden gestionar els feeds RSS.
+            {tr("Només els editors i administradors poden gestionar els feeds RSS.")}
           </p>
           <button
             onClick={() => router.push('/contingut')}
             className="mt-4 px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors"
           >
-            Tornar al contingut
+            {tr("Tornar al contingut")}
           </button>
         </div>
       </AdminLayout>
@@ -97,9 +99,9 @@ export default function RSSPage() {
   }
 
   const tabs: { id: TabType; label: string }[] = [
-    { id: 'feeds', label: 'Feeds' },
-    { id: 'config', label: 'Configuració' },
-    { id: 'rotation', label: 'Ordre de Rotació' },
+    { id: 'feeds', label: tr("Feeds") },
+    { id: 'config', label: tr("Configuració") },
+    { id: 'rotation', label: tr("Ordre de Rotació") },
   ];
 
   return (
@@ -107,8 +109,8 @@ export default function RSSPage() {
       <Breadcrumb items={['RSS']} />
 
       <PageHeader
-        title="Feeds RSS"
-        description="Gestiona els feeds de notícies externes per mostrar a les pantalles"
+        title={tr("Feeds RSS")}
+        description={tr("Gestiona els feeds de notícies externes per mostrar a les pantalles")}
         action={
           activeTab === 'feeds' ? (
             <button
@@ -118,7 +120,7 @@ export default function RSSPage() {
               }}
               className="px-4 py-2 bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] text-white rounded-lg text-sm font-medium transition-colors"
             >
-              + Afegir Feed
+              {tr("+ Afegir Feed")}
             </button>
           ) : undefined
         }
@@ -127,7 +129,7 @@ export default function RSSPage() {
       {/* Tabs */}
       <div className="mb-6">
         <div className="border-b border-[var(--color-border)]">
-          <nav className="flex gap-4" aria-label="Tabs">
+          <nav className="flex gap-4" aria-label={tr("Tabs")}>
             {tabs.map(tab => (
               <button
                 key={tab.id}

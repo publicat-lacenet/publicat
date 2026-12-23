@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react'
 import AdminLayout from '@/app/components/layout/AdminLayout'
@@ -34,6 +35,7 @@ const ROLE_BADGE_COLORS: Record<string, string> = {
 }
 
 export default function UsuarisPage() {
+  const tr = useTranslation()
   const { user: authUser } = useAuth()
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
@@ -168,7 +170,7 @@ export default function UsuarisPage() {
   }
 
   const handleResendInvite = async (user: User) => {
-    if (!confirm(`Reenviar invitació a ${user.email}?`)) {
+    if (!confirm(tr("Reenviar invitació a {name}?", { name: user.email }))) {
       return
     }
 
@@ -180,7 +182,7 @@ export default function UsuarisPage() {
       const data = await res.json()
 
       if (res.ok) {
-        alert(data.message || 'Invitació reenviada correctament')
+        alert(tr(data.message || 'Invitació reenviada correctament'))
       } else {
         alert(data.error || 'Error al reenviar la invitació')
       }
@@ -197,8 +199,8 @@ export default function UsuarisPage() {
       <Breadcrumb items={['Usuaris']} />
 
       <PageHeader
-        title="Gestió d'Usuaris"
-        description="Administració d'usuaris del centre: professors, alumnes i pantalles"
+        title={tr("Gestió d'Usuaris")}
+        description={tr("Administració d'usuaris del centre: professors, alumnes i pantalles")}
       />
 
       {/* Filters and search */}
@@ -207,7 +209,7 @@ export default function UsuarisPage() {
           {/* Search */}
           <input
             type="text"
-            placeholder="Cerca per email o nom..."
+            placeholder={tr("Cerca per email o nom...")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="px-4 py-2 border border-[var(--color-border)] rounded-lg
@@ -221,10 +223,10 @@ export default function UsuarisPage() {
             className="px-4 py-2 border border-[var(--color-border)] rounded-lg
                      focus:outline-none focus:border-[var(--color-secondary)]"
           >
-            <option value="">Tots els rols</option>
+            <option value="">{tr("Tots els rols")}</option>
             {Object.entries(ROLE_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
-                {label}
+                {tr(label)}
               </option>
             ))}
           </select>
@@ -236,22 +238,22 @@ export default function UsuarisPage() {
             className="px-4 py-2 border border-[var(--color-border)] rounded-lg
                      focus:outline-none focus:border-[var(--color-secondary)]"
           >
-            <option value="">Tots els estats</option>
-            <option value="true">Actius</option>
-            <option value="false">Inactius</option>
+            <option value="">{tr("Tots els estats")}</option>
+            <option value="true">{tr("Actius")}</option>
+            <option value="false">{tr("Inactius")}</option>
           </select>
         </div>
 
         <div className="flex justify-end">
           <Button variant="primary" onClick={handleCreate}>
-            + Crear Usuari
+            {tr("+ Crear Usuari")}
           </Button>
         </div>
       </div>
 
       {/* Users table */}
       {loading ? (
-        <div className="text-center py-8">Carregant usuaris...</div>
+        <div className="text-center py-8">{tr("Carregant usuaris...")}</div>
       ) : (
         <div className="bg-white rounded-xl shadow-sm overflow-hidden">
           <table className="w-full">
@@ -261,19 +263,19 @@ export default function UsuarisPage() {
                   Email
                 </th>
                 <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                  Nom
+                  {tr("Nom")}
                 </th>
                 <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                  Rol
+                  {tr("Rol")}
                 </th>
                 <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                  Estat
+                  {tr("Estat")}
                 </th>
                 <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                  Onboarding
+                  {tr("Onboarding")}
                 </th>
                 <th className="px-6 py-3 text-right text-sm font-semibold text-[var(--color-dark)]">
-                  Accions
+                  {tr("Accions")}
                 </th>
               </tr>
             </thead>
@@ -284,7 +286,7 @@ export default function UsuarisPage() {
                     colSpan={6}
                     className="px-6 py-8 text-center text-[var(--color-gray)]"
                   >
-                    No s&apos;han trobat usuaris
+                    {tr("No s'han trobat usuaris")}
                   </td>
                 </tr>
               ) : (
@@ -297,7 +299,7 @@ export default function UsuarisPage() {
                       {u.email}
                       {isCurrentUser(u.id) && (
                         <span className="ml-2 text-xs text-[var(--color-gray)]">
-                          (tu)
+                          {tr("(tu)")}
                         </span>
                       )}
                     </td>
@@ -308,27 +310,27 @@ export default function UsuarisPage() {
                       <span
                         className={`inline-flex items-center px-2 py-1 rounded-md text-sm ${ROLE_BADGE_COLORS[u.role] || 'bg-gray-100 text-gray-600'}`}
                       >
-                        {ROLE_LABELS[u.role] || u.role}
+                        {tr(ROLE_LABELS[u.role] || u.role)}
                       </span>
                     </td>
                     <td className="px-6 py-4">
                       {u.is_active ? (
                         <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-md text-sm">
-                          Actiu
+                          {tr("Actiu")}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-600 rounded-md text-sm">
-                          Inactiu
+                          {tr("Inactiu")}
                         </span>
                       )}
                     </td>
                     <td className="px-6 py-4">
                       {u.onboarding_status === 'active' ? (
-                        <span className="text-green-600 text-sm">Completat</span>
+                        <span className="text-green-600 text-sm">{tr("Completat")}</span>
                       ) : u.onboarding_status === 'disabled' ? (
-                        <span className="text-red-600 text-sm">Desactivat</span>
+                        <span className="text-red-600 text-sm">{tr("Desactivat")}</span>
                       ) : (
-                        <span className="text-yellow-600 text-sm">Convidat</span>
+                        <span className="text-yellow-600 text-sm">{tr("Convidat")}</span>
                       )}
                     </td>
                     <td className="px-6 py-4">
@@ -337,17 +339,17 @@ export default function UsuarisPage() {
                           <button
                             onClick={() => handleResendInvite(u)}
                             className="px-2 py-1 text-xs bg-yellow-50 text-yellow-700 hover:bg-yellow-100 rounded-lg transition-colors"
-                            title="Reenviar invitació"
+                            title={tr("Reenviar invitació")}
                           >
-                            Reenviar
+                            {tr("Reenviar")}
                           </button>
                         )}
                         <button
                           onClick={() => handleEdit(u)}
                           className="px-2 py-1 text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg transition-colors"
-                          title="Editar"
+                          title={tr("Editar")}
                         >
-                          Editar
+                          {tr("Editar")}
                         </button>
                         <button
                           onClick={() => handleToggleActive(u)}
@@ -363,13 +365,13 @@ export default function UsuarisPage() {
                           }}
                           title={
                             isCurrentUser(u.id)
-                              ? 'No pots desactivar el teu propi usuari'
+                              ? tr("No pots desactivar el teu propi usuari")
                               : u.is_active
-                                ? 'Desactivar'
-                                : 'Activar'
+                                ? tr("Desactivar")
+                                : tr("Activar")
                           }
                         >
-                          {u.is_active ? 'Desactivar' : 'Activar'}
+                          {u.is_active ? tr("Desactivar") : tr("Activar")}
                         </button>
                       </div>
                     </td>
@@ -385,13 +387,13 @@ export default function UsuarisPage() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingUser ? 'Editar Usuari' : 'Crear Usuari'}
+        title={editingUser ? tr("Editar Usuari") : tr("Crear Usuari")}
       >
         <div className="space-y-4">
           {/* Email */}
           <div>
             <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
-              Email *
+              {tr("Email *")}
             </label>
             <input
               type="email"
@@ -407,7 +409,7 @@ export default function UsuarisPage() {
             />
             {editingUser && (
               <p className="text-xs text-[var(--color-gray)] mt-1">
-                L&apos;email no es pot modificar
+                {tr("L'email no es pot modificar")}
               </p>
             )}
           </div>
@@ -415,7 +417,7 @@ export default function UsuarisPage() {
           {/* Full name */}
           <div>
             <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
-              Nom complet
+              {tr("Nom complet")}
             </label>
             <input
               type="text"
@@ -423,7 +425,7 @@ export default function UsuarisPage() {
               onChange={(e) =>
                 setFormData({ ...formData, full_name: e.target.value })
               }
-              placeholder="Nom i cognoms"
+              placeholder={tr("Nom i cognoms")}
               className="w-full px-4 py-2 border border-[var(--color-border)] rounded-lg
                        focus:outline-none focus:border-[var(--color-secondary)]"
             />
@@ -432,7 +434,7 @@ export default function UsuarisPage() {
           {/* Role */}
           <div>
             <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
-              Rol *
+              {tr("Rol *")}
             </label>
             <select
               value={formData.role}
@@ -449,13 +451,13 @@ export default function UsuarisPage() {
             >
               {Object.entries(ROLE_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {tr(label)}
                 </option>
               ))}
             </select>
             {editingUser && isCurrentUser(editingUser.id) && (
               <p className="text-xs text-[var(--color-gray)] mt-1">
-                No pots canviar el teu propi rol
+                {tr("No pots canviar el teu propi rol")}
               </p>
             )}
           </div>
@@ -464,9 +466,7 @@ export default function UsuarisPage() {
           {!editingUser && (
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-sm text-blue-800">
-                S&apos;enviarà un email d&apos;invitació a l&apos;usuari per
-                completar el registre. L&apos;usuari s&apos;assignarà
-                automàticament al teu centre.
+                {tr("S'enviarà un email d'invitació a l'usuari per completar el registre. L'usuari s'assignarà automàticament al teu centre.")}
               </p>
             </div>
           )}
@@ -485,10 +485,10 @@ export default function UsuarisPage() {
               onClick={() => setIsModalOpen(false)}
               disabled={saving}
             >
-              Cancel·lar
+              {tr("Cancel·lar")}
             </Button>
             <Button variant="primary" onClick={handleSave} loading={saving}>
-              {editingUser ? 'Actualitzar' : 'Crear i Enviar Invitació'}
+              {editingUser ? tr("Actualitzar") : tr("Crear i Enviar Invitació")}
             </Button>
           </div>
         </div>

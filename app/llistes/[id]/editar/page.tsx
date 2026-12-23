@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { use } from 'react';
 import Link from 'next/link';
 import AdminLayout from '@/app/components/layout/AdminLayout';
@@ -10,6 +11,7 @@ interface EditarLlistaPageProps {
 }
 
 export default function EditarLlistaPage({ params }: EditarLlistaPageProps) {
+  const tr = useTranslation()
   const { id } = use(params);
 
   return (
@@ -32,7 +34,7 @@ export default function EditarLlistaPage({ params }: EditarLlistaPageProps) {
           >
             <polyline points="15 18 9 12 15 6" />
           </svg>
-          Tornar a les llistes
+          {tr("Tornar a les llistes")}
         </Link>
       </div>
 

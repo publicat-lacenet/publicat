@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -25,6 +26,7 @@ const getErrorMessage = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback;
 
 export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
+  const tr = useTranslation()
   const router = useRouter();
   const { role, centerId, loading: authLoading } = useAuth();
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -147,7 +149,7 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
   };
 
   const handleCopy = async (playlistId: string) => {
-    if (!confirm('Vols copiar aquesta llista global al teu centre?')) {
+    if (!confirm(tr('Vols copiar aquesta llista global al teu centre?'))) {
       return;
     }
 
@@ -164,7 +166,7 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
         throw new Error(data.error || 'Error copiant la llista');
       }
 
-      alert(data.message || 'Llista copiada correctament');
+      alert(tr(data.message || 'Llista copiada correctament'));
       fetchPlaylists();
     } catch (err: unknown) {
       console.error('Error copying playlist:', err);
@@ -205,14 +207,14 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
   }[] = [
     {
       value: 'permanent',
-      title: 'Llista permanent',
-      description: 'Es mostra cada dia si no hi ha cap llista amb calendari activa.',
+      title: tr("Llista permanent"),
+      description: tr("Es mostra cada dia si no hi ha cap llista amb calendari activa."),
       icon: Repeat,
     },
     {
       value: 'weekday',
-      title: 'Llistes per dia de la setmana',
-      description: 'Una llista diferent per a dilluns, dimarts, dimecres, dijous i divendres.',
+      title: tr("Llistes per dia de la setmana"),
+      description: tr("Una llista diferent per a dilluns, dimarts, dimecres, dijous i divendres."),
       icon: Calendar,
     },
   ];
@@ -233,13 +235,13 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl">
-        <p className="font-medium">Error carregant les llistes</p>
+        <p className="font-medium">{tr("Error carregant les llistes")}</p>
         <p className="text-sm">{error}</p>
         <button
           onClick={fetchPlaylists}
           className="mt-2 text-sm underline hover:no-underline"
         >
-          Tornar a intentar
+          {tr("Tornar a intentar")}
         </button>
       </div>
     );
@@ -250,10 +252,10 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
       <section>
         <div className="mb-3">
           <h2 className="text-lg font-semibold text-[var(--color-dark)] font-[family-name:var(--font-montserrat)]">
-            Mode habitual de reproducció
+            {tr("Mode habitual de reproducció")}
           </h2>
           <p className="text-sm text-[var(--color-gray)]">
-            Les llistes amb calendari sempre passen per sobre del mode habitual.
+            {tr("Les llistes amb calendari sempre passen per sobre del mode habitual.")}
           </p>
         </div>
 
@@ -301,11 +303,11 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
       {defaultPlaylistMode === 'permanent' && (
         <section>
           <h2 className="text-lg font-semibold text-[var(--color-dark)] mb-3 font-[family-name:var(--font-montserrat)] flex items-center gap-2">
-            <Repeat className="w-5 h-5" /> Llista permanent
+            <Repeat className="w-5 h-5" /> {tr("Llista permanent")}
           </h2>
           {permanentPlaylists.length === 0 ? (
             <div className="bg-white border border-[var(--color-border)] rounded-xl p-6 text-sm text-[var(--color-gray)]">
-              Encara no existeix la llista permanent d&apos;aquest centre.
+              {tr("Encara no existeix la llista permanent d'aquest centre.")}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -326,11 +328,11 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
       {defaultPlaylistMode === 'weekday' && (
         <section>
           <h2 className="text-lg font-semibold text-[var(--color-dark)] mb-3 font-[family-name:var(--font-montserrat)] flex items-center gap-2">
-            <Calendar className="w-5 h-5" /> Llistes per dia de la setmana
+            <Calendar className="w-5 h-5" /> {tr("Llistes per dia de la setmana")}
           </h2>
           {weekdayPlaylists.length === 0 ? (
             <div className="bg-white border border-[var(--color-border)] rounded-xl p-6 text-sm text-[var(--color-gray)]">
-              Encara no existeixen les llistes per dia de la setmana d&apos;aquest centre.
+              {tr("Encara no existeixen les llistes per dia de la setmana d'aquest centre.")}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -351,14 +353,14 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
       <section>
         <div className="flex items-center justify-between gap-3 mb-3">
           <h2 className="text-lg font-semibold text-[var(--color-dark)] font-[family-name:var(--font-montserrat)] flex items-center gap-2">
-            <LayoutList className="w-5 h-5" /> Llistes amb calendari
+            <LayoutList className="w-5 h-5" /> {tr("Llistes amb calendari")}
           </h2>
           {canCreatePlaylist && onCreatePlaylist && (
             <button
               onClick={onCreatePlaylist}
               className="px-4 py-2 bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] text-white rounded-lg text-sm font-medium transition-colors"
             >
-              + Nova llista amb calendari
+              {tr("+ Nova llista amb calendari")}
             </button>
           )}
         </div>
@@ -367,14 +369,14 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
           <div className="bg-white border border-[var(--color-border)] rounded-xl p-8 text-center">
             <LayoutList className="w-10 h-10 text-[var(--color-gray)] mx-auto mb-3" />
             <p className="text-[var(--color-gray)] mb-4">
-              Encara no tens llistes amb calendari
+              {tr("Encara no tens llistes amb calendari")}
             </p>
             {canCreatePlaylist && onCreatePlaylist && (
               <button
                 onClick={onCreatePlaylist}
                 className="px-4 py-2 bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] text-white rounded-lg text-sm font-medium transition-colors"
               >
-                Crear la primera llista amb calendari
+                {tr("Crear la primera llista amb calendari")}
               </button>
             )}
           </div>
@@ -393,20 +395,20 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
                   <div className="absolute inset-0 bg-white/95 rounded-xl flex items-center justify-center">
                     <div className="text-center p-4">
                       <p className="text-sm text-[var(--color-dark)] mb-3">
-                        Eliminar &quot;{playlist.name}&quot;?
+                        {tr("Eliminar \"")}{playlist.name}&quot;?
                       </p>
                       <div className="flex gap-2 justify-center">
                         <button
                           onClick={() => setDeleteConfirm(null)}
                           className="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
                         >
-                          Cancel·lar
+                          {tr("Cancel·lar")}
                         </button>
                         <button
                           onClick={() => handleDelete(playlist.id)}
                           className="px-3 py-1.5 text-sm bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
                         >
-                          Eliminar
+                          {tr("Eliminar")}
                         </button>
                       </div>
                     </div>
@@ -421,7 +423,7 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
       {announcementsPlaylists.length > 0 && (
         <section>
           <h2 className="text-lg font-semibold text-[var(--color-dark)] mb-3 font-[family-name:var(--font-montserrat)] flex items-center gap-2">
-            <Megaphone className="w-5 h-5" /> Llista d&apos;Anuncis
+            <Megaphone className="w-5 h-5" /> {tr("Llista d'Anuncis")}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {announcementsPlaylists.map(playlist => (
@@ -440,7 +442,7 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
       {role !== 'editor_alumne' && globalPlaylists.length > 0 && (
         <section>
           <h2 className="text-lg font-semibold text-[var(--color-dark)] mb-3 font-[family-name:var(--font-montserrat)] flex items-center gap-2">
-            <Globe className="w-5 h-5" /> Llista Global
+            <Globe className="w-5 h-5" /> {tr("Llista Global")}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {globalPlaylists.map(playlist => (

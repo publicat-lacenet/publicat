@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState } from 'react';
 import Modal from '@/app/components/ui/Modal';
@@ -24,6 +25,7 @@ export default function PlaylistFormModal({
   onSuccess,
   initialData,
 }: PlaylistFormModalProps) {
+  const tr = useTranslation()
   const isEditing = !!initialData;
 
   const [name, setName] = useState(initialData?.name || '');
@@ -91,7 +93,7 @@ export default function PlaylistFormModal({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title={isEditing ? 'Editar llista' : 'Nova llista amb calendari'}
+      title={isEditing ? tr("Editar llista") : tr("Nova llista amb calendari")}
       footer={
         <>
           <button
@@ -100,7 +102,7 @@ export default function PlaylistFormModal({
             className="px-4 py-2 text-sm font-medium text-[var(--color-dark)] bg-[var(--color-light-bg)] hover:bg-gray-200 rounded-lg transition-colors"
             disabled={loading}
           >
-            Cancel·lar
+            {tr("Cancel·lar")}
           </button>
           <button
             type="submit"
@@ -108,7 +110,7 @@ export default function PlaylistFormModal({
             className="px-4 py-2 text-sm font-medium text-white bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={loading || !name.trim()}
           >
-            {loading ? 'Guardant...' : isEditing ? 'Guardar canvis' : 'Crear llista'}
+            {loading ? tr("Guardant...") : isEditing ? tr("Guardar canvis") : tr("Crear llista")}
           </button>
         </>
       }
@@ -127,14 +129,14 @@ export default function PlaylistFormModal({
             htmlFor="playlist-name"
             className="block text-sm font-medium text-[var(--color-dark)] mb-1"
           >
-            Nom de la llista *
+            {tr("Nom de la llista *")}
           </label>
           <input
             id="playlist-name"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ex: Projecte de Ciències"
+            placeholder={tr("Ex: Projecte de Ciències")}
             className="w-full px-4 py-2 border border-[var(--color-border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary)] focus:border-transparent"
             disabled={loading}
             autoFocus
@@ -156,19 +158,17 @@ export default function PlaylistFormModal({
               htmlFor="student-editable"
               className="text-sm font-medium text-[var(--color-dark)] cursor-pointer"
             >
-              Editable per alumnes
+              {tr("Editable per alumnes")}
             </label>
             <p className="text-xs text-[var(--color-gray)]">
-              Permet que els editor-alumne puguin afegir, eliminar i reordenar
-              vídeos en aquesta llista
+              {tr("Permet que els editor-alumne puguin afegir, eliminar i reordenar vídeos en aquesta llista")}
             </p>
           </div>
         </div>
 
         {/* Helper text */}
         <p className="text-xs text-[var(--color-gray)]">
-          Les llistes amb calendari es poden eliminar. La llista permanent,
-          les llistes per dia de la setmana i la llista d&apos;anuncis no es poden eliminar.
+          {tr("Les llistes amb calendari es poden eliminar. La llista permanent, les llistes per dia de la setmana i la llista d'anuncis no es poden eliminar.")}
         </p>
       </form>
     </Modal>

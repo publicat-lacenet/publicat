@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import DisplayScreen from '@/app/components/display/DisplayScreen';
@@ -9,6 +10,7 @@ interface VisorPreviewProps {
 }
 
 export default function VisorPreview({ centerId }: VisorPreviewProps) {
+  const tr = useTranslation()
   const [controlsVisible, setControlsVisible] = useState(true);
   const [showTooltip, setShowTooltip] = useState(false);
   const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -47,7 +49,9 @@ export default function VisorPreview({ centerId }: VisorPreviewProps) {
   return (
     <div ref={containerRef} className="relative w-full h-full bg-black overflow-hidden">
       {/* Display Screen - Full size */}
-      <DisplayScreen centerId={centerId} embedded />
+      <div data-display-preview className="h-full">
+        <DisplayScreen centerId={centerId} embedded />
+      </div>
 
       {/* Floating Controls */}
       <div
@@ -83,7 +87,7 @@ export default function VisorPreview({ centerId }: VisorPreviewProps) {
                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
               />
             </svg>
-            Configurar
+            {tr("Configurar")}
           </Link>
 
           {/* Info tooltip */}
@@ -113,9 +117,7 @@ export default function VisorPreview({ centerId }: VisorPreviewProps) {
             {showTooltip && (
               <div className="absolute top-full left-0 mt-2 w-72 p-3 bg-black/90 backdrop-blur-sm text-white text-xs rounded-lg shadow-lg">
                 <p>
-                  <strong>Preview del display</strong> (sense audio).
-                  La llista mostrada correspon al dia actual.
-                  L&apos;audio s&apos;activara automaticament en obrir la pantalla completa.
+                  <strong>{tr("Preview del display")}</strong> {tr("(sense audio). La llista mostrada correspon al dia actual. L'audio s'activara automaticament en obrir la pantalla completa.")}
                 </p>
               </div>
             )}
@@ -142,7 +144,7 @@ export default function VisorPreview({ centerId }: VisorPreviewProps) {
               d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
             />
           </svg>
-          Obrir pantalla completa
+          {tr("Obrir pantalla completa")}
         </Link>
       </div>
     </div>

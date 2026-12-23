@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -44,6 +45,7 @@ function tagsOf(sequence: ZoomSequence) {
 }
 
 export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
+  const tr = useTranslation()
   const router = useRouter()
   const { role, loading: authLoading } = useAuth()
   const [form, setForm] = useState(emptyForm)
@@ -90,10 +92,10 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
   }, [loadSequence])
 
   if (authLoading) {
-    return <AdminLayout><div className="py-16 text-center">Carregant...</div></AdminLayout>
+    return <AdminLayout><div className="py-16 text-center">{tr("Carregant...")}</div></AdminLayout>
   }
   if (role !== 'admin_global') {
-    return <AdminLayout><div className="py-16 text-center">No tens permisos per gestionar Obre els ulls.</div></AdminLayout>
+    return <AdminLayout><div className="py-16 text-center">{tr("No tens permisos per gestionar Obre els ulls.")}</div></AdminLayout>
   }
 
   const save = async () => {
@@ -208,7 +210,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
   }
 
   const removeMaterial = async (material: ZoomMaterial) => {
-    if (!confirm(`Vols eliminar “${material.title}”?`)) return
+    if (!confirm(tr("Vols eliminar “{name}”?", { name: material.title }))) return
     const response = await apiFetch(`/api/zoom/materials/${material.id}`, { method: 'DELETE' })
     const data = await response.json()
     if (!response.ok) alert(data.error || 'No s’ha pogut eliminar')
@@ -239,7 +241,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
     required = true
   ) => (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium">{label}{required ? ' *' : ''}</span>
+      <span className="mb-1 block text-sm font-medium">{tr(label)}{required ? ' *' : ''}</span>
       {multiline ? (
         <textarea
           value={form[key]}
@@ -260,24 +262,24 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
   return (
     <AdminLayout>
       <PageHeader
-        title={sequenceId ? 'Editar seqüència · Obre els ulls' : 'Nova seqüència · Obre els ulls'}
-        description="Prepara la proposta didàctica, la portada i els materials del mes"
+        title={sequenceId ? tr("Editar seqüència · Obre els ulls") : tr("Nova seqüència · Obre els ulls")}
+        description={tr("Prepara la proposta didàctica, la portada i els materials del mes")}
       />
 
       <div className="space-y-8">
         <section className="rounded-xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 text-xl font-bold">Fitxa didàctica</h2>
+          <h2 className="mb-5 text-xl font-bold">{tr("Fitxa didàctica")}</h2>
           <div className="grid gap-5 md:grid-cols-2">
             {field('title', 'Títol')}
             {field('subtitle', 'Subtítol', false, false)}
             <label>
-              <span className="mb-1 block text-sm font-medium">Mes de publicació *</span>
+              <span className="mb-1 block text-sm font-medium">{tr("Mes de publicació *")}</span>
               <input type="month" value={form.publication_month} onChange={(event) => setForm({ ...form, publication_month: event.target.value })} className="w-full rounded-lg border px-3 py-2" />
             </label>
             <label>
-              <span className="mb-1 block text-sm font-medium">Nivell educatiu *</span>
+              <span className="mb-1 block text-sm font-medium">{tr("Nivell educatiu *")}</span>
               <select value={form.education_level} onChange={(event) => setForm({ ...form, education_level: event.target.value as ZoomEducationLevel })} className="w-full rounded-lg border px-3 py-2">
-                {Object.entries(ZOOM_LEVEL_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                {Object.entries(ZOOM_LEVEL_LABELS).map(([value, label]) => <option key={value} value={value}>{tr(label)}</option>)}
               </select>
             </label>
             <div className="md:col-span-2">{field('summary', 'Resum', true)}</div>
@@ -288,7 +290,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
           </div>
           <div className="mt-6 flex justify-end">
             <button onClick={save} disabled={saving} className="rounded-lg bg-[#F91248] px-5 py-2 font-medium text-white hover:bg-[#16AFAA] disabled:opacity-60">
-              {saving ? 'Guardant...' : sequenceId ? 'Guardar canvis' : 'Crear esborrany'}
+              {saving ? tr("Guardant...") : sequenceId ? tr("Guardar canvis") : tr("Crear esborrany")}
             </button>
           </div>
         </section>
@@ -296,16 +298,16 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
         {sequenceId && (
           <>
             <section className="rounded-xl bg-white p-6 shadow-sm">
-              <h2 className="mb-4 text-xl font-bold">Portada obligatòria</h2>
+              <h2 className="mb-4 text-xl font-bold">{tr("Portada obligatòria")}</h2>
               {sequence?.cover_url && (
                 // URL privada signada i temporal; no convé passar-la per l'optimitzador de Next.
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={sequence.cover_url} alt="Portada actual" className="mb-4 max-h-64 max-w-full rounded-lg object-contain" />
+                <img src={sequence.cover_url} alt={tr("Portada actual")} className="mb-4 max-h-64 max-w-full rounded-lg object-contain" />
               )}
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
-                aria-label="Imatge de portada"
+                aria-label={tr("Imatge de portada")}
                 aria-describedby="zoom-cover-help"
                 className="max-w-full text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:bg-[#0F7F7B] file:px-4 file:py-2 file:font-medium file:text-white"
                 disabled={uploading !== null}
@@ -316,23 +318,23 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
                 }}
               />
               <p id="zoom-cover-help" className="mt-3 text-sm leading-relaxed text-[var(--color-gray)]">
-                Recomanem 1280 × 720 píxels en horitzontal (16:9). JPG, PNG o WebP de fins a 5 MB.
+                {tr("Recomanem 1280 × 720 píxels en horitzontal (16:9). JPG, PNG o WebP de fins a 5 MB.")}
                 <br />
-                Mínim de {ZOOM_COVER_LONG_SIDE} × {ZOOM_COVER_SHORT_SIDE} píxels en horitzontal, {ZOOM_COVER_SHORT_SIDE} × {ZOOM_COVER_LONG_SIDE} en vertical o {ZOOM_COVER_LONG_SIDE} × {ZOOM_COVER_LONG_SIDE} en format quadrat.
+                {tr("Mínim de")} {ZOOM_COVER_LONG_SIDE} × {ZOOM_COVER_SHORT_SIDE} {tr("píxels en horitzontal,")} {ZOOM_COVER_SHORT_SIDE} × {ZOOM_COVER_LONG_SIDE} {tr("en vertical o")} {ZOOM_COVER_LONG_SIDE} × {ZOOM_COVER_LONG_SIDE} {tr("en format quadrat.")}
               </p>
               {coverError && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{coverError}</p>}
-              {uploading === 'cover' && <p className="mt-2 text-sm text-[#0F7F7B]">Pujant portada: {progress}%</p>}
+              {uploading === 'cover' && <p className="mt-2 text-sm text-[#0F7F7B]">{tr("Pujant portada:")} {progress}%</p>}
             </section>
 
             <section className="rounded-xl bg-white p-6 shadow-sm">
-              <h2 className="mb-5 text-xl font-bold">Afegir materials</h2>
+              <h2 className="mb-5 text-xl font-bold">{tr("Afegir materials")}</h2>
               <div className="grid gap-6 lg:grid-cols-3">
                 <div className="rounded-lg border p-4">
-                  <h3 className="mb-3 flex items-center gap-2 font-semibold"><FileUp className="h-4 w-4" />Fitxer</h3>
+                  <h3 className="mb-3 flex items-center gap-2 font-semibold"><FileUp className="h-4 w-4" />{tr("Fitxer")}</h3>
                   <select value={fileCategory} onChange={(event) => setFileCategory(event.target.value as typeof fileCategory)} className="mb-3 w-full rounded-lg border px-3 py-2">
-                    <option value="document">Document</option>
-                    <option value="activity">Activitat</option>
-                    <option value="image">Imatge</option>
+                    <option value="document">{tr("Document")}</option>
+                    <option value="activity">{tr("Activitat")}</option>
+                    <option value="image">{tr("Imatge")}</option>
                   </select>
                   <input
                     type="file"
@@ -344,41 +346,41 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
                       event.currentTarget.value = ''
                     }}
                   />
-                  {uploading === 'material' && <p className="mt-2 text-sm text-[#0F7F7B]">Pujant material: {progress}%</p>}
-                  <p className="mt-2 text-xs text-[var(--color-gray)]">Màxim 20 MB per fitxer · PDF, PPT/PPTX, ODT o imatge.</p>
+                  {uploading === 'material' && <p className="mt-2 text-sm text-[#0F7F7B]">{tr("Pujant material:")} {progress}%</p>}
+                  <p className="mt-2 text-xs text-[var(--color-gray)]">{tr("Màxim 20 MB per fitxer · PDF, PPT/PPTX, ODT o imatge.")}</p>
                 </div>
 
                 <div className="rounded-lg border p-4">
-                  <h3 className="mb-3 flex items-center gap-2 font-semibold"><LinkIcon className="h-4 w-4" />Enllaç extern</h3>
-                  <input placeholder="Títol" value={linkForm.title} onChange={(event) => setLinkForm({ ...linkForm, title: event.target.value })} className="mb-2 w-full rounded-lg border px-3 py-2" />
+                  <h3 className="mb-3 flex items-center gap-2 font-semibold"><LinkIcon className="h-4 w-4" />{tr("Enllaç extern")}</h3>
+                  <input placeholder={tr("Títol")} value={linkForm.title} onChange={(event) => setLinkForm({ ...linkForm, title: event.target.value })} className="mb-2 w-full rounded-lg border px-3 py-2" />
                   <input placeholder="https://..." value={linkForm.url} onChange={(event) => setLinkForm({ ...linkForm, url: event.target.value })} className="mb-2 w-full rounded-lg border px-3 py-2" />
-                  <textarea placeholder="Descripció opcional" value={linkForm.description} onChange={(event) => setLinkForm({ ...linkForm, description: event.target.value })} className="mb-2 w-full rounded-lg border px-3 py-2" />
-                  <button onClick={addLink} className="rounded-lg bg-[#16AFAA] px-3 py-2 text-sm font-medium text-white">Afegir enllaç</button>
+                  <textarea placeholder={tr("Descripció opcional")} value={linkForm.description} onChange={(event) => setLinkForm({ ...linkForm, description: event.target.value })} className="mb-2 w-full rounded-lg border px-3 py-2" />
+                  <button onClick={addLink} className="rounded-lg bg-[#16AFAA] px-3 py-2 text-sm font-medium text-white">{tr("Afegir enllaç")}</button>
                 </div>
 
                 <div className="rounded-lg border p-4">
-                  <h3 className="mb-3 flex items-center gap-2 font-semibold"><Video className="h-4 w-4" />Vídeo compartit</h3>
+                  <h3 className="mb-3 flex items-center gap-2 font-semibold"><Video className="h-4 w-4" />{tr("Vídeo compartit")}</h3>
                   <select value={videoForm.videoId} onChange={(event) => setVideoForm({ ...videoForm, videoId: event.target.value })} className="mb-2 w-full rounded-lg border px-3 py-2">
-                    <option value="">Selecciona un vídeo</option>
+                    <option value="">{tr("Selecciona un vídeo")}</option>
                     {videos.map((video) => <option key={video.id} value={video.id}>{video.title}</option>)}
                   </select>
-                  <textarea placeholder="Descripció opcional" value={videoForm.description} onChange={(event) => setVideoForm({ ...videoForm, description: event.target.value })} className="mb-2 w-full rounded-lg border px-3 py-2" />
-                  <button onClick={addVideo} className="rounded-lg bg-[#16AFAA] px-3 py-2 text-sm font-medium text-white">Afegir vídeo</button>
+                  <textarea placeholder={tr("Descripció opcional")} value={videoForm.description} onChange={(event) => setVideoForm({ ...videoForm, description: event.target.value })} className="mb-2 w-full rounded-lg border px-3 py-2" />
+                  <button onClick={addVideo} className="rounded-lg bg-[#16AFAA] px-3 py-2 text-sm font-medium text-white">{tr("Afegir vídeo")}</button>
                 </div>
               </div>
             </section>
 
             <section className="rounded-xl bg-white p-6 shadow-sm">
-              <h2 className="mb-4 text-xl font-bold">Materials associats</h2>
+              <h2 className="mb-4 text-xl font-bold">{tr("Materials associats")}</h2>
               {!sequence?.zoom_materials?.length ? (
-                <p className="text-[var(--color-gray)]">Encara no hi ha materials.</p>
+                <p className="text-[var(--color-gray)]">{tr("Encara no hi ha materials.")}</p>
               ) : (
                 <div className="divide-y">
                   {sequence.zoom_materials.map((material, index) => (
                     <div key={material.id} className="flex items-center gap-3 py-3">
                       <div className="flex-1">
                         <p className="font-medium">{material.title}</p>
-                        <p className="text-xs text-[var(--color-gray)]">{material.category} · {material.source_kind}{material.upload_status === 'pending' ? ' · pendent' : ''}</p>
+                        <p className="text-xs text-[var(--color-gray)]">{material.category} · {material.source_kind}{material.upload_status === 'pending' ? " " + tr("· pendent") : ''}</p>
                       </div>
                       <button onClick={() => moveMaterial(index, -1)} disabled={index === 0} className="rounded p-2 hover:bg-gray-100 disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
                       <button onClick={() => moveMaterial(index, 1)} disabled={index === sequence.zoom_materials!.length - 1} className="rounded p-2 hover:bg-gray-100 disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>

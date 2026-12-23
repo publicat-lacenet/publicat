@@ -107,11 +107,11 @@ export function normalizeVideoRetention(
   };
 }
 
-export function formatRetentionDate(dateValue: string): string {
+export function formatRetentionDate(dateValue: string, locale = 'ca-ES'): string {
   if (!isValidDateString(dateValue)) return dateValue;
 
   const [year, month, day] = dateValue.split('-').map(Number);
-  return new Intl.DateTimeFormat('ca-ES', {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: 'UTC',
     day: 'numeric',
     month: 'long',
@@ -121,17 +121,19 @@ export function formatRetentionDate(dateValue: string): string {
 
 export function formatVideoRetentionSummary(
   policy: VideoRetentionPolicy,
-  deleteOn: string | null
+  deleteOn: string | null,
+  locale = 'ca-ES',
+  tr: (text: string) => string = text => text
 ): string {
   if (policy === 'indefinite') {
-    return 'Sense límit';
+    return tr('Sense límit');
   }
 
   if (!deleteOn) {
     return policy === 'end_of_school_year'
-      ? 'Fins al 31 de juliol'
-      : 'Data pendent';
+      ? tr('Fins al 31 de juliol')
+      : tr('Data pendent');
   }
 
-  return `Fins al ${formatRetentionDate(deleteOn)}`;
+  return `${tr('Fins al')} ${formatRetentionDate(deleteOn, locale)}`;
 }

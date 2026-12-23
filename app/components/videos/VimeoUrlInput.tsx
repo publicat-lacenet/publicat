@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useVimeoValidation } from '@/hooks/useVimeoValidation';
 import { useEffect, useRef } from 'react';
 import { XCircle, CheckCircle } from 'lucide-react';
@@ -19,6 +20,7 @@ interface VimeoUrlInputProps {
 }
 
 export default function VimeoUrlInput({ value, onChange, onValidationChange }: VimeoUrlInputProps) {
+  const tr = useTranslation()
   const { state, validate, reset } = useVimeoValidation();
   const prevValueRef = useRef(value);
   const onValidationChangeRef = useRef(onValidationChange);
@@ -55,7 +57,7 @@ export default function VimeoUrlInput({ value, onChange, onValidationChange }: V
     <div className="space-y-3">
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          URL del vídeo de Vimeo *
+          {tr("URL del vídeo de Vimeo *")}
         </label>
         <input
           type="url"
@@ -70,7 +72,7 @@ export default function VimeoUrlInput({ value, onChange, onValidationChange }: V
       {state.status === 'validating' && (
         <div className="flex items-center gap-2 text-sm text-gray-600">
           <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-          Validant URL...
+          {tr("Validant URL...")}
         </div>
       )}
 
@@ -87,7 +89,7 @@ export default function VimeoUrlInput({ value, onChange, onValidationChange }: V
             {state.thumbnail && (
               <Image
                 src={state.thumbnail}
-                alt="Video thumbnail"
+                alt={tr("Video thumbnail")}
                 width={128}
                 height={80}
                 className="w-32 h-20 object-cover rounded"
@@ -97,16 +99,16 @@ export default function VimeoUrlInput({ value, onChange, onValidationChange }: V
             {/* Metadata */}
             <div className="flex-1 space-y-1">
               <p className="text-sm font-medium text-green-800">
-                <CheckCircle className="w-4 h-4 inline" /> Vídeo vàlid
+                <CheckCircle className="w-4 h-4 inline" /> {tr("Vídeo vàlid")}
               </p>
               {state.title && (
                 <p className="text-sm text-gray-700">
-                  <strong>Títol:</strong> {state.title}
+                  <strong>{tr("Títol:")}</strong> {state.title}
                 </p>
               )}
               {state.duration && (
                 <p className="text-sm text-gray-600">
-                  <strong>Durada:</strong> {Math.floor(state.duration / 60)}:{(state.duration % 60).toString().padStart(2, '0')}
+                  <strong>{tr("Durada:")}</strong> {Math.floor(state.duration / 60)}:{(state.duration % 60).toString().padStart(2, '0')}
                 </p>
               )}
             </div>

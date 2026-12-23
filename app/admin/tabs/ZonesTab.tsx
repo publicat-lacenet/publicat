@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import { Search, CheckCircle, XCircle, Pencil, Power, Trash2 } from 'lucide-react';
@@ -14,6 +15,7 @@ interface Zone {
 }
 
 export default function ZonesTab() {
+  const tr = useTranslation()
   const [zones, setZones] = useState<Zone[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -113,7 +115,7 @@ export default function ZonesTab() {
   };
 
   const handleDelete = async (zone: Zone) => {
-    if (!confirm(`Segur que vols eliminar la zona "${zone.name}"?`)) return;
+    if (!confirm(tr("Segur que vols eliminar la zona \"{name}\"?", { name: zone.name }))) return;
 
     try {
       const res = await apiFetch(`/api/admin/zones/${zone.id}`, {
@@ -128,7 +130,7 @@ export default function ZonesTab() {
         alert(data.error || 'Error al eliminar la zona');
       }
     } catch {
-      alert('Error de connexió');
+      alert(tr('Error de connexió'));
     }
   };
 
@@ -139,7 +141,7 @@ export default function ZonesTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="text-[var(--color-gray)]">Carregant zones...</div>
+        <div className="text-[var(--color-gray)]">{tr("Carregant zones...")}</div>
       </div>
     );
   }
@@ -152,7 +154,7 @@ export default function ZonesTab() {
           <div className="relative">
             <input
               type="text"
-              placeholder="Cerca zones..."
+              placeholder={tr("Cerca zones...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full px-4 py-2 pr-10 border border-[var(--color-border)] rounded-lg 
@@ -166,7 +168,7 @@ export default function ZonesTab() {
         </div>
 
         <Button onClick={() => handleOpenModal()}>
-          + Afegir Zona
+          {tr("+ Afegir Zona")}
         </Button>
       </div>
 
@@ -176,13 +178,13 @@ export default function ZonesTab() {
           <thead className="bg-[var(--color-light-bg)] border-b border-[var(--color-border)]">
             <tr>
               <th className="px-6 py-3 text-left text-sm font-semibold font-[family-name:var(--font-montserrat)] text-[var(--color-dark)]">
-                Nom Zona
+                {tr("Nom Zona")}
               </th>
               <th className="px-6 py-3 text-left text-sm font-semibold font-[family-name:var(--font-montserrat)] text-[var(--color-dark)]">
-                Estat
+                {tr("Estat")}
               </th>
               <th className="px-6 py-3 text-right text-sm font-semibold font-[family-name:var(--font-montserrat)] text-[var(--color-dark)]">
-                Accions
+                {tr("Accions")}
               </th>
             </tr>
           </thead>
@@ -190,7 +192,7 @@ export default function ZonesTab() {
             {filteredZones.length === 0 ? (
               <tr>
                 <td colSpan={3} className="px-6 py-8 text-center text-[var(--color-gray)]">
-                  No s&apos;han trobat zones
+                  {tr("No s'han trobat zones")}
                 </td>
               </tr>
             ) : (
@@ -212,7 +214,7 @@ export default function ZonesTab() {
                         }
                       `}
                     >
-                      {zone.is_active ? <><CheckCircle className="w-3.5 h-3.5" /> Activa</> : <><XCircle className="w-3.5 h-3.5" /> Inactiva</>}
+                      {zone.is_active ? <><CheckCircle className="w-3.5 h-3.5" /> {tr("Activa")}</> : <><XCircle className="w-3.5 h-3.5" /> {tr("Inactiva")}</>}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
@@ -220,21 +222,21 @@ export default function ZonesTab() {
                       <button
                         onClick={() => handleOpenModal(zone)}
                         className="p-2 hover:bg-[var(--color-light-bg)] rounded-lg transition-colors"
-                        title="Editar"
+                        title={tr("Editar")}
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleToggleActive(zone)}
                         className={`p-2 hover:bg-[var(--color-light-bg)] rounded-lg transition-colors ${zone.is_active ? 'text-green-600' : 'text-[var(--color-gray)]'}`}
-                        title={zone.is_active ? 'Desactivar' : 'Activar'}
+                        title={zone.is_active ? tr("Desactivar") : tr("Activar")}
                       >
                         <Power className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(zone)}
                         className="p-2 hover:bg-red-50 rounded-lg transition-colors"
-                        title="Eliminar"
+                        title={tr("Eliminar")}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -251,14 +253,14 @@ export default function ZonesTab() {
       <Modal
         isOpen={isModalOpen}
         onClose={handleCloseModal}
-        title={editingZone ? 'Editar zona' : 'Afegir nova zona'}
+        title={editingZone ? tr("Editar zona") : tr("Afegir nova zona")}
         footer={
           <>
             <Button variant="ghost" onClick={handleCloseModal}>
-              Cancel·lar
+              {tr("Cancel·lar")}
             </Button>
             <Button onClick={handleSubmit} loading={saving}>
-              {editingZone ? 'Actualitzar' : 'Crear'}
+              {editingZone ? tr("Actualitzar") : tr("Crear")}
             </Button>
           </>
         }
@@ -273,13 +275,13 @@ export default function ZonesTab() {
 
             <div>
               <label className="block text-sm font-medium text-[var(--color-dark)] mb-2">
-                Nom de la zona <span className="text-[var(--color-accent)]">*</span>
+                {tr("Nom de la zona")} <span className="text-[var(--color-accent)]">*</span>
               </label>
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="Exemple: Bages"
+                placeholder={tr("Exemple: Bages")}
                 required
                 className="w-full px-4 py-2 border border-[var(--color-border)] rounded-lg 
                            focus:outline-none focus:border-[var(--color-secondary)]
@@ -297,7 +299,7 @@ export default function ZonesTab() {
                            focus:ring-[var(--color-secondary)]"
               />
               <label htmlFor="is_active" className="text-sm text-[var(--color-dark)] cursor-pointer">
-                Zona activa
+                {tr("Zona activa")}
               </label>
             </div>
           </div>

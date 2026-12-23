@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useEffect, useState } from 'react';
 
 interface Zone {
@@ -13,6 +14,7 @@ interface ZoneSelectorProps {
 }
 
 export default function ZoneSelector({ selectedZoneId, onChange }: ZoneSelectorProps) {
+  const tr = useTranslation()
   const [zones, setZones] = useState<Zone[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -33,11 +35,11 @@ export default function ZoneSelector({ selectedZoneId, onChange }: ZoneSelectorP
   }, []);
 
   if (loading) {
-    return <div className="text-sm text-gray-500">Carregant zones...</div>;
+    return <div className="text-sm text-gray-500">{tr("Carregant zones...")}</div>;
   }
 
   if (zones.length === 0) {
-    return <div className="text-sm text-gray-400">No hi ha zones disponibles</div>;
+    return <div className="text-sm text-gray-400">{tr("No hi ha zones disponibles")}</div>;
   }
 
   return (
@@ -48,7 +50,7 @@ export default function ZoneSelector({ selectedZoneId, onChange }: ZoneSelectorP
                focus:outline-none focus:border-[var(--color-secondary)]
                font-[family-name:var(--font-inter)]"
     >
-      <option value="">Totes les zones</option>
+      <option value="">{tr("Totes les zones")}</option>
       {zones.map((zone) => (
         <option key={zone.id} value={zone.id}>
           {zone.name}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, AlertTriangle, Newspaper, X } from 'lucide-react';
@@ -29,6 +30,7 @@ export default function DraggableRSSFeedItem({
   index,
   onRemove,
 }: DraggableRSSFeedItemProps) {
+  const tr = useTranslation()
   const {
     attributes,
     listeners,
@@ -61,7 +63,7 @@ export default function DraggableRSSFeedItem({
         {...attributes}
         {...listeners}
         className="cursor-grab active:cursor-grabbing text-[var(--color-gray)] hover:text-[var(--color-dark)] p-1 -ml-2"
-        title="Arrossega per reordenar"
+        title={tr("Arrossega per reordenar")}
       >
         <GripVertical className="w-5 h-5" />
       </div>
@@ -86,11 +88,11 @@ export default function DraggableRSSFeedItem({
       <div className="flex items-center gap-2 flex-shrink-0">
         {hasErrors ? (
           <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs font-medium">
-            Error
+            {tr("Error")}
           </span>
         ) : (
           <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">
-            Actiu
+            {tr("Actiu")}
           </span>
         )}
       </div>
@@ -99,7 +101,7 @@ export default function DraggableRSSFeedItem({
       <button
         onClick={onRemove}
         className="p-2 text-[var(--color-gray)] hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors flex-shrink-0"
-        title="Treure de la rotació"
+        title={tr("Treure de la rotació")}
       >
         <X className="w-[18px] h-[18px]" />
       </button>

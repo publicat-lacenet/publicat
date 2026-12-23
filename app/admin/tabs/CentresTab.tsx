@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import CenterModeButton from '@/app/components/layout/CenterModeButton'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
@@ -24,6 +25,7 @@ interface Center {
 }
 
 export default function CentresTab() {
+  const tr = useTranslation()
   const [centers, setCenters] = useState<Center[]>([]);
   const [zones, setZones] = useState<Zone[]>([]);
   const [loading, setLoading] = useState(true);
@@ -180,7 +182,7 @@ export default function CentresTab() {
   );
 
   if (loading) {
-    return <div className="text-center py-8">Carregant centres...</div>;
+    return <div className="text-center py-8">{tr("Carregant centres...")}</div>;
   }
 
   return (
@@ -190,7 +192,7 @@ export default function CentresTab() {
         <div className="flex-1 max-w-md">
           <input
             type="text"
-            placeholder="Cerca centres..."
+            placeholder={tr("Cerca centres...")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full px-4 py-2 border border-[var(--color-border)] rounded-lg 
@@ -199,7 +201,7 @@ export default function CentresTab() {
           />
         </div>
         <Button variant="primary" onClick={handleCreate}>
-          + Afegir Centre
+          {tr("+ Afegir Centre")}
         </Button>
       </div>
 
@@ -209,16 +211,16 @@ export default function CentresTab() {
           <thead className="bg-[var(--color-light-bg)] border-b border-[var(--color-border)]">
             <tr>
               <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                Nom Centre
+                {tr("Nom Centre")}
               </th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                Zona
+                {tr("Zona")}
               </th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-[var(--color-dark)]">
-                Estat
+                {tr("Estat")}
               </th>
               <th className="px-6 py-3 text-right text-sm font-semibold text-[var(--color-dark)]">
-                Accions
+                {tr("Accions")}
               </th>
             </tr>
           </thead>
@@ -226,7 +228,7 @@ export default function CentresTab() {
             {filteredCenters.length === 0 ? (
               <tr>
                 <td colSpan={4} className="px-6 py-8 text-center text-[var(--color-gray)]">
-                  {searchTerm ? 'No s\'han trobat centres' : 'No hi ha centres creats'}
+                  {searchTerm ? tr("No s'han trobat centres") : tr("No hi ha centres creats")}
                 </td>
               </tr>
             ) : (
@@ -236,16 +238,16 @@ export default function CentresTab() {
                     {center.name}
                   </td>
                   <td className="px-6 py-4 text-[var(--color-gray)] font-[family-name:var(--font-inter)]">
-                    {center.zones?.name || 'Sense zona'}
+                    {center.zones?.name || tr("Sense zona")}
                   </td>
                   <td className="px-6 py-4">
                     {center.is_active ? (
                       <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-md text-sm">
-                        ✓ Actiu
+                        {tr("✓ Actiu")}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-600 rounded-md text-sm">
-                        ○ Inactiu
+                        {tr("○ Inactiu")}
                       </span>
                     )}
                   </td>
@@ -255,14 +257,14 @@ export default function CentresTab() {
                       <button
                         onClick={() => handleEdit(center)}
                         className="p-2 hover:bg-[var(--color-light-bg)] rounded-lg transition-colors"
-                        title="Editar"
+                        title={tr("Editar")}
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleToggleActive(center)}
                         className={`p-2 hover:bg-[var(--color-light-bg)] rounded-lg transition-colors ${center.is_active ? 'text-green-600' : 'text-[var(--color-gray)]'}`}
-                        title={center.is_active ? 'Desactivar' : 'Activar'}
+                        title={center.is_active ? tr("Desactivar") : tr("Activar")}
                       >
                         <Power className="w-4 h-4" />
                       </button>
@@ -279,18 +281,18 @@ export default function CentresTab() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingCenter ? 'Editar Centre' : 'Crear Centre'}
+        title={editingCenter ? tr("Editar Centre") : tr("Crear Centre")}
       >
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
-              Nom del Centre *
+              {tr("Nom del Centre *")}
             </label>
             <input
               type="text"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="IES Exemple"
+              placeholder={tr("IES Exemple")}
               className="w-full px-4 py-2 border border-[var(--color-border)] rounded-lg 
                        focus:outline-none focus:border-[var(--color-secondary)]"
             />
@@ -298,12 +300,12 @@ export default function CentresTab() {
 
           <div>
             <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
-              Logo del centre {!editingCenter && '*'}
+              {tr("Logo del centre")} {!editingCenter && '*'}
             </label>
             <div className="flex items-center gap-4">
               <div className="h-16 w-16 shrink-0 rounded-lg border border-[var(--color-border)] bg-[var(--color-light-bg)] p-2">
                 {logoPreview ? (
-                  <Image src={logoPreview} alt="Previsualització del logo" width={64} height={64} className="h-full w-full object-contain" unoptimized />
+                  <Image src={logoPreview} alt={tr("Previsualització del logo")} width={64} height={64} className="h-full w-full object-contain" unoptimized />
                 ) : (
                   <ImagePlus className="h-full w-full p-2 text-[var(--color-gray)]" />
                 )}
@@ -315,14 +317,14 @@ export default function CentresTab() {
                   onChange={(event) => handleLogoChange(event.target.files?.[0] || null)}
                   className="block w-full text-sm text-[var(--color-gray)] file:mr-3 file:rounded-md file:border-0 file:bg-[#FEDD2C] file:px-3 file:py-2 file:text-sm file:font-medium file:text-[var(--color-dark)] hover:file:bg-yellow-400"
                 />
-                <p className="mt-1 text-xs text-[var(--color-gray)]">PNG, JPG/JPEG o WebP · màxim 2 MB · mínim 256 × 256 px. Recomanat: 512 × 512 px.</p>
+                <p className="mt-1 text-xs text-[var(--color-gray)]">{tr("PNG, JPG/JPEG o WebP · màxim 2 MB · mínim 256 × 256 px. Recomanat: 512 × 512 px.")}</p>
               </div>
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-[var(--color-dark)] mb-1">
-              Zona *
+              {tr("Zona *")}
             </label>
             <select
               value={formData.zone_id}
@@ -330,7 +332,7 @@ export default function CentresTab() {
               className="w-full px-4 py-2 border border-[var(--color-border)] rounded-lg 
                        focus:outline-none focus:border-[var(--color-secondary)]"
             >
-              <option value="">Selecciona una zona</option>
+              <option value="">{tr("Selecciona una zona")}</option>
               {zones.map((zone) => (
                 <option key={zone.id} value={zone.id}>
                   {zone.name}
@@ -345,14 +347,14 @@ export default function CentresTab() {
               onClick={() => setIsModalOpen(false)}
               disabled={saving}
             >
-              Cancel·lar
+              {tr("Cancel·lar")}
             </Button>
             <Button
               variant="primary"
               onClick={handleSave}
               loading={saving}
             >
-              {editingCenter ? 'Actualitzar' : 'Crear'}
+              {editingCenter ? tr("Actualitzar") : tr("Crear")}
             </Button>
           </div>
         </div>

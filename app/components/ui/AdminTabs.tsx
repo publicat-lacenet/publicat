@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
+
 interface Tab {
   id: string;
   label: string;
@@ -13,6 +15,7 @@ interface AdminTabsProps {
 }
 
 export default function AdminTabs({ tabs, activeTab, onChange }: AdminTabsProps) {
+  const tr = useTranslation()
   return (
     <div className="border-b border-[var(--color-border)] mb-8">
       <nav className="flex flex-wrap gap-1">
@@ -32,7 +35,7 @@ export default function AdminTabs({ tabs, activeTab, onChange }: AdminTabsProps)
             `}
           >
             {tab.icon && <tab.icon className="w-4 h-4" />}
-            <span>{tab.label}</span>
+            <span>{tr(tab.label)}</span>
           </button>
         ))}
       </nav>

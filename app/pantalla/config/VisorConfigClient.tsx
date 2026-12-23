@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -30,6 +31,7 @@ interface CenterIdentity {
 }
 
 export default function VisorConfigClient({ tutorialRole }: { tutorialRole: UserRole | null }) {
+  const tr = useTranslation()
     const router = useRouter();
     const { role, centerId, loading: authLoading } = useAuth();
 
@@ -166,7 +168,7 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
         return (
             <AdminLayout>
                 <div className="flex items-center justify-center h-64">
-                    <div className="text-gray-500">Carregant...</div>
+                    <div className="text-gray-500">{tr("Carregant...")}</div>
                 </div>
             </AdminLayout>
         );
@@ -176,7 +178,7 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
         return (
             <AdminLayout>
                 <div className="flex items-center justify-center h-64">
-                    <div className="text-red-500">{error || 'Configuració no disponible'}</div>
+                    <div className="text-red-500">{error || tr("Configuració no disponible")}</div>
                 </div>
             </AdminLayout>
         );
@@ -188,8 +190,8 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
         <AdminLayout>
             <div className="max-w-4xl mx-auto">
                 <PageHeader
-                    title="Configuració de Pantalla"
-                    description="Personalitza l'aparença de la pantalla de display"
+                    title={tr("Configuració de Pantalla")}
+                    description={tr("Personalitza l'aparença de la pantalla de display")}
                     stackActions
                     action={
                         <div className="flex flex-wrap items-center gap-3 lg:justify-end">
@@ -219,7 +221,7 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
                                         d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                                     />
                                 </svg>
-                                Previsualitzar
+                                {tr("Previsualitzar")}
                             </Link>
                         </div>
                     }
@@ -234,18 +236,18 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
 
                 {success && (
                     <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700">
-                        {success}
+                        {tr(success)}
                     </div>
                 )}
 
                 {/* Settings Form */}
                 <div className="bg-white rounded-xl shadow-sm border border-gray-200">
                     <div className="p-6 border-b border-gray-200">
-                        <h2 className="text-lg font-semibold text-gray-900 mb-1">Identitat del centre</h2>
-                        <p className="text-sm text-gray-500 mb-4">Aquest logo apareix a la barra lateral i a la capçalera del display.</p>
+                        <h2 className="text-lg font-semibold text-gray-900 mb-1">{tr("Identitat del centre")}</h2>
+                        <p className="text-sm text-gray-500 mb-4">{tr("Aquest logo apareix a la barra lateral i a la capçalera del display.")}</p>
                         <div className="flex flex-wrap items-center gap-4">
                             <div className="h-20 w-20 rounded-lg border border-gray-200 bg-gray-50 p-2">
-                                <Image src={center?.logo_url || '/logo_videos.png'} alt={center?.name || 'Logo del centre'} width={80} height={80} className="h-full w-full object-contain" />
+                                <Image src={center?.logo_url || '/logo_videos.png'} alt={center?.name || tr("Logo del centre")} width={80} height={80} className="h-full w-full object-contain" />
                             </div>
                             {isEditor && (
                                 <div>
@@ -256,7 +258,7 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
                                         onChange={(event) => handleLogoUpload(event.target.files?.[0] || null)}
                                         className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-[#FEDD2C] file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-900 hover:file:bg-yellow-400 disabled:opacity-50"
                                     />
-                                    <p className="mt-1 text-xs text-gray-500">PNG, JPG/JPEG o WebP · màxim 2 MB · mínim 256 × 256 px. Recomanat: 512 × 512 px.</p>
+                                    <p className="mt-1 text-xs text-gray-500">{tr("PNG, JPG/JPEG o WebP · màxim 2 MB · mínim 256 × 256 px. Recomanat: 512 × 512 px.")}</p>
                                 </div>
                             )}
                         </div>
@@ -265,7 +267,7 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
                     {/* Header section */}
                     <div className="p-6 border-b border-gray-200">
                         <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                            Capçalera
+                            {tr("Capçalera")}
                         </h2>
 
                         <div className="space-y-4">
@@ -278,7 +280,7 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
                                     className="w-5 h-5 rounded border-gray-300 text-yellow-500 focus:ring-yellow-500 disabled:opacity-50"
                                 />
                                 <span className={`${!isEditor ? 'text-gray-400' : 'text-gray-700'}`}>
-                                    Mostrar capçalera amb logo
+                                    {tr("Mostrar capçalera amb logo")}
                                 </span>
                             </label>
 
@@ -291,7 +293,7 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
                                     className="w-5 h-5 rounded border-gray-300 text-yellow-500 focus:ring-yellow-500 disabled:opacity-50"
                                 />
                                 <span className={`${!isEditor || !settings.show_header ? 'text-gray-400' : 'text-gray-700'}`}>
-                                    Mostrar rellotge
+                                    {tr("Mostrar rellotge")}
                                 </span>
                             </label>
                         </div>
@@ -300,33 +302,33 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
                     {/* Announcement mode section */}
                     <div className="p-6 border-b border-gray-200">
                         <h2 className="text-lg font-semibold text-gray-900 mb-1">
-                            Mode de reproducció d&apos;anuncis
+                            {tr("Mode de reproducció d'anuncis")}
                         </h2>
                         <p className="text-sm text-gray-500 mb-4">
-                            Tria com es mostren els vídeos d&apos;anunci al costat de la pantalla.
+                            {tr("Tria com es mostren els vídeos d'anunci al costat de la pantalla.")}
                         </p>
 
                         <div className="space-y-3">
                             {([
                                 {
                                     value: 'video' as const,
-                                    label: 'Vídeo complet',
-                                    description: 'Millor qualitat. Requereix TV potent.',
+                                    label: tr("Vídeo complet"),
+                                    description: tr("Millor qualitat. Requereix TV potent."),
                                 },
                                 {
                                     value: 'video_360p' as const,
-                                    label: 'Vídeo 360p',
-                                    description: 'Menor consum de CPU. Adequat per a la majoria de TVs.',
+                                    label: tr("Vídeo 360p"),
+                                    description: tr("Menor consum de CPU. Adequat per a la majoria de TVs."),
                                 },
                                 {
                                     value: 'slideshow' as const,
-                                    label: 'Diapositives',
-                                    description: 'Zero decodificació de vídeo. Per a TVs molt limitades. Els vídeos d\'anunci es mostren com a imatges estàtiques (màx. 90 s de contingut).',
+                                    label: tr("Diapositives"),
+                                    description: tr("Zero decodificació de vídeo. Per a TVs molt limitades. Els vídeos d'anunci es mostren com a imatges estàtiques (màx. 90 s de contingut)."),
                                 },
                                 {
                                     value: 'none' as const,
-                                    label: 'No mostrar anuncis',
-                                    description: 'La columna lateral mostrarà només el RSS a pantalla completa.',
+                                    label: tr("No mostrar anuncis"),
+                                    description: tr("La columna lateral mostrarà només el RSS a pantalla completa."),
                                 },
                             ] as { value: 'video' | 'video_360p' | 'slideshow' | 'none'; label: string; description: string }[]).map((option) => {
                                 const isSelected = settings.announcement_mode === option.value;
@@ -372,7 +374,7 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
                     {/* Ticker section */}
                     <div className="p-6 border-b border-gray-200">
                         <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                            Ticker de missatges
+                            {tr("Ticker de missatges")}
                         </h2>
 
                         <div className="space-y-5">
@@ -385,17 +387,17 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
                                     className="w-5 h-5 rounded border-gray-300 text-yellow-500 focus:ring-yellow-500 disabled:opacity-50"
                                 />
                                 <span className={`${!isEditor ? 'text-gray-400' : 'text-gray-700'}`}>
-                                    Mostrar ticker de missatges
+                                    {tr("Mostrar ticker de missatges")}
                                 </span>
                             </label>
 
                             {settings.default_playlist_mode === 'weekday' ? (
                                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-3 text-sm text-yellow-800">
-                                    En mode per dies, aquests són els missatges generals del centre. S&apos;utilitzen com a reserva quan el dia actual no té ticker propi configurat dins de la seva llista.
+                                    {tr("En mode per dies, aquests són els missatges generals del centre. S'utilitzen com a reserva quan el dia actual no té ticker propi configurat dins de la seva llista.")}
                                 </div>
                             ) : (
                                 <p className="text-sm text-gray-500">
-                                    Aquests missatges són el ticker principal i es mostraran en rotació a la part inferior de la pantalla.
+                                    {tr("Aquests missatges són el ticker principal i es mostraran en rotació a la part inferior de la pantalla.")}
                                 </p>
                             )}
 
@@ -408,7 +410,7 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
 
                             <div className="pt-4 border-t border-gray-100">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Velocitat del ticker: {getSpeedLabel(settings.ticker_speed)}
+                                    {tr("Velocitat del ticker:")} {tr(getSpeedLabel(settings.ticker_speed))}
                                 </label>
                                 <input
                                     type="range"
@@ -420,8 +422,8 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
                                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-yellow-500 disabled:opacity-50"
                                 />
                                 <div className="flex justify-between text-xs text-gray-500 mt-1">
-                                    <span>Lenta</span>
-                                    <span>Ràpida</span>
+                                    <span>{tr("Lenta")}</span>
+                                    <span>{tr("Ràpida")}</span>
                                 </div>
                             </div>
                         </div>
@@ -436,7 +438,7 @@ export default function VisorConfigClient({ tutorialRole }: { tutorialRole: User
                                     disabled={!canSave || saving}
                                     className="px-6 py-2 bg-yellow-500 hover:bg-yellow-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-gray-900 font-medium rounded-lg transition-colors"
                                 >
-                                    {saving ? 'Guardant...' : 'Guardar'}
+                                    {saving ? tr("Guardant...") : tr("Guardar")}
                                 </button>
                             )}
                         </div>

@@ -1,7 +1,6 @@
 'use client'
 
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react'
-import { usePathname } from 'next/navigation'
 
 const storageKey = 'publicat.accessibility.v1'
 export const defaults = {
@@ -49,10 +48,8 @@ export function useAccessibility() {
   return context
 }
 
-export function AccessibilityProvider({ children }: { children: ReactNode }) {
+export function AccessibilityProvider({ children, passive }: { children: ReactNode; passive: boolean }) {
   const [settings, setSettings] = useState(readPreferences)
-  const pathname = usePathname()
-  const passive = pathname === '/pantalla' || pathname === '/pantalla/landing'
 
   useLayoutEffect(() => {
     if (passive) return

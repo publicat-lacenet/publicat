@@ -15,15 +15,17 @@ Resum curt i viu de les pantalles principals. Els documents UI llargs antics s'h
 
 La navegacio ha de mantenir-se coherent amb `app/components/layout/AppSidebar.tsx`.
 
-## Idioma de les pàgines públiques
+## Idioma de la interfície
 
-A la portada i als formularis d’accés, invitació i recuperació de contrasenya, obre **Tradueix** amb la icona del globus terraqüi. Tria **Castellano**, **English** o **Aranés**. Per tornar al català, tria **Català (original)**. La marca indica la llengua activa.
+Obre **Tradueix** amb la icona del globus terraqüi. Tria **Castellano**, **English** o **Aranés**. Per tornar al català, tria **Català (original)**. La marca indica la llengua activa.
 
-El canvi és immediat i el navegador recorda la tria. Amb el teclat, fes servir Tab per recórrer les opcions, Retorn per seleccionar i Esc per tancar el menú. Es conserven les dades escrites als formularis. Els noms dels centres, els vídeos i l’àrea privada mantenen la llengua original.
+El navegador recorda la tria a la portada, als formularis d’accés, invitació i recuperació de contrasenya i dins de l’aplicació. A la capçalera interna, **Tradueix** i **Accessibilitat** són a l’esquerra del perfil. En mòbil es mostren les icones. També hi són al mode centre, a la configuració del Visor i a la previsualització. La pantalla informativa a pantalla completa queda fora d’aquests ajustos.
+
+El canvi és immediat i conserva els filtres i les dades escrites als formularis. Amb el teclat, fes servir Tab per recórrer les opcions, Retorn per seleccionar i Esc per tancar el menú. Els continguts dels centres, els noms, els vídeos i els documents conserven la llengua original. Alguns missatges de validació i del servidor poden aparèixer en català.
 
 ## Accessibilitat
 
-A la portada i als formularis d’accés, obre **Accessibilitat** amb el botó de la persona dins d’un cercle. En pantalles petites només es mostra la icona.
+A la portada, als formularis d’accés i a la capçalera interna, obre **Accessibilitat** amb el botó de la persona dins d’un cercle. En pantalles petites només es mostra la icona.
 
 - Ajusta la mida del text, l’interlineat i l’espai entre lletres amb els botons de menys i més.
 - Activa el contrast alt, el ressaltat dels enllaços o el mode de lectura. Aquest últim dona més espai als paràgrafs, en limita l’amplada i atura el desplaçament automàtic dels centres.

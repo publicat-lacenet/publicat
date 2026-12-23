@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import Image from 'next/image';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -46,6 +47,7 @@ export default function DraggableVideoItem({
   onRemove,
   canEdit,
 }: DraggableVideoItemProps) {
+  const tr = useTranslation()
   const {
     attributes,
     listeners,
@@ -85,7 +87,7 @@ export default function DraggableVideoItem({
           {...attributes}
           {...listeners}
           className="cursor-grab active:cursor-grabbing text-[var(--color-gray)] hover:text-[var(--color-dark)] p-1 -ml-2"
-          title="Arrossega per reordenar"
+          title={tr("Arrossega per reordenar")}
         >
           <GripVertical className="w-5 h-5" />
         </div>
@@ -120,7 +122,7 @@ export default function DraggableVideoItem({
           {item.video.title}
         </h3>
         <p className="text-sm text-[var(--color-gray)] font-[family-name:var(--font-inter)]">
-          {item.video.centers?.name || 'Centre desconegut'}
+          {item.video.centers?.name || tr("Centre desconegut")}
           {item.video.centers?.zones?.name && ` · ${item.video.centers.zones.name}`}
           {item.video.duration_seconds && ` · ${formatDuration(item.video.duration_seconds)}`}
         </p>
@@ -153,7 +155,7 @@ export default function DraggableVideoItem({
             : 'bg-blue-100 text-blue-700'
         }`}
       >
-        {item.video.type === 'announcement' ? 'Anunci' : 'Contingut'}
+        {item.video.type === 'announcement' ? tr("Anunci") : tr("Contingut")}
       </span>
 
       {/* Remove button */}
@@ -161,7 +163,7 @@ export default function DraggableVideoItem({
         <button
           onClick={onRemove}
           className="p-2 text-[var(--color-gray)] hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors flex-shrink-0"
-          title="Eliminar de la llista"
+          title={tr("Eliminar de la llista")}
         >
           <X className="w-[18px] h-[18px]" />
         </button>

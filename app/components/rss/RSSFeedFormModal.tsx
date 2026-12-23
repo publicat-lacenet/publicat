@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import Image from 'next/image';
 import { useState, useCallback } from 'react';
@@ -27,6 +28,7 @@ function RSSFeedForm({
   onSuccess,
   initialData,
 }: RSSFeedFormModalProps) {
+  const tr = useTranslation()
   const isEditing = !!initialData;
   const { state: validationState, validate } = useRSSValidation();
 
@@ -132,7 +134,7 @@ function RSSFeedForm({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? 'Editar Feed RSS' : 'Afegir Feed RSS'}
+      title={isEditing ? tr("Editar Feed RSS") : tr("Afegir Feed RSS")}
       footer={
         <>
           <button
@@ -141,14 +143,14 @@ function RSSFeedForm({
             disabled={saving}
             className="px-4 py-2 text-[var(--color-gray)] hover:text-[var(--color-dark)] transition-colors"
           >
-            Cancel·lar
+            {tr("Cancel·lar")}
           </button>
           <button
             onClick={handleSubmit}
             disabled={!canSave}
             className="px-4 py-2 bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {saving ? 'Guardant...' : isEditing ? 'Guardar canvis' : 'Crear feed'}
+            {saving ? tr("Guardant...") : isEditing ? tr("Guardar canvis") : tr("Crear feed")}
           </button>
         </>
       }
@@ -157,13 +159,13 @@ function RSSFeedForm({
         {/* Name */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Nom del feed *
+            {tr("Nom del feed *")}
           </label>
           <input
             type="text"
             value={name}
             onChange={e => setName(e.target.value)}
-            placeholder="Ex: 324 - Últimes notícies"
+            placeholder={tr("Ex: 324 - Últimes notícies")}
             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
           />
         </div>
@@ -171,7 +173,7 @@ function RSSFeedForm({
         {/* URL */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            URL del feed *
+            {tr("URL del feed *")}
           </label>
           <input
             type="url"
@@ -186,7 +188,7 @@ function RSSFeedForm({
         {url && validationState.status === 'validating' && (
           <div className="flex items-center gap-2 text-sm text-gray-600">
             <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-            Validant feed...
+            {tr("Validant feed...")}
           </div>
         )}
 
@@ -199,14 +201,14 @@ function RSSFeedForm({
         {url && validationState.status === 'valid' && (
           <div className="p-3 bg-green-50 border border-green-200 rounded-lg space-y-3">
             <p className="text-sm text-green-700 font-medium">
-              Feed vàlid - {validationState.itemCount} ítems trobats
+              {tr("Feed vàlid -")} {validationState.itemCount} {tr("ítems trobats")}
             </p>
 
             {/* Preview items */}
             {validationState.preview.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs text-gray-500 uppercase tracking-wide">
-                  Vista prèvia
+                  {tr("Vista prèvia")}
                 </p>
                 {validationState.preview.map((item, index) => (
                   <div
@@ -253,7 +255,7 @@ function RSSFeedForm({
             className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
           />
           <label htmlFor="is_in_rotation" className="text-sm text-gray-700">
-            Incloure a la rotació de pantalla
+            {tr("Incloure a la rotació de pantalla")}
           </label>
         </div>
 

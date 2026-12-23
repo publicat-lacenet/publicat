@@ -1,5 +1,7 @@
 'use client'
 
+import { useLanguage } from '@/app/components/layout/LanguageProvider'
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import Link from 'next/link'
 import { ArrowRight, CalendarDays, GraduationCap } from 'lucide-react'
 import { ZOOM_LEVEL_LABELS, type ZoomSequence } from '@/lib/zoom/types'
@@ -18,6 +20,8 @@ export default function ZoomCard({
   sequence: ZoomSequence
   featured?: boolean
 }) {
+  const language = useLanguage()
+  const tr = useTranslation()
   return (
     <Link
       href={`/zoom/${sequence.id}`}
@@ -30,12 +34,12 @@ export default function ZoomCard({
         <div className="mb-3 flex flex-wrap gap-2">
           {featured && (
             <span className="rounded-full bg-[#F91248] px-3 py-1 text-xs font-semibold text-white">
-              Proposta destacada
+              {tr("Proposta destacada")}
             </span>
           )}
           {sequence.status === 'archived' && (
             <span className="rounded-full bg-gray-200 px-3 py-1 text-xs font-semibold text-gray-700">
-              Arxivada
+              {tr("Arxivada")}
             </span>
           )}
           {tagsOf(sequence).map((tag) => (
@@ -62,19 +66,19 @@ export default function ZoomCard({
           <span className="flex items-center gap-1">
             <CalendarDays className="h-4 w-4" />
             {featured ? (
-              <span className="first-letter:uppercase">{new Date(sequence.publication_month).toLocaleDateString('ca-ES', {
+              <span className="first-letter:uppercase">{new Date(sequence.publication_month).toLocaleDateString(language, {
                 month: 'long', year: 'numeric', timeZone: 'UTC',
               })}</span>
             ) : `${sequence.starts_on} - ${sequence.ends_on}`}
           </span>
           <span className="flex items-center gap-1">
             <GraduationCap className="h-4 w-4" />
-            {ZOOM_LEVEL_LABELS[sequence.education_level]}
+            {tr(ZOOM_LEVEL_LABELS[sequence.education_level])}
           </span>
         </div>
         {featured && (
           <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#0F7F7B] group-hover:underline">
-            Veure seqüència <ArrowRight aria-hidden className="h-4 w-4" />
+            {tr("Veure seqüència")} <ArrowRight aria-hidden className="h-4 w-4" />
           </span>
         )}
       </div>

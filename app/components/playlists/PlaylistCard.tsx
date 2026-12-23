@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguage } from '@/app/components/layout/LanguageProvider'
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { Calendar, Megaphone, LayoutList, Globe, Home, Repeat, Trash2, type LucideIcon } from 'lucide-react';
 
 interface Playlist {
@@ -56,6 +58,8 @@ export default function PlaylistCard({
   canDelete = true,
   isGlobal = false,
 }: PlaylistCardProps) {
+  const language = useLanguage()
+  const tr = useTranslation()
   const formatDate = (dateString: string | null) => {
     if (!dateString) return '';
     const date = new Date(dateString);
@@ -63,6 +67,13 @@ export default function PlaylistCard({
     const diffTime = Math.abs(now.getTime() - date.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
+    if (language !== 'ca') {
+      if (language === 'oc-aranes') return date.toLocaleDateString('ca-ES', { dateStyle: 'short' });
+      const relative = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
+      if (diffDays < 7) return relative.format(-diffDays, 'day');
+      if (diffDays < 30) return relative.format(-Math.floor(diffDays / 7), 'week');
+      return date.toLocaleDateString(language);
+    }
     if (diffDays === 0) return 'avui';
     if (diffDays === 1) return 'fa 1 dia';
     if (diffDays < 7) return `fa ${diffDays} dies`;
@@ -93,9 +104,9 @@ export default function PlaylistCard({
               <button
                 onClick={() => onEdit(playlist.id)}
                 className="px-3 py-1.5 text-sm font-medium text-[var(--color-dark)] hover:bg-[var(--color-secondary)] hover:text-white rounded-lg transition-colors"
-                title="Editar llista"
+                title={tr("Editar llista")}
               >
-                Editar
+                {tr("Editar")}
               </button>
             )}
 
@@ -104,7 +115,7 @@ export default function PlaylistCard({
               <button
                 onClick={() => onDelete(playlist.id)}
                 className="p-1.5 text-[var(--color-gray)] hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                title="Eliminar llista"
+                title={tr("Eliminar llista")}
               >
                 <Trash2 className="w-5 h-5" />
               </button>
@@ -115,9 +126,9 @@ export default function PlaylistCard({
               <button
                 onClick={() => onCopy(playlist.id)}
                 className="px-3 py-1.5 text-sm font-medium bg-[var(--color-secondary)] text-white hover:bg-[var(--color-primary)] rounded-lg transition-colors"
-                title="Copiar llista al centre"
+                title={tr("Copiar llista al centre")}
               >
-                Copiar
+                {tr("Copiar")}
               </button>
             )}
           </div>
@@ -126,37 +137,37 @@ export default function PlaylistCard({
         {/* Video count */}
         <p className="text-sm text-[var(--color-gray)] mb-2 font-[family-name:var(--font-inter)]">
           {playlist.video_count}{' '}
-          {playlist.video_count === 1 ? 'vídeo' : 'vídeos'}
-          {playlist.updated_at && ` · Actualitzat ${formatDate(playlist.updated_at)}`}
+          {playlist.video_count === 1 ? tr("vídeo") : tr("vídeos")}
+          {playlist.updated_at && ` · ${tr("Actualitzat")} ${formatDate(playlist.updated_at)}`}
         </p>
 
         {/* Metadata badges */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-2 py-0.5 bg-[var(--color-light-bg)] text-[var(--color-gray)] rounded text-xs font-medium">
-            {kindLabel}
+            {tr(kindLabel)}
           </span>
 
           {playlist.is_student_editable && (
             <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">
-              Editable per alumnes
+              {tr("Editable per alumnes")}
             </span>
           )}
 
           {!playlist.is_deletable && (
             <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs font-medium">
-              No eliminable
+              {tr("No eliminable")}
             </span>
           )}
 
           {playlist.origin_playlist_id && (
             <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">
-              Còpia local
+              {tr("Còpia local")}
             </span>
           )}
 
           {isGlobal && (
             <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium">
-              Compartida amb tots
+              {tr("Compartida amb tots")}
             </span>
           )}
         </div>

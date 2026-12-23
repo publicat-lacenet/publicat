@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useState } from 'react';
 import AdminLayout from '@/app/components/layout/AdminLayout';
 import PageHeader from '@/app/components/ui/PageHeader';
@@ -20,13 +21,14 @@ const tabs = [
 ];
 
 export default function AdminPage() {
+  const tr = useTranslation()
   const [activeTab, setActiveTab] = useState('centres');
 
   return (
     <AdminLayout>
       <PageHeader
-        title="Administració"
-        description="Gestió global i seguiment de l’activitat dels centres"
+        title={tr("Administració")}
+        description={tr("Gestió global i seguiment de l’activitat dels centres")}
       />
 
       <AdminTabs

@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguage } from '@/app/components/layout/LanguageProvider'
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useCallback, useRef } from 'react';
 import VideoUploader, { VimeoMetadata as UploadMetadata } from './VideoUploader';
@@ -53,6 +55,8 @@ export default function VideoFormModal({ isOpen, ...props }: VideoFormModalProps
 }
 
 function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModalProps, 'isOpen'>) {
+  const language = useLanguage()
+  const tr = useTranslation()
   const { role } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const isEditMode = !!editVideo;
@@ -301,7 +305,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
       <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
           <h2 className="text-2xl font-bold text-gray-900">
-            {modalTitle}
+            {tr(modalTitle)}
           </h2>
           <button
             onClick={handleClose}
@@ -319,7 +323,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
             <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
               <p className="text-sm font-semibold text-red-700 mb-2 flex items-center gap-2">
                 <MessageSquareWarning className="w-4 h-4" />
-                Comentari del professor:
+                {tr("Comentari del professor:")}
               </p>
               <p className="text-sm text-red-800 leading-relaxed whitespace-pre-wrap">
                 {editVideo.rejection_comment}
@@ -331,7 +335,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
           {!isEditMode ? (
             <div className="space-y-4">
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Selecciona el vídeo a pujar
+                {tr("Selecciona el vídeo a pujar")}
               </label>
               <VideoUploader
                 onUploadComplete={handleUploadComplete}
@@ -341,8 +345,8 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
               {(uploadStatus === 'uploading' || uploadStatus === 'processing') && (
                 <div className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
                   <p className="text-sm text-amber-800">
-                    {uploadStatus === 'uploading' && 'Pujant vídeo a Vimeo...'}
-                    {uploadStatus === 'processing' && 'Processant vídeo... El botó s\'activarà quan finalitzi el processament.'}
+                    {uploadStatus === 'uploading' && tr("Pujant vídeo a Vimeo...")}
+                    {uploadStatus === 'processing' && tr("Processant vídeo... El botó s'activarà quan finalitzi el processament.")}
                   </p>
                 </div>
               )}
@@ -351,7 +355,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  <span className="text-sm font-medium">Vídeo llest per publicar</span>
+                  <span className="text-sm font-medium">{tr("Vídeo llest per publicar")}</span>
                 </div>
               )}
             </div>
@@ -360,10 +364,10 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
             <div className="space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Substituir el vídeo <span className="text-gray-400 font-normal">(opcional)</span>
+                  {tr("Substituir el vídeo")} <span className="text-gray-400 font-normal">{tr("(opcional)")}</span>
                 </label>
                 <p className="text-xs text-gray-500 mb-2">
-                  Si el problema és el contingut visual, pots pujar un vídeo nou. Si no, simplement corregeix les metadades a continuació.
+                  {tr("Si el problema és el contingut visual, pots pujar un vídeo nou. Si no, simplement corregeix les metadades a continuació.")}
                 </p>
                 <VideoUploader
                   onUploadComplete={handleUploadComplete}
@@ -374,8 +378,8 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
               {(uploadStatus === 'uploading' || uploadStatus === 'processing') && (
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
                   <p className="text-sm text-amber-800">
-                    {uploadStatus === 'uploading' && 'Pujant vídeo nou a Vimeo...'}
-                    {uploadStatus === 'processing' && 'Processant vídeo nou...'}
+                    {uploadStatus === 'uploading' && tr("Pujant vídeo nou a Vimeo...")}
+                    {uploadStatus === 'processing' && tr("Processant vídeo nou...")}
                   </p>
                 </div>
               )}
@@ -384,13 +388,13 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  <span className="text-sm font-medium">Vídeo nou llest per substituir l&apos;anterior</span>
+                  <span className="text-sm font-medium">{tr("Vídeo nou llest per substituir l'anterior")}</span>
                 </div>
               )}
               {!hasNewVideo && (
                 <div className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg">
                   <p className="text-xs text-gray-500">
-                    Vídeo actual: <span className="font-medium text-gray-700">{editVideo?.vimeo_url}</span>
+                    {tr("Vídeo actual:")} <span className="font-medium text-gray-700">{editVideo?.vimeo_url}</span>
                   </p>
                 </div>
               )}
@@ -399,26 +403,26 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
             /* Mode edició normal: URL del vídeo de lectura */
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                URL de Vimeo
+                {tr("URL de Vimeo")}
               </label>
               <div className="px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-600">
                 {vimeoUrl}
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                La URL del vídeo no es pot modificar
+                {tr("La URL del vídeo no es pot modificar")}
               </p>
             </div>
           )}
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Títol *
+              {tr("Títol *")}
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Títol del vídeo"
+              placeholder={tr("Títol del vídeo")}
               required
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
             />
@@ -426,12 +430,12 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Descripció (opcional)
+              {tr("Descripció (opcional)")}
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Descripció del contingut..."
+              placeholder={tr("Descripció del contingut...")}
               rows={3}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 resize-none"
             />
@@ -439,15 +443,15 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Tipus *
+              {tr("Tipus *")}
             </label>
             <select
               value={type}
               onChange={(e) => setType(e.target.value as 'content' | 'announcement')}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
             >
-              <option value="content">Contingut</option>
-              <option value="announcement">Anunci</option>
+              <option value="content">{tr("Contingut")}</option>
+              <option value="announcement">{tr("Anunci")}</option>
             </select>
           </div>
 
@@ -457,7 +461,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-gray-900">
-              Quant de temps vols conservar aquest vídeo?
+              {tr("Quant de temps vols conservar aquest vídeo?")}
             </legend>
 
             <label
@@ -478,12 +482,11 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                 />
                 <span>
                   <span className="block text-sm font-medium text-gray-900">
-                    Conservar fins al 31 de juliol
+                    {tr("Conservar fins al 31 de juliol")}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-gray-600">
-                    En arribar a final de curs, el vídeo s&apos;eliminarà
-                    automàticament. Data prevista:{' '}
-                    {formatRetentionDate(endOfSchoolYearDeleteOn)}.
+                    {tr("En arribar a final de curs, el vídeo s'eliminarà automàticament. Data prevista:")}{' '}
+                    {formatRetentionDate(endOfSchoolYearDeleteOn, language)}.
                   </span>
                 </span>
               </span>
@@ -507,11 +510,10 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                 />
                 <span>
                   <span className="block text-sm font-medium text-gray-900">
-                    Conservar sense límit de temps
+                    {tr("Conservar sense límit de temps")}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-gray-600">
-                    El vídeo continuarà disponible fins que l&apos;eliminis
-                    manualment.
+                    {tr("El vídeo continuarà disponible fins que l'eliminis manualment.")}
                   </span>
                 </span>
               </span>
@@ -535,11 +537,10 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium text-gray-900">
-                    Conservar fins a una data concreta
+                    {tr("Conservar fins a una data concreta")}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-gray-600">
-                    Selecciona el dia en què vols que el vídeo s&apos;elimini
-                    automàticament.
+                    {tr("Selecciona el dia en què vols que el vídeo s'elimini automàticament.")}
                   </span>
                 </span>
               </span>
@@ -553,7 +554,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                   onChange={(event) => setCustomDeleteOn(event.target.value)}
                   onClick={(event) => event.stopPropagation()}
                   className="mt-3 w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:border-[#16AFAA] focus:outline-none"
-                  aria-label="Data límit de conservació"
+                  aria-label={tr("Data límit de conservació")}
                 />
               )}
             </label>
@@ -569,7 +570,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                 className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
               />
               <label htmlFor="isShared" className="text-sm text-gray-700 cursor-pointer">
-                Compartir amb altres centres
+                {tr("Compartir amb altres centres")}
               </label>
             </div>
           )}
@@ -581,7 +582,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
               disabled={submitting}
               className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50"
             >
-              Cancel·lar
+              {tr("Cancel·lar")}
             </button>
             <button
               type="submit"
@@ -598,7 +599,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                   : 'bg-blue-600 hover:bg-blue-700'
               }`}
             >
-              {submitLabel}
+              {tr(submitLabel)}
             </button>
           </div>
         </form>

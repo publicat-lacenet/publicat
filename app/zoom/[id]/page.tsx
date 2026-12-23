@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -42,6 +43,7 @@ function tagsOf(sequence: ZoomSequence) {
 }
 
 export default function ZoomDetailPage() {
+  const tr = useTranslation()
   const { id } = useParams<{ id: string }>()
   const { role } = useAuth()
   const [sequence, setSequence] = useState<ZoomSequence | null>(null)
@@ -81,7 +83,7 @@ export default function ZoomDetailPage() {
   if (loading || !sequence) {
     return (
       <AdminLayout>
-        <div className="py-16 text-center">{loading ? 'Carregant seqüència...' : 'Seqüència no trobada'}</div>
+        <div className="py-16 text-center">{loading ? tr("Carregant seqüència...") : tr("Seqüència no trobada")}</div>
       </AdminLayout>
     )
   }
@@ -94,7 +96,7 @@ export default function ZoomDetailPage() {
     <AdminLayout>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <Link href="/zoom" className="text-sm font-medium text-[#0F7F7B] hover:underline">
-          ← Tornar a Obre els ulls
+          {tr("← Tornar a Obre els ulls")}
         </Link>
         <div className="flex flex-wrap gap-2">
           {['admin_global', 'editor_profe'].includes(role || '') && (
@@ -106,7 +108,7 @@ export default function ZoomDetailPage() {
               className="inline-flex items-center gap-2 rounded-lg border border-[#F91248] px-4 py-2 font-medium text-[#F91248] hover:bg-red-50"
             >
               <Pencil className="h-4 w-4" />
-              Editar
+              {tr("Editar")}
             </Link>
           )}
         </div>
@@ -118,7 +120,7 @@ export default function ZoomDetailPage() {
           <div className="min-w-0 self-center p-6 [overflow-wrap:anywhere] md:p-8 lg:px-10">
             <div className="mb-4 flex flex-wrap gap-2">
               {sequence.status === 'archived' && (
-                <span className="rounded-full bg-gray-200 px-3 py-1 text-xs font-bold text-gray-700">ARXIVADA</span>
+                <span className="rounded-full bg-gray-200 px-3 py-1 text-xs font-bold text-gray-700">{tr("ARXIVADA")}</span>
               )}
               {tagsOf(sequence).map((tag) => (
                 <span key={tag.id} className="rounded-full bg-[#E8F8F7] px-3 py-1 text-xs font-medium text-[#0F7F7B]">
@@ -132,9 +134,9 @@ export default function ZoomDetailPage() {
             {sequence.subtitle && <p className="mt-3 text-xl text-[var(--color-gray)]">{sequence.subtitle}</p>}
             <div className="mt-5 flex flex-wrap gap-5 text-sm text-[var(--color-gray)]">
               <span className="flex items-center gap-2"><CalendarDays className="h-4 w-4" />{sequence.starts_on} - {sequence.ends_on}</span>
-              <span className="flex items-center gap-2"><GraduationCap className="h-4 w-4" />{ZOOM_LEVEL_LABELS[sequence.education_level]}</span>
+              <span className="flex items-center gap-2"><GraduationCap className="h-4 w-4" />{tr(ZOOM_LEVEL_LABELS[sequence.education_level])}</span>
               {sequence.status === 'published' && daysRemaining > 0 && (
-                <span className="font-semibold text-[#F91248]">{daysRemaining} dies restants</span>
+                <span className="font-semibold text-[#F91248]">{daysRemaining} {tr("dies restants")}</span>
               )}
             </div>
           </div>
@@ -142,7 +144,7 @@ export default function ZoomDetailPage() {
         <div className="grid gap-8 border-t border-[var(--color-border)] p-6 md:p-8 lg:px-10">
           {zoomSections(sequence).map(({ title, content }) => (
             <section key={title}>
-              <h2 className="mb-3 font-[family-name:var(--font-montserrat)] text-2xl font-bold text-[#0F7F7B]">{title}</h2>
+              <h2 className="mb-3 font-[family-name:var(--font-montserrat)] text-2xl font-bold text-[#0F7F7B]">{tr(title)}</h2>
               <p className="whitespace-pre-wrap leading-7 text-gray-700">{content}</p>
             </section>
           ))}
@@ -150,9 +152,9 @@ export default function ZoomDetailPage() {
       </article>
 
       <section className="mt-8">
-        <h2 className="mb-5 font-[family-name:var(--font-montserrat)] text-3xl font-bold">Materials</h2>
+        <h2 className="mb-5 font-[family-name:var(--font-montserrat)] text-3xl font-bold">{tr("Materials")}</h2>
         {groups.size === 0 ? (
-          <div className="rounded-xl bg-white py-10 text-center text-[var(--color-gray)]">Aquesta seqüència no té materials associats.</div>
+          <div className="rounded-xl bg-white py-10 text-center text-[var(--color-gray)]">{tr("Aquesta seqüència no té materials associats.")}</div>
         ) : (
           <div className="space-y-6">
             {Array.from(groups.entries()).map(([category, materials]) => {
@@ -161,7 +163,7 @@ export default function ZoomDetailPage() {
                 <div key={category} className="rounded-xl bg-white p-5 shadow-sm">
                   <h3 className="mb-4 flex items-center gap-2 text-xl font-bold">
                     <Icon className="h-5 w-5 text-[#16AFAA]" />
-                    {ZOOM_MATERIAL_LABELS[category]}
+                    {tr(ZOOM_MATERIAL_LABELS[category])}
                   </h3>
                   <div className="divide-y">
                     {materials.map((material) => (
@@ -175,7 +177,7 @@ export default function ZoomDetailPage() {
                           className="inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-gray-50"
                         >
                           {material.source_kind === 'file' ? <Download className="h-4 w-4" /> : <ExternalLink className="h-4 w-4" />}
-                          {material.source_kind === 'file' ? 'Descarregar' : 'Obrir'}
+                          {material.source_kind === 'file' ? tr("Descarregar") : tr("Obrir")}
                         </button>
                       </div>
                     ))}

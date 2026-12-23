@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useEffect, useState } from 'react';
 
 interface Hashtag {
@@ -14,6 +15,7 @@ interface HashtagFilterSelectorProps {
 }
 
 export default function HashtagFilterSelector({ centerId, selectedHashtagIds, onChange }: HashtagFilterSelectorProps) {
+  const tr = useTranslation()
   const [result, setResult] = useState<{ centerId: string; hashtags: Hashtag[] } | null>(null);
   const hashtags = result && result.centerId === centerId ? result.hashtags : [];
   const loading = centerId !== null && result?.centerId !== centerId;
@@ -48,15 +50,15 @@ export default function HashtagFilterSelector({ centerId, selectedHashtagIds, on
   };
 
   if (loading) {
-    return <div className="text-sm text-gray-500">Carregant hashtags...</div>;
+    return <div className="text-sm text-gray-500">{tr("Carregant hashtags...")}</div>;
   }
 
   if (!centerId) {
-    return <div className="text-sm text-gray-400">Selecciona un centre primer</div>;
+    return <div className="text-sm text-gray-400">{tr("Selecciona un centre primer")}</div>;
   }
 
   if (hashtags.length === 0) {
-    return <div className="text-sm text-gray-400">No hi ha hashtags al centre</div>;
+    return <div className="text-sm text-gray-400">{tr("No hi ha hashtags al centre")}</div>;
   }
 
   return (

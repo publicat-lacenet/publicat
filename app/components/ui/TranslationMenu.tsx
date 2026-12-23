@@ -2,7 +2,7 @@
 
 import HeaderMenu from './HeaderMenu'
 import { Check, Globe } from 'lucide-react'
-import type { PublicLanguage } from '../layout/PublicPage'
+import { changeLanguage, useLanguage } from '../layout/LanguageProvider'
 import { usePublicMessages } from '../layout/PublicMessages'
 
 const languages = [
@@ -12,12 +12,8 @@ const languages = [
   ['oc-aranes', 'Aranés'],
 ] as const
 
-export interface TranslationMenuProps {
-  language: PublicLanguage
-  onChange: (language: PublicLanguage) => void
-}
-
-export default function TranslationMenu({ language, onChange }: TranslationMenuProps) {
+export default function TranslationMenu() {
+  const language = useLanguage()
   const t = usePublicMessages()
   return (
     <HeaderMenu label={t.translate} icon={<Globe aria-hidden size={21} />}>
@@ -34,7 +30,7 @@ export default function TranslationMenu({ language, onChange }: TranslationMenuP
               lang={code}
               aria-pressed={language === code}
               onClick={() => {
-                onChange(code)
+                changeLanguage(code)
                 close()
               }}
               className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 text-left text-teal-800 hover:bg-gray-50 aria-pressed:bg-teal-50 aria-pressed:font-semibold"

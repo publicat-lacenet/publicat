@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import {
@@ -35,6 +36,7 @@ interface RSSRotationOrderProps {
 }
 
 export default function RSSRotationOrder({ refreshKey = 0 }: RSSRotationOrderProps) {
+  const tr = useTranslation()
   const [rotation, setRotation] = useState<RSSFeedInRotation[]>([]);
   const [notInRotation, setNotInRotation] = useState<RSSFeed[]>([]);
   const [loading, setLoading] = useState(true);
@@ -191,13 +193,13 @@ export default function RSSRotationOrder({ refreshKey = 0 }: RSSRotationOrderPro
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl">
-        <p className="font-medium">Error carregant les dades</p>
+        <p className="font-medium">{tr("Error carregant les dades")}</p>
         <p className="text-sm">{error}</p>
         <button
           onClick={fetchData}
           className="mt-2 text-sm underline hover:no-underline"
         >
-          Tornar a intentar
+          {tr("Tornar a intentar")}
         </button>
       </div>
     );
@@ -207,7 +209,7 @@ export default function RSSRotationOrder({ refreshKey = 0 }: RSSRotationOrderPro
     <div className="space-y-6">
       {/* Info */}
       <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm text-blue-800">
-        Arrossega els feeds per canviar l&apos;ordre de visualització a la pantalla
+        {tr("Arrossega els feeds per canviar l'ordre de visualització a la pantalla")}
       </div>
 
       {/* Saving indicator */}
@@ -233,7 +235,7 @@ export default function RSSRotationOrder({ refreshKey = 0 }: RSSRotationOrderPro
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             ></path>
           </svg>
-          Guardant canvis...
+          {tr("Guardant canvis...")}
         </div>
       )}
 
@@ -242,10 +244,10 @@ export default function RSSRotationOrder({ refreshKey = 0 }: RSSRotationOrderPro
         <div className="bg-white border border-[var(--color-border)] rounded-xl p-8 text-center">
           <RefreshCw className="w-10 h-10 text-[var(--color-gray)] mx-auto mb-3" />
           <p className="text-[var(--color-gray)]">
-            Cap feed a la rotació
+            {tr("Cap feed a la rotació")}
           </p>
           <p className="text-sm text-[var(--color-gray)] mt-1">
-            Afegeix feeds des de la llista inferior
+            {tr("Afegeix feeds des de la llista inferior")}
           </p>
         </div>
       ) : (
@@ -278,7 +280,7 @@ export default function RSSRotationOrder({ refreshKey = 0 }: RSSRotationOrderPro
           <div className="flex items-center gap-3">
             <div className="flex-1 h-px bg-[var(--color-border)]"></div>
             <span className="text-sm text-[var(--color-gray)]">
-              No inclosos a la rotació
+              {tr("No inclosos a la rotació")}
             </span>
             <div className="flex-1 h-px bg-[var(--color-border)]"></div>
           </div>
@@ -309,7 +311,7 @@ export default function RSSRotationOrder({ refreshKey = 0 }: RSSRotationOrderPro
                   disabled={feed.error_count >= 5 || !feed.is_active}
                   className="px-3 py-1.5 text-sm bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  + Afegir
+                  {tr("+ Afegir")}
                 </button>
               </div>
             ))}
@@ -319,7 +321,7 @@ export default function RSSRotationOrder({ refreshKey = 0 }: RSSRotationOrderPro
 
       {/* Summary */}
       <p className="text-sm text-[var(--color-gray)] text-center">
-        {rotation.length} {rotation.length === 1 ? 'feed' : 'feeds'} en rotació
+        {rotation.length} {rotation.length === 1 ? tr("feed") : tr("feeds")} {tr("en rotació")}
         {notInRotation.length > 0 &&
           ` · ${notInRotation.length} no ${notInRotation.length === 1 ? 'inclòs' : 'inclosos'}`}
       </p>

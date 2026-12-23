@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useEffect, useState } from 'react';
 
 interface Center {
@@ -13,6 +14,7 @@ interface CenterSelectorProps {
 }
 
 export default function CenterSelector({ selectedCenterId, onChange }: CenterSelectorProps) {
+  const tr = useTranslation()
   const [centers, setCenters] = useState<Center[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -33,11 +35,11 @@ export default function CenterSelector({ selectedCenterId, onChange }: CenterSel
   }, []);
 
   if (loading) {
-    return <div className="text-sm text-gray-500">Carregant centres...</div>;
+    return <div className="text-sm text-gray-500">{tr("Carregant centres...")}</div>;
   }
 
   if (centers.length === 0) {
-    return <div className="text-sm text-gray-400">No hi ha centres disponibles</div>;
+    return <div className="text-sm text-gray-400">{tr("No hi ha centres disponibles")}</div>;
   }
 
   return (
@@ -48,7 +50,7 @@ export default function CenterSelector({ selectedCenterId, onChange }: CenterSel
                focus:outline-none focus:border-[var(--color-secondary)]
                font-[family-name:var(--font-inter)]"
     >
-      <option value="">Tots els centres</option>
+      <option value="">{tr("Tots els centres")}</option>
       {centers.map((center) => (
         <option key={center.id} value={center.id}>
           {center.name}

@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguage } from '@/app/components/layout/LanguageProvider'
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useState, useMemo, useCallback } from 'react';
 import {
   startOfMonth,
@@ -13,7 +15,7 @@ import {
   addMonths,
   subMonths,
 } from 'date-fns';
-import { ca } from 'date-fns/locale';
+
 import { useScheduleOverrides, ScheduleOverride } from '@/hooks/useScheduleOverrides';
 
 interface ScheduleCalendarProps {
@@ -33,6 +35,8 @@ export default function ScheduleCalendar({
   playlistName,
   canEdit,
 }: ScheduleCalendarProps) {
+  const language = useLanguage()
+  const tr = useTranslation()
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDates, setSelectedDates] = useState<Set<string>>(new Set());
   const [selectionMode, setSelectionMode] = useState<SelectionMode>('individual');
@@ -172,19 +176,19 @@ export default function ScheduleCalendar({
         <button
           onClick={() => setCurrentMonth((m) => subMonths(m, 1))}
           className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          aria-label="Mes anterior"
+          aria-label={tr("Mes anterior")}
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
         <h3 className="text-lg font-semibold text-[var(--color-dark)] font-[family-name:var(--font-montserrat)] capitalize">
-          {format(currentMonth, 'LLLL yyyy', { locale: ca })}
+          {currentMonth.toLocaleDateString(language, { month: 'long', year: 'numeric' })}
         </h3>
         <button
           onClick={() => setCurrentMonth((m) => addMonths(m, 1))}
           className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          aria-label="Mes següent"
+          aria-label={tr("Mes següent")}
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="9 18 15 12 9 6" />
@@ -207,7 +211,7 @@ export default function ScheduleCalendar({
           <div className="grid grid-cols-7 gap-1">
             {WEEKDAY_HEADERS.map((day) => (
               <div
-                key={day}
+                key={tr(day)}
                 className="text-center text-xs font-medium text-[var(--color-gray)] py-1"
               >
                 {day}
@@ -268,9 +272,9 @@ export default function ScheduleCalendar({
                   onClick={() => inMonth && handleDayClick(dateStr)}
                   title={
                     isOwnOverride
-                      ? `Programat: ${playlistName}`
+                      ? `${tr("Programat")}: ${playlistName}`
                       : isOtherOverride
-                        ? `Programat: ${override.playlist_name || 'Altra llista'}`
+                        ? `${tr("Programat")}: ${override.playlist_name || tr('Altra llista')}`
                         : undefined
                   }
                 >
@@ -288,15 +292,15 @@ export default function ScheduleCalendar({
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-gray)]">
             <div className="flex items-center gap-1.5">
               <span className="inline-block w-3 h-3 rounded bg-[var(--color-secondary)]/15 border border-[var(--color-secondary)]" />
-              Programat per aquesta llista
+              {tr("Programat per aquesta llista")}
             </div>
             <div className="flex items-center gap-1.5">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--color-gray)]" />
-              Programat per altra llista
+              {tr("Programat per altra llista")}
             </div>
             <div className="flex items-center gap-1.5">
               <span className="inline-block w-3 h-3 rounded ring-2 ring-[var(--color-accent)]" />
-              Avui
+              {tr("Avui")}
             </div>
           </div>
         </>
@@ -307,7 +311,7 @@ export default function ScheduleCalendar({
         <div className="border-t border-[var(--color-border)] pt-4 space-y-3">
           {/* Selection mode toggle */}
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-[var(--color-gray)]">Mode:</span>
+            <span className="text-[var(--color-gray)]">{tr("Mode:")}</span>
             <select
               value={selectionMode}
               onChange={(e) => {
@@ -316,12 +320,12 @@ export default function ScheduleCalendar({
               }}
               className="border border-[var(--color-border)] rounded-lg px-2 py-1 text-sm bg-white"
             >
-              <option value="individual">Dies individuals</option>
-              <option value="range">Rang de dies</option>
+              <option value="individual">{tr("Dies individuals")}</option>
+              <option value="range">{tr("Rang de dies")}</option>
             </select>
             {selectionMode === 'range' && rangeStart && (
               <span className="text-xs text-[var(--color-gray)]">
-                Selecciona el dia final del rang
+                {tr("Selecciona el dia final del rang")}
               </span>
             )}
           </div>
@@ -331,7 +335,7 @@ export default function ScheduleCalendar({
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-[var(--color-dark)]">
                 {selectedDates.size}{' '}
-                {selectedDates.size === 1 ? 'dia seleccionat' : 'dies seleccionats'}
+                {selectedDates.size === 1 ? tr("dia seleccionat") : tr("dies seleccionats")}
               </span>
 
               <div className="flex gap-2 ml-auto">
@@ -340,7 +344,7 @@ export default function ScheduleCalendar({
                   className="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
                   disabled={saving}
                 >
-                  Cancel·lar
+                  {tr("Cancel·lar")}
                 </button>
                 {selectedOwnCount > 0 && (
                   <button
@@ -348,7 +352,7 @@ export default function ScheduleCalendar({
                     disabled={saving}
                     className="px-3 py-1.5 text-sm bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg transition-colors disabled:opacity-50"
                   >
-                    {saving ? 'Eliminant...' : 'Treure programació'}
+                    {saving ? tr("Eliminant...") : tr("Treure programació")}
                   </button>
                 )}
                 <button
@@ -356,7 +360,7 @@ export default function ScheduleCalendar({
                   disabled={saving}
                   className="px-3 py-1.5 text-sm bg-[var(--color-secondary)] hover:bg-[var(--color-primary)] text-white rounded-lg transition-colors disabled:opacity-50"
                 >
-                  {saving ? 'Programant...' : 'Programar'}
+                  {saving ? tr("Programant...") : tr("Programar")}
                 </button>
               </div>
             </div>

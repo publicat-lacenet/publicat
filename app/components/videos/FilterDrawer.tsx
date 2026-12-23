@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { useEffect } from 'react';
 import TagFilterSelector from './TagFilterSelector';
 import HashtagFilterSelector from './HashtagFilterSelector';
@@ -39,6 +40,7 @@ export default function FilterDrawer({
   hideZoneFilter,
   hideCenterFilter,
 }: FilterDrawerProps) {
+  const tr = useTranslation()
   const activeCount = selectedTagIds.length + selectedHashtagIds.length + (selectedZoneId ? 1 : 0) + (selectedCenterId ? 1 : 0);
 
   useEffect(() => {
@@ -66,12 +68,12 @@ export default function FilterDrawer({
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)]">
           <h2 className="text-lg font-bold font-[family-name:var(--font-montserrat)] text-[var(--color-dark)]">
-            Filtres
+            {tr("Filtres")}
           </h2>
           <button
             onClick={onClose}
             className="text-[var(--color-gray)] hover:text-[var(--color-dark)] text-2xl leading-none"
-            aria-label="Tancar filtres"
+            aria-label={tr("Tancar filtres")}
           >
             &times;
           </button>
@@ -82,10 +84,10 @@ export default function FilterDrawer({
           {/* Tags globals */}
           <div>
             <h3 className="text-sm font-semibold text-[var(--color-dark)] mb-2 font-[family-name:var(--font-montserrat)]">
-              Etiquetes
+              {tr("Etiquetes")}
               {selectedTagIds.length > 0 && (
                 <span className="ml-2 text-xs font-normal text-[var(--color-gray)]">
-                  ({selectedTagIds.length} {selectedTagIds.length === 1 ? 'seleccionada' : 'seleccionades'})
+                  ({selectedTagIds.length} {selectedTagIds.length === 1 ? tr("seleccionada") : tr("seleccionades")})
                 </span>
               )}
             </h3>
@@ -98,10 +100,10 @@ export default function FilterDrawer({
           {/* Hashtags del centre */}
           <div>
             <h3 className="text-sm font-semibold text-[var(--color-dark)] mb-2 font-[family-name:var(--font-montserrat)]">
-              Hashtags
+              {tr("Hashtags")}
               {selectedHashtagIds.length > 0 && (
                 <span className="ml-2 text-xs font-normal text-[var(--color-gray)]">
-                  ({selectedHashtagIds.length} {selectedHashtagIds.length === 1 ? 'seleccionat' : 'seleccionats'})
+                  ({selectedHashtagIds.length} {selectedHashtagIds.length === 1 ? tr("seleccionat") : tr("seleccionats")})
                 </span>
               )}
             </h3>
@@ -116,10 +118,10 @@ export default function FilterDrawer({
           {!hideZoneFilter && (
             <div>
               <h3 className="text-sm font-semibold text-[var(--color-dark)] mb-2 font-[family-name:var(--font-montserrat)]">
-                Zona
+                {tr("Zona")}
                 {selectedZoneId && (
                   <span className="ml-2 text-xs font-normal text-[var(--color-gray)]">
-                    (1 seleccionada)
+                    {tr("(1 seleccionada)")}
                   </span>
                 )}
               </h3>
@@ -134,10 +136,10 @@ export default function FilterDrawer({
           {!hideCenterFilter && (
             <div>
               <h3 className="text-sm font-semibold text-[var(--color-dark)] mb-2 font-[family-name:var(--font-montserrat)]">
-                Centre
+                {tr("Centre")}
                 {selectedCenterId && (
                   <span className="ml-2 text-xs font-normal text-[var(--color-gray)]">
-                    (1 seleccionat)
+                    {tr("(1 seleccionat)")}
                   </span>
                 )}
               </h3>
@@ -156,7 +158,7 @@ export default function FilterDrawer({
               onClick={onClearAll}
               className="w-full text-sm font-medium text-[#F91248] hover:text-[#d10e3d] transition-colors"
             >
-              Netejar filtres ({activeCount})
+              {tr("Netejar filtres (")}{activeCount})
             </button>
           </div>
         )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -31,6 +32,7 @@ const sidebarItems: SidebarItem[] = [
 ];
 
 export default function AppSidebar() {
+  const tr = useTranslation()
   const pathname = usePathname();
   const { user, role, loading, centerId } = useAuth();
   const [pendingCount, setPendingCount] = useState(0);   // per editor_profe
@@ -187,7 +189,7 @@ export default function AppSidebar() {
                 )}
                 {/* Tooltip */}
                 <span className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
-                  {item.label}
+                  {tr(item.label)}
                 </span>
               </Link>
             );
@@ -199,13 +201,13 @@ export default function AppSidebar() {
           <div className="group relative h-12 flex items-center justify-center rounded-lg bg-white/55">
             <Image
               src={centerLogo}
-              alt="Logo del centre"
+              alt={tr("Logo del centre")}
               width={40}
               height={40}
               className="h-10 w-10 object-contain"
             />
             <span className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
-              Logo del centre
+              {tr("Logo del centre")}
             </span>
           </div>
         </div>
@@ -226,7 +228,7 @@ export default function AppSidebar() {
             <User className={`w-5 h-5 transition-colors duration-200 ${pathname === '/perfil' ? 'text-[var(--color-accent)]' : 'text-[var(--color-dark)] group-hover:text-[var(--color-accent)]'}`} />
             {/* Tooltip */}
             <span className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
-              Perfil
+              {tr("Perfil")}
             </span>
           </Link>
         </div>

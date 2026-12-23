@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/app/components/layout/useTranslation'
 import { parseHashtagInput } from '@/lib/hashtags';
 
 interface HashtagInputProps {
@@ -8,24 +9,25 @@ interface HashtagInputProps {
 }
 
 export default function HashtagInput({ value, onChange }: HashtagInputProps) {
+  const tr = useTranslation()
   const parsed = parseHashtagInput(value);
 
   return (
     <div className="space-y-2">
       <label className="block text-sm font-medium text-gray-700">
-        Hashtags del centre (opcional)
+        {tr("Hashtags del centre (opcional)")}
       </label>
 
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="esports, ciencies, cultura"
+        placeholder={tr("esports, ciencies, cultura")}
         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
       />
 
       <p className="text-xs text-gray-500">
-        Paraules clau del centre separades per comes. S&apos;afegiran automàticament si no existeixen.
+        {tr("Paraules clau del centre separades per comes. S'afegiran automàticament si no existeixen.")}
       </p>
 
       {parsed.length > 0 && (
