@@ -3,15 +3,22 @@
 import { createClient } from "@/utils/supabase/client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import PublicPage from "@/app/components/layout/PublicPage";
+import { usePublicMessages } from "@/app/components/layout/PublicMessages";
+import type { PublicMessages } from "@/lib/i18n/ca";
 import Link from "next/link";
 import SessionConflictModal from "@/app/components/auth/SessionConflictModal";
 
 export default function LoginPage() {
+  return <PublicPage><LoginForm /></PublicPage>;
+}
+
+function LoginForm() {
+  const t = usePublicMessages();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<keyof PublicMessages | null>(null);
   const [showSessionModal, setShowSessionModal] = useState(false);
   const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(null);
   const [pendingCredentials, setPendingCredentials] = useState<{email: string, password: string} | null>(null);
@@ -26,14 +33,14 @@ export default function LoginPage() {
       try {
         const res = await fetch('/api/auth/me', { signal: controller.signal, cache: 'no-store' });
         if (res.status === 403) {
-          setError("No s'ha pogut verificar un perfil actiu. Contacta amb l'administrador.");
+          setError("profileError");
           return;
         }
         if (res.ok && (await res.json()).user && !controller.signal.aborted) {
           router.replace('/dashboard');
         }
       } catch {
-        if (!controller.signal.aborted) setError("No s'ha pogut comprovar la sessió.");
+        if (!controller.signal.aborted) setError("sessionError");
       }
     }
     void checkExistingSession();
@@ -43,7 +50,7 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
+    setError(null);
 
     // Comprobar si ya hay una sesión activa
     const { data: { user: existingUser } } = await supabase.auth.getUser();
@@ -64,7 +71,7 @@ export default function LoginPage() {
     });
 
     if (error) {
-      setError(error.message);
+      setError("loginError");
       setLoading(false);
     } else {
       router.push("/dashboard");
@@ -96,7 +103,7 @@ export default function LoginPage() {
     });
 
     if (error) {
-      setError(error.message);
+      setError("loginError");
       setLoading(false);
     } else {
       router.push("/dashboard");
@@ -116,42 +123,26 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F9FAFB]">
-      <header className="w-full border-b border-[#E5E7EB] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-3">
-            <Image
-              src="/logo_videos.png"
-              alt="Logo PUBLI*CAT"
-              width={48}
-              height={48}
-            />
-            <span className="text-xl font-semibold tracking-tight text-[#111827]">
-              PUBLI*CAT
-            </span>
-          </Link>
-        </div>
-      </header>
-
+    <>
       <main className="flex-1 flex items-center justify-center p-6">
         <div className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full space-y-6">
           <div className="text-center space-y-2">
-            <h1 className="text-2xl font-bold text-[#111827]">Inicia la sessió</h1>
+            <h1 className="text-2xl font-bold text-[#111827]">{t.login}</h1>
             <p className="text-sm text-[#4B5563]">
-              Accedeix amb el teu compte del centre
+              {t.account}
             </p>
           </div>
 
           {error && (
             <div className="bg-[#F91248]/10 border border-[#F91248]/20 rounded-lg p-3 text-sm text-[#F91248]">
-              {error}
+              {t[error]}
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-[#111827] mb-1">
-                Correu electrònic
+                {t.email}
               </label>
               <input
                 id="email"
@@ -166,7 +157,7 @@ export default function LoginPage() {
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-[#111827] mb-1">
-                Contrasenya
+                {t.password}
               </label>
               <input
                 id="password"
@@ -184,7 +175,7 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full rounded-full bg-[#F91248] px-6 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-[#d70f3d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Carregant..." : "Entrar"}
+              {loading ? t.loading : t.enter}
             </button>
           </form>
 
@@ -193,15 +184,15 @@ export default function LoginPage() {
               href="/reset-password"
               className="text-sm text-[#16AFAA] hover:text-[#11948F] font-medium"
             >
-              Has oblidat la contrasenya?
+              {t.forgot}
             </Link>
           </div>
 
           <div className="pt-4 border-t border-[#E5E7EB] text-center">
             <p className="text-sm text-[#4B5563]">
-              No tens compte?{" "}
+              {t.noAccount}{" "}
               <span className="text-[#16AFAA] font-semibold">
-                Contacta amb l&apos;administrador
+                {t.contact}
               </span>
             </p>
           </div>
@@ -215,6 +206,6 @@ export default function LoginPage() {
         onConfirmSwitch={handleConfirmSwitch}
         onCancel={handleCancelSwitch}
       />
-    </div>
+    </>
   );
 }

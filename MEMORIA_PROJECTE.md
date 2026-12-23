@@ -249,3 +249,9 @@ Decisió de producte implementada:
 - Vídeo aprovat de 4 min 26 s amb la veu de l’Enric i 15 capítols. Vimeo ha completat la pujada i la conversió. S’ha verificat la miniatura i el reproductor per a www.publicat.org. Té els mateixos dominis d’incrustació i privacitat oculta que Llistes. Qui rebi l’enllaç directe de Vimeo el pot compartir.
 - El botó de Configuració de Pantalla i el reproductor de Recursos fan servir `/api/tutorials/visor`. Només hi accedeixen `editor_profe` i `admin_global` actius. El vídeo queda fora del catàleg dels centres.
 - La migració `20261223114404` amplia la restricció de tutorials, afegeix la fitxa destacada a «Tutorials de PUBLI*CAT» i incrementa la revisió. Simulació aïllada amb les 52 versions remotes coincidents, sense les dues migracions locals independents. Lint, 35 proves i compilació correctes a partir de main `f0ec7ae`.
+
+## Idioma de la capçalera pública · 2026-12-23
+
+- [Tradueix](docs/ui/pantalles.md#idioma-de-les-pàgines-públiques) canvia els textos de la portada i dels formularis d’accés, invitació i recuperació entre català, castellà, anglès i aranès (`oc-aranes`). Els diccionaris locals de `lib/i18n/` inclouen les traduccions generades. Quan canviï el contingut cal actualitzar els textos de les quatre llengües.
+- El navegador desa només el codi d’idioma a `publicat.language`. El selector no envia dades a tercers. Es mantenen els noms dels centres, els vídeos i la llengua de l’àrea privada.
+- Integració sobre main 1ac755c amb el menú d’accessibilitat de la capçalera pública. Es mantenen els criteris de contrasenya i el flux d’activació de main. Pendent de revisió lingüística de l’aranès.

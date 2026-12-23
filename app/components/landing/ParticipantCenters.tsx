@@ -1,5 +1,7 @@
 'use client';
 
+import { usePublicMessages } from '../layout/PublicMessages';
+
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
@@ -55,6 +57,7 @@ function CenterList({
 }
 
 export default function ParticipantCenters() {
+  const t = usePublicMessages();
   const [centers, setCenters] = useState<ParticipantCenter[]>([]);
 
   useEffect(() => {
@@ -101,10 +104,10 @@ export default function ParticipantCenters() {
           id="participant-centers-title"
           className="text-2xl font-bold text-white sm:text-3xl"
         >
-          Centres participants
+          {t.participants}
         </h2>
         <p className="mt-2 text-sm font-medium text-white/75">
-          {centers.length} {centers.length === 1 ? 'centre' : 'centres'}
+          {centers.length} {centers.length === 1 ? t.school : t.schools}
         </p>
       </div>
 
@@ -114,7 +117,7 @@ export default function ParticipantCenters() {
             shouldAnimate ? 'participant-centers-animated' : ''
           }`}
           tabIndex={0}
-          aria-label="Llista de centres participants"
+          aria-label={t.participantList}
         >
           <div className="participant-centers-track">
             <CenterList centers={centers} />

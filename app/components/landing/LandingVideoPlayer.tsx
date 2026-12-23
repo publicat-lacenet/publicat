@@ -1,5 +1,7 @@
 'use client';
 
+import { usePublicMessages } from '../layout/PublicMessages';
+
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Monitor } from 'lucide-react';
@@ -22,6 +24,7 @@ interface LandingPlaylistData {
 }
 
 export default function LandingVideoPlayer() {
+  const t = usePublicMessages();
   const [data, setData] = useState<LandingPlaylistData | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -73,7 +76,7 @@ export default function LandingVideoPlayer() {
   if (loading) {
     return (
       <div className="relative w-full aspect-video bg-gray-900 rounded-2xl overflow-hidden flex items-center justify-center">
-        <div className="text-white/60 text-sm">Carregant...</div>
+        <div className="text-white/60 text-sm">{t.loading}</div>
       </div>
     );
   }
@@ -84,8 +87,8 @@ export default function LandingVideoPlayer() {
       <div className="relative w-full aspect-video bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl overflow-hidden flex items-center justify-center">
         <div className="text-center text-white/80 p-8">
           <Monitor className="w-10 h-10 mx-auto mb-4" />
-          <p className="text-lg font-medium">Contingut en preparació</p>
-          <p className="text-sm text-white/60 mt-2">Aviat podràs veure vídeos dels centres educatius</p>
+          <p className="text-lg font-medium">{t.preparing}</p>
+          <p className="text-sm text-white/60 mt-2">{t.soon}</p>
         </div>
       </div>
     );
@@ -136,7 +139,7 @@ export default function LandingVideoPlayer() {
             d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
           />
         </svg>
-        Ampliar
+        {t.expand}
       </Link>
 
       {/* Video counter (subtle) */}

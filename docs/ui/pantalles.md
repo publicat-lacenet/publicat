@@ -15,6 +15,23 @@ Resum curt i viu de les pantalles principals. Els documents UI llargs antics s'h
 
 La navegacio ha de mantenir-se coherent amb `app/components/layout/AppSidebar.tsx`.
 
+## Idioma de les pàgines públiques
+
+A la portada i als formularis d’accés, invitació i recuperació de contrasenya, obre **Tradueix** amb la icona del globus terraqüi. Tria **Castellano**, **English** o **Aranés**. Per tornar al català, tria **Català (original)**. La marca indica la llengua activa.
+
+El canvi és immediat i el navegador recorda la tria. Amb el teclat, fes servir Tab per recórrer les opcions, Retorn per seleccionar i Esc per tancar el menú. Es conserven les dades escrites als formularis. Els noms dels centres, els vídeos i l’àrea privada mantenen la llengua original.
+
+## Accessibilitat
+
+A la portada i als formularis d’accés, obre **Accessibilitat** amb el botó de la persona dins d’un cercle. En pantalles petites només es mostra la icona.
+
+- Ajusta la mida del text, l’interlineat i l’espai entre lletres amb els botons de menys i més.
+- Activa el contrast alt, el ressaltat dels enllaços o el mode de lectura. Aquest últim dona més espai als paràgrafs, en limita l’amplada i atura el desplaçament automàtic dels centres.
+- Els canvis s’apliquen al moment i es desen al navegador. Si comparteixes l’ordinador, pots triar **Restableix-ho tot** per recuperar els valors inicials.
+- Amb el teclat, fes servir Tab per recórrer els controls i Esc per tornar al botó. **Fet** també tanca el panell.
+
+Els ajustos no es traslladen a les pantalles informatives dels centres.
+
 ## Rols
 
 - `admin_global`: totes les seccions, inclosa la gestió d’Obre els ulls.
