@@ -568,3 +568,11 @@ La [migració del mode centre](../supabase/migrations/20261223102721_center_mode
 `get_work_profile()` i els dos helpers de RLS comparteixen la resolució del perfil. `switch_center(p_center,p_expected)` serialitza els canvis per sessió. `center_resources()` limita la biblioteca a recursos publicats de categories actives. Les tres RPC són per a usuaris autenticats i no accepten cap identitat d’usuari externa.
 
 S’han adaptat 30 polítiques que llegien directament el perfil, les RPC de baixa de vídeo i de destacat de ZOOM i el filtre de notificacions. `audit_logs` continua sense accés de client. Les entrades i sortides explícites i els triggers de 14 taules registren l’actor, el context, el centre, l’acció i la referència de l’entitat. No és un registre de lectures ni d’operacions externes a Vimeo o Auth.
+
+## Estadístiques dels centres · 2026-12-23
+
+[Migració 20261223111918](../supabase/migrations/20261223111918_center_activity_statistics.sql). Tres taules privades amb RLS i sense accés directe dels clients.
+
+- `private.video_publications` conserva la primera publicació per `video_id` amb `center_id → centers.id`, dia local i indicador d’estimació. El trigger de `videos` captura altes i canvis d’estat, tipus o activitat. La referència al vídeo es conserva sense clau externa perquè les baixes no alterin la sèrie.
+- `private.daily_plays` acumula comptadors manuals i de pantalla per dia i centre autor. `private.play_guard` evita repeticions per sessió, vídeo i canal durant un minut en manual i dos segons en pantalla. El següent registre vàlid neteja les marques de més d’un minut.
+- Les RPC públiques `center_statistics()` i `record_video_play(uuid,boolean)` són invocadores i requereixen sessió autenticada. Les funcions privades validen el perfil efectiu amb camí de cerca fix. La primera restringeix els agregats a administració global. La segona valida el vídeo, el centre, la compartició i, per a pantalles, la llista local. Els perfils de pantalla no poden sumar reproduccions manuals.

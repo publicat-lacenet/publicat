@@ -2,6 +2,9 @@
 
 import { X, CheckCircle, XCircle, MessageSquareWarning, User, Clock, Play, Megaphone, Video, MapPin } from 'lucide-react';
 import { extractVimeoId } from '@/lib/vimeo/utils';
+import { useEffect, useRef } from 'react';
+import Player from '@vimeo/player';
+import { useVideoPlay } from '@/hooks/useVideoPlay';
 import { formatDistanceToNow } from 'date-fns';
 import { ca } from 'date-fns/locale';
 
@@ -47,6 +50,26 @@ interface VideoPreviewModalProps {
   onReject?: (videoId: string) => void;
   onRequestRevision?: (videoId: string) => void;
   showModerationActions?: boolean;
+}
+
+function PreviewPlayer({ video, vimeoId }: { video: Video; vimeoId: string }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const { onPlay, reset } = useVideoPlay(video.status === 'published' && video.type === 'content' ? video.id : undefined, false);
+  useEffect(() => {
+    if (!frame.current) return;
+    const player = new Player(frame.current);
+    player.on('play', onPlay);
+    player.on('ended', reset);
+    return () => {
+      player.off('play', onPlay);
+      player.off('ended', reset);
+    };
+  }, [onPlay, reset]);
+  return <iframe ref={frame}
+    src={`https://player.vimeo.com/video/${vimeoId}${video.vimeo_hash ? `?h=${video.vimeo_hash}&` : '?'}autoplay=0`}
+    className="absolute inset-0 w-full h-full border-0"
+    allow="autoplay; fullscreen; picture-in-picture" allowFullScreen title={video.title}
+  />;
 }
 
 export default function VideoPreviewModal({
@@ -127,14 +150,7 @@ export default function VideoPreviewModal({
 
           {/* Video Player */}
           <div className="relative w-full bg-black" style={{ paddingBottom: '56.25%' }}>
-            <iframe
-              src={`https://player.vimeo.com/video/${vimeoId}${video.vimeo_hash ? `?h=${video.vimeo_hash}&` : '?'}autoplay=0`}
-              className="absolute top-0 left-0 w-full h-full"
-              frameBorder="0"
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowFullScreen
-              title={video.title}
-            />
+            {vimeoId && <PreviewPlayer key={video.id} video={video} vimeoId={vimeoId} />}
           </div>
 
           {/* Content */}

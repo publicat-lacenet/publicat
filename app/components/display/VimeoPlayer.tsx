@@ -248,7 +248,7 @@ const VimeoPlayer = forwardRef<VimeoPlayerHandle, VimeoPlayerProps>(({
             });
 
             // Detect end (within last 0.5 seconds or >99%)
-            if (percent > 0.99 || (duration - currentTime) < 0.5) {
+            if (!loop && (percent > 0.99 || (duration - currentTime) < 0.5)) {
               endedTriggeredRef.current = true;
               if (pollingRef.current) {
                 clearInterval(pollingRef.current);

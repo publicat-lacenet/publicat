@@ -95,3 +95,13 @@ La font visual continua sent `docs/ui/guia-estil.md`.
 A Administració → Centres, tria **Entrar com a centre** a la fila d’un centre actiu. S’obre Contingut amb la vista de professor editor. La capçalera groga identifica el centre i recorda que els canvis són reals. **Tornar a l’administració** recupera la pestanya Centres. Per canviar de centre, torna primer a Administració.
 
 Les pestanyes de la mateixa sessió es recarreguen en canviar de centre. Desa la feina abans de canviar. Al cap de dues hores o si es desactiva el centre, cal sortir explícitament del mode. Els canvis ja desats es conserven.
+
+## Estadístiques
+
+A **Administració → Estadístiques**, l’administrador global pot comparar els centres actius durant les últimes 4 o 12 setmanes o el curs actual. Es compta la setmana en curs fins avui, de dilluns a diumenge, amb l’hora de Catalunya. Cada vídeo de contingut es compta una vegada quan es publica, encara que després es retiri. Per als vídeos publicats disponibles en iniciar el registre s’utilitza la data d’aprovació o, si falta, la de creació com a aproximació.
+
+- El rànquing permet triar vídeos publicats, setmanes amb alguna publicació o visualitzacions manuals. Els empats comparteixen posició. Els centres amb zero es mostren sense posició. Selecciona un centre per veure'n el detall setmanal.
+- La participació global i per zona indica quants centres han publicat algun vídeo en el període. La línia i el mapa de calor cobreixen els mesos del curs des de setembre.
+- La col·laboració mostra el catàleg actual. Un vídeo compartit que figura en diverses llistes actives de centres diferents del propietari compta com un sol vídeo reutilitzat. S’exclou la llista global.
+- Des del 23 de desembre de 2026 es mesuren els inicis manuals a Contingut i els passis automàtics de la pantalla principal per separat. Tots dos s’atribueixen al centre autor. No es mesuren espectadors únics ni reproduccions externes. S’exclouen anuncis, portada pública, Visor de prova i contingut pendent.
+- Les incidències de les baixes noves de Vimeo es consulten al final, sense accions de manteniment.

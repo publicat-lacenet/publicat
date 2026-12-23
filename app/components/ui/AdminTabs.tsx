@@ -15,13 +15,14 @@ interface AdminTabsProps {
 export default function AdminTabs({ tabs, activeTab, onChange }: AdminTabsProps) {
   return (
     <div className="border-b border-[var(--color-border)] mb-8">
-      <nav className="flex gap-1">
+      <nav className="flex flex-wrap gap-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            aria-current={activeTab === tab.id ? 'page' : undefined}
             onClick={() => onChange(tab.id)}
             className={`
-              flex items-center gap-2 px-6 py-3
+              flex items-center gap-2 px-2 md:px-4 lg:px-6 py-3 cursor-pointer
               font-[family-name:var(--font-montserrat)] font-medium text-base
               border-b-[3px] transition-all duration-200
               ${activeTab === tab.id

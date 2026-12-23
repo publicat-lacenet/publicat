@@ -13,6 +13,8 @@ export interface VimeoPlayerUniversalProps {
   volume?: number;
   quality?: string;
   onReady?: () => void;
+  onPlay?: () => void;
+  onTimeUpdate?: (data: { percent: number }) => void;
   onEnded?: () => void;
   onError?: (error: Error) => void;
   onAudioBlocked?: () => void;
@@ -32,6 +34,8 @@ export default function VimeoPlayerUniversal({
   volume,
   quality,
   onReady,
+  onPlay,
+  onTimeUpdate,
   onEnded,
   onError,
   onAudioBlocked,
@@ -58,10 +62,10 @@ export default function VimeoPlayerUniversal({
   const [initialMuted] = useState(muted);
 
   // Store callbacks in refs to avoid re-registering the message listener
-  const callbacksRef = useRef({ onReady, onEnded, onError, onAudioBlocked });
+  const callbacksRef = useRef({ onReady, onPlay, onTimeUpdate, onEnded, onError, onAudioBlocked });
   useEffect(() => {
-    callbacksRef.current = { onReady, onEnded, onError, onAudioBlocked };
-  }, [onReady, onEnded, onError, onAudioBlocked]);
+    callbacksRef.current = { onReady, onPlay, onTimeUpdate, onEnded, onError, onAudioBlocked };
+  }, [onReady, onPlay, onTimeUpdate, onEnded, onError, onAudioBlocked]);
 
   // Check if progress confirms we are truly near the end
   const isConfirmedNearEnd = useCallback(() => {
@@ -192,6 +196,7 @@ export default function VimeoPlayerUniversal({
           }
         } else if (data.event === 'play') {
           playReceivedRef.current = true;
+          callbacksRef.current.onPlay?.();
           console.log(`[VimeoUniversal ${vimeoId}] play`);
         } else if ((data.event === 'timeupdate' || data.event === 'playProgress') && data.data) {
           // Track playback progress
@@ -200,6 +205,7 @@ export default function VimeoPlayerUniversal({
           const d = duration ?? 0;
           const p = percent ?? 0;
           progressRef.current = { seconds: s, duration: d, percent: p };
+          callbacksRef.current.onTimeUpdate?.({ percent: p });
           if (d > maxDurationRef.current) {
             maxDurationRef.current = d;
           }
@@ -212,6 +218,7 @@ export default function VimeoPlayerUniversal({
           const trueDur = Math.max(progressRef.current.duration, maxDurationRef.current);
           if (trueDur > 0) {
             progressRef.current.percent = data.value / trueDur;
+            callbacksRef.current.onTimeUpdate?.({ percent: progressRef.current.percent });
             if (data.value / trueDur > 0.99 || (trueDur - data.value) < 0.5) {
               triggerEnded();
             }

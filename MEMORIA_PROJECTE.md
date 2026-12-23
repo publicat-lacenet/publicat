@@ -236,3 +236,10 @@ Decisió de producte implementada:
 - Canvi local de nom de «ZOOM del mes» a «Obre els ulls» amb la icona d’un ull amb tres raigs. El menú segueix l’ordre Visor, Contingut, Llistes, RSS, Obre els ulls, Recursos, Usuaris i Administració, segons els permisos de cada rol.
 - Es conserven les rutes `/zoom` i `/api/zoom`, els identificadors interns i les dades. Les descàrregues noves fan servir `obre-els-ulls-<títol>.zip` i `fitxa-obre-els-ulls.pdf`.
 - Còpia de publicació preparada des de main c2c30f5 amb les 29 proves, lint i compilació correctes. Es mantenen les dependències i els permisos de la versió publicada.
+
+## Estadístiques dels centres · 2026-12-23
+
+- Administració → Estadístiques substitueix Supervisió amb tres rànquings, participació, detall setmanal, zones, col·laboració, evolució mensual, mapa de calor i incidències de Vimeo. [Criteris](docs/ui/pantalles.md#estadístiques).
+- La migració 20261223111918 s’ha aplicat sola a publicat_videos a partir de les 51 versions remotes verificades. La còpia de main no contenia cinc migracions ja aplicades. S’han exclòs les dues locals pendents 20261222101256 i 20261222101305. Simulació posterior sense pendents en la còpia aïllada, 52 versions remotes. RLS i privilegis verificats.
+- La consulta integrada retorna 24 centres actius. Els 794 vídeos de contingut publicats no tenien approved_at i es daten per creació. Les reproduccions es compten des del desplegament i no es reconstrueixen.
+- Publicació preparada des de main 6a01c47. PostgreSQL en memòria amb dades sintètiques, lint, 34 proves i compilació correctes. Chrome ha validat la vista compilada amb dades simulades, els tres criteris, selecció, períodes i amplades de 320 a 1440 px.

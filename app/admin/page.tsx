@@ -9,13 +9,14 @@ import CentresTab from './tabs/CentresTab';
 import UsersTab from './tabs/UsersTab';
 import { School, Users, MapPin, BarChart3, LibraryBig } from 'lucide-react';
 import CategoriesTab from './tabs/CategoriesTab';
+import StatisticsTab from './tabs/StatisticsTab';
 
 const tabs = [
   { id: 'centres', label: 'Centres', icon: School },
   { id: 'usuaris', label: 'Usuaris', icon: Users },
   { id: 'zones', label: 'Zones', icon: MapPin },
   { id: 'recursos', label: 'Recursos', icon: LibraryBig },
-  { id: 'supervisio', label: 'Supervisió', icon: BarChart3 },
+  { id: 'estadistiques', label: 'Estadístiques', icon: BarChart3 },
 ];
 
 export default function AdminPage() {
@@ -25,7 +26,7 @@ export default function AdminPage() {
     <AdminLayout>
       <PageHeader
         title="Administració"
-        description="Gestió global de centres, usuaris i zones del sistema"
+        description="Gestió global i seguiment de l’activitat dels centres"
       />
 
       <AdminTabs
@@ -39,11 +40,7 @@ export default function AdminPage() {
         {activeTab === 'usuaris' && <UsersTab />}
         {activeTab === 'zones' && <ZonesTab />}
         {activeTab === 'recursos' && <CategoriesTab />}
-        {activeTab === 'supervisio' && (
-          <div className="text-center py-12 text-[var(--color-gray)]">
-            Tab Supervisió (pendent implementació)
-          </div>
-        )}
+        {activeTab === 'estadistiques' && <StatisticsTab />}
       </div>
     </AdminLayout>
   );

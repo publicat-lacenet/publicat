@@ -274,6 +274,7 @@ export default function DisplayScreen({
         mainZone={
           <VideoZone
             videos={mainVideos}
+            countPlays={!embedded}
             showTitle={true}
             titleDuration={5000}
             muted={embedded || !audioEnabled}

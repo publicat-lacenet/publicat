@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import VimeoPlayer from './VimeoPlayer';
 import VimeoPlayerUniversal from './VimeoPlayerUniversal';
+import { useVideoPlay } from '@/hooks/useVideoPlay';
 
 export interface DisplayVideo {
   id: string;
@@ -14,6 +15,7 @@ export interface DisplayVideo {
 }
 
 interface VideoZoneProps {
+  countPlays?: boolean;
   videos: DisplayVideo[];
   initialIndex?: number;
   showTitle?: boolean;
@@ -27,6 +29,7 @@ interface VideoZoneProps {
 }
 
 export default function VideoZone({
+  countPlays = false,
   videos,
   initialIndex = 0,
   showTitle = true,
@@ -44,6 +47,7 @@ export default function VideoZone({
   const errorCountRef = useRef(0);
 
   const currentVideo = videos[currentIndex];
+  const plays = useVideoPlay(countPlays ? currentVideo?.id : undefined, true);
 
   // Notify parent of video change
   useEffect(() => {
@@ -133,6 +137,8 @@ export default function VideoZone({
       >
         {useUniversalPlayer ? (
           <VimeoPlayerUniversal
+            onPlay={plays.onPlay}
+            onTimeUpdate={plays.onTimeUpdate}
             key={currentVideo.id}
             vimeoId={currentVideo.vimeo_id}
             vimeoHash={currentVideo.vimeo_hash}
@@ -148,6 +154,8 @@ export default function VideoZone({
           />
         ) : (
           <VimeoPlayer
+            onPlay={plays.onPlay}
+            onTimeUpdate={plays.onTimeUpdate}
             key={currentVideo.id}
             vimeoId={currentVideo.vimeo_id}
             vimeoHash={currentVideo.vimeo_hash}
