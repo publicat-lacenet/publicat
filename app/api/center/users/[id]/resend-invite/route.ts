@@ -1,3 +1,4 @@
+import { getActiveProfile, serviceContext } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
@@ -6,7 +7,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = await createClient()
+  const supabase = await createClient(request)
   const { id: userId } = await params
 
   const {
@@ -18,11 +19,7 @@ export async function POST(
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 })
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', user.id)
-    .single()
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (!profile || !['editor_profe', 'admin_global'].includes(profile.role)) {
     return NextResponse.json({ error: 'Permís denegat' }, { status: 403 })
@@ -37,13 +34,12 @@ export async function POST(
 
   const supabaseAdmin = createAdminClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
+    process.env.SUPABASE_SERVICE_ROLE_KEY!, serviceContext(profile))
 
   // Get target user and verify same center
   const { data: targetUser, error: userError } = await supabaseAdmin
     .from('users')
-    .select('email, center_id, onboarding_status, last_invitation_sent_at')
+    .select('role, email, center_id, onboarding_status, last_invitation_sent_at')
     .eq('id', userId)
     .single()
 
@@ -51,7 +47,7 @@ export async function POST(
     return NextResponse.json({ error: 'Usuari no trobat' }, { status: 404 })
   }
 
-  if (targetUser.center_id !== profile.center_id) {
+  if (targetUser.role === 'admin_global' || targetUser.center_id !== profile.center_id) {
     return NextResponse.json(
       { error: 'No pots reenviar invitacions a usuaris d\'un altre centre' },
       { status: 403 }
@@ -98,7 +94,7 @@ export async function POST(
   const { error: updateError } = await supabaseAdmin
     .from('users')
     .update({ last_invitation_sent_at: new Date().toISOString() })
-    .eq('id', userId)
+    .eq('id', userId).eq('center_id', profile.center_id).neq('role', 'admin_global')
 
   if (updateError) {
     console.error('Error actualitzant timestamp:', updateError)

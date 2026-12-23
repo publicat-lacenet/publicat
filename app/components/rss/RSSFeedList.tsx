@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import RSSFeedCard, { RSSFeed } from './RSSFeedCard';
 
@@ -51,7 +52,7 @@ export default function RSSFeedList({
   const handleRetry = async (feedId: string) => {
     setRetrying(feedId);
     try {
-      const res = await fetch(`/api/rss/${feedId}/retry`, {
+      const res = await apiFetch(`/api/rss/${feedId}/retry`, {
         method: 'POST',
       });
 

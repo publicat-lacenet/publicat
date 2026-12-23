@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
@@ -21,18 +22,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
 
-  // SIEMPRE buscar en la tabla users - priorizar ese valor sobre metadata
-  const { data: dbUser } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', user.id)
-    .single();
+  const dbUser = await getActiveProfile(supabase, user.id);
+  if (!dbUser) return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
   
-  // Priorizar rol y center_id de DB, luego metadata
-  const role = dbUser?.role || user.user_metadata?.role || user.app_metadata?.role;
-  const userCenterId = dbUser?.center_id || user.user_metadata?.center_id || user.app_metadata?.center_id;
+  const role = dbUser.role;
+  const userCenterId = dbUser.center_id;
 
-  console.log('🔍 [GET /api/videos] User:', user.email, 'Role:', role, 'Center:', userCenterId);
 
   // Obtenir paràmetres de query
   const { searchParams } = new URL(request.url);
@@ -122,7 +117,9 @@ export async function GET(request: NextRequest) {
     query = query.in('id', filteredVideoIds);
   }
 
-  // Filtre per centre
+  if (role !== 'admin_global' && centerId !== userCenterId) {
+    query = query.eq('is_shared_with_other_centers', true).eq('status', 'published');
+  }
   if (centerId && !includeShared) {
     query = query.eq('center_id', centerId);
   } else if (centerId && includeShared) {
@@ -273,7 +270,7 @@ export async function GET(request: NextRequest) {
 
 // POST /api/videos - Crear vídeo
 export async function POST(request: NextRequest) {
-  const supabase = await createClient();
+  const supabase = await createClient(request);
 
   // Verificar autenticació
   const {
@@ -284,22 +281,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
 
-  console.log('📊 User metadata:', user.user_metadata);
-  console.log('📊 User app_metadata:', user.app_metadata);
 
-  // SIEMPRE buscar en la tabla users - priorizar ese valor sobre metadata
-  const { data: dbUser } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', user.id)
-    .single();
+  const dbUser = await getActiveProfile(supabase, user.id);
+  if (!dbUser) return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
   
-  // Priorizar rol de DB, luego metadata
-  const role = dbUser?.role || user.user_metadata?.role || user.app_metadata?.role;
-  const centerId = dbUser?.center_id || user.user_metadata?.center_id || user.app_metadata?.center_id;
+  const role = dbUser.role;
+  const centerId = dbUser.center_id;
 
-  console.log('📊 Role from DB:', dbUser?.role);
-  console.log('📊 Final role:', role, 'centerId:', centerId);
 
   // Permetre crear vídeos a editor_alumne, editor_profe i admin_global
   if (role !== 'editor_profe' && role !== 'admin_global' && role !== 'editor_alumne') {

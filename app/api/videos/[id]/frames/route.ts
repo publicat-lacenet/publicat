@@ -1,3 +1,4 @@
+import { getActiveProfile, serviceContext } from '@/utils/supabase/active-profile';
 import { NextResponse } from 'next/server';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { createClient } from '@/utils/supabase/server';
@@ -7,15 +8,15 @@ export const maxDuration = 60;
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
+  const supabase = await createClient(request);
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
-  const { data: profile } = await supabase.from('users').select('role, center_id, is_active').eq('id', user.id).single();
+  const profile = await getActiveProfile(supabase, user.id);
   const { data: video } = await supabase.from('videos')
     .select('id, type, center_id, uploaded_by_user_id, is_active, status, vimeo_id, frames_urls')
     .eq('id', id).single();
   if (!video) return NextResponse.json({ error: 'Vídeo no trobat' }, { status: 404 });
-  if (!canUploadAnnouncementFrames(profile, video, user.id)) {
+  if (!profile || !canUploadAnnouncementFrames({ ...profile, is_active: true }, video, user.id)) {
     return NextResponse.json({ error: 'No tens permisos per desar captures d’aquest anunci' }, { status: 403 });
   }
   if (Number(request.headers.get('content-length')) > 4 * 1024 * 1024) {
@@ -31,7 +32,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Captures no vàlides' }, { status: 400 });
   }
-  const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+  const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, serviceContext(profile));
   const bucket = admin.storage.from(ANNOUNCEMENT_FRAMES_BUCKET);
   const prefix = id + '/' + crypto.randomUUID();
   const paths: string[] = [];

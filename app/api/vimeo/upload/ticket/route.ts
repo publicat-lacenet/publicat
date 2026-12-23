@@ -1,19 +1,16 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 
 export async function POST(request: NextRequest) {
-  const supabase = await createClient();
+  const supabase = await createClient(request);
   const { data: { user } } = await supabase.auth.getUser();
   
   if (!user) {
     return NextResponse.json({ error: 'No autenticat' }, { status: 401 });
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user.id)
-    .single();
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (
     profile?.role !== 'admin_global' &&

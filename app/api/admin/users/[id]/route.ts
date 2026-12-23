@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
@@ -7,7 +8,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = await createClient();
+  const supabase = await createClient(request);
   const { id } = await params;
 
   // Verificar que l'usuari és admin_global
@@ -19,11 +20,7 @@ export async function PATCH(
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user.id)
-    .single();
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (!profile || profile.role !== 'admin_global') {
     return NextResponse.json(
@@ -160,7 +157,7 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = await createClient();
+  const supabase = await createClient(request);
   const { id } = await params;
 
   // Verificar que l'usuari és admin_global
@@ -172,11 +169,7 @@ export async function DELETE(
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user.id)
-    .single();
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (!profile || profile.role !== 'admin_global') {
     return NextResponse.json(

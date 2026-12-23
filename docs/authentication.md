@@ -58,3 +58,9 @@ Verificat en revisio de docs/codi:
 - Validar `is_active` i `onboarding_status` quan l'accio ho requereixi.
 - Mantenir errors d'usuari en catala.
 - Actualitzar `MEMORIA_PROJECTE.md` si es canvia una regla d'autoritzacio.
+
+## Context temporal de centre
+
+La identitat prové de `auth.getUser()`. La funció `get_work_profile()` consulta el perfil actiu de `public.users` i la sessió de Supabase. `/api/auth/me` retorna el rol i centre efectius i, si escau, `centerMode`. La caducitat o la desactivació del centre bloquegen l’accés i permeten tornar a l’administració a `/mode-centre`.
+
+`POST /api/auth/center-mode` rep el camp `centerId`. `DELETE` tanca el context vigent. Es comproven l’origen i la coincidència amb el context del document. Per a noves escriptures, utilitza `apiFetch` al navegador i `createClient(request)` al servidor. La capçalera `x-publicat-context` només permet rebutjar operacions obsoletes. La BD decideix el rol i el centre. Les escriptures de servei del centre han de propagar el context ja comprovat amb `serviceContext`.

@@ -122,7 +122,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const { supabase, user, profile } = await getZoomSession()
+  const { supabase, user, profile } = await getZoomSession(request)
   if (!user) return NextResponse.json({ error: 'No autoritzat' }, { status: 401 })
   if (!profile?.is_active || profile.role !== 'admin_global') {
     return NextResponse.json({ error: 'Només l’administrador global pot crear seqüències' }, { status: 403 })

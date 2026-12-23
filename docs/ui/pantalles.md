@@ -89,3 +89,9 @@ La navegacio ha de mantenir-se coherent amb `app/components/layout/AppSidebar.ts
 ## Guia Visual
 
 La font visual continua sent `docs/ui/guia-estil.md`.
+
+## Mode centre
+
+A Administració → Centres, tria **Entrar com a centre** a la fila d’un centre actiu. S’obre Contingut amb la vista de professor editor. La capçalera groga identifica el centre i recorda que els canvis són reals. **Tornar a l’administració** recupera la pestanya Centres. Per canviar de centre, torna primer a Administració.
+
+Les pestanyes de la mateixa sessió es recarreguen en canviar de centre. Desa la feina abans de canviar. Al cap de dues hores o si es desactiva el centre, cal sortir explícitament del mode. Els canvis ja desats es conserven.

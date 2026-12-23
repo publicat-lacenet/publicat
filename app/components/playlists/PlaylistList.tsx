@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -100,7 +101,7 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
     setError(null);
 
     try {
-      const res = await fetch('/api/display/settings', {
+      const res = await apiFetch('/api/display/settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -128,7 +129,7 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
     }
 
     try {
-      const res = await fetch(`/api/playlists/${playlistId}`, {
+      const res = await apiFetch(`/api/playlists/${playlistId}`, {
         method: 'DELETE',
       });
 
@@ -151,7 +152,7 @@ export default function PlaylistList({ onCreatePlaylist }: PlaylistListProps) {
     }
 
     try {
-      const res = await fetch(`/api/playlists/${playlistId}/copy`, {
+      const res = await apiFetch(`/api/playlists/${playlistId}/copy`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({}),

@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import { Mail, Pencil, Power, XCircle, Clock, Info } from 'lucide-react';
 import Button from '@/app/components/ui/button';
@@ -159,7 +160,7 @@ export default function UsersTab() {
         body.email = formData.email;
       }
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -188,7 +189,7 @@ export default function UsersTab() {
 
   const handleToggleActive = async (user: User) => {
     try {
-      const res = await fetch(`/api/admin/users/${user.id}`, {
+      const res = await apiFetch(`/api/admin/users/${user.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_active: !user.is_active }),
@@ -212,7 +213,7 @@ export default function UsersTab() {
     }
 
     try {
-      const res = await fetch(`/api/admin/users/${user.id}/resend-invite`, {
+      const res = await apiFetch(`/api/admin/users/${user.id}/resend-invite`, {
         method: 'POST',
       });
 

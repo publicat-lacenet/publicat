@@ -560,3 +560,11 @@ La [migració 20261222132022](../supabase/migrations/20261222132022_resource_lib
 - `resource_uploads` registra el titular, tipus, mida, ruta i estat de cada fitxer o portada. Les referències a Storage es validen a la transacció d’escriptura.
 
 Les funcions `resource_library_read` i `resource_library_write` utilitzen permisos de l’invocador i només són accessibles a l’API amb el rol de servei. L’API determina l’actor a partir de Supabase Auth. Les funcions en tornen a verificar el perfil actiu i el rol a `public.users`. No hi ha relacions amb les taules de ZOOM.
+
+## Mode centre · 23 de desembre de 2026
+
+La [migració del mode centre](../supabase/migrations/20261223102721_center_mode.sql) afegeix `private.admin_center_sessions` amb RLS i sense accés directe de client. Cada fila té un UUID propi, la sessió d’Auth, l’administrador, el centre, l’inici, la caducitat i el final. L’índex parcial permet una sola fila oberta per sessió. Les referències es conserven com a identificadors històrics. Una sessió eliminada d’Auth ja no autoritza l’administrador.
+
+`get_work_profile()` i els dos helpers de RLS comparteixen la resolució del perfil. `switch_center(p_center,p_expected)` serialitza els canvis per sessió. `center_resources()` limita la biblioteca a recursos publicats de categories actives. Les tres RPC són per a usuaris autenticats i no accepten cap identitat d’usuari externa.
+
+S’han adaptat 30 polítiques que llegien directament el perfil, les RPC de baixa de vídeo i de destacat de ZOOM i el filtre de notificacions. `audit_logs` continua sense accés de client. Les entrades i sortides explícites i els triggers de 14 taules registren l’actor, el context, el centre, l’acció i la referència de l’entitat. No és un registre de lectures ni d’operacions externes a Vimeo o Auth.

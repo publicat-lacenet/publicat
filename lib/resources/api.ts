@@ -12,7 +12,7 @@ import {
 const headers = { 'Cache-Control': 'private, no-store' }
 
 async function authenticate(request: Request): Promise<Actor> {
-  const supabase = await createClient()
+  const supabase = await createClient(['GET','HEAD'].includes(request.method) ? undefined : request)
   const { data: { user }, error } = await supabase.auth.getUser()
   if (!user || error) throw new ResourceError('Cal iniciar sessió.', 401)
   const profile = await getActiveProfile(supabase, user.id)
@@ -23,7 +23,7 @@ async function authenticate(request: Request): Promise<Actor> {
       throw new ResourceError('No tens permís per modificar la biblioteca.', 403)
     }
   }
-  return { role: profile.role, id: user.id, center: profile.center_id }
+  return { role: profile.role, id: user.id, center: profile.center_id, mode: !!profile.mode }
 }
 
 export async function handle(request: Request, id?: string, categories = false, upload = false) {

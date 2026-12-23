@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 
@@ -6,7 +7,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const supabase = await createClient();
+  const supabase = await createClient(request);
 
   // Get current user
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -15,11 +16,7 @@ export async function PATCH(
   }
 
   // Get user data to check role
-  const { data: userData } = await supabase
-    .from('users')
-    .select('center_id, role')
-    .eq('id', user.id)
-    .single();
+  const userData = await getActiveProfile(supabase, user.id);
 
   if (!userData) {
     return NextResponse.json({ error: 'Usuari no trobat' }, { status: 404 });
@@ -87,7 +84,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const supabase = await createClient();
+  const supabase = await createClient(request);
 
   // Get current user
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -96,11 +93,7 @@ export async function DELETE(
   }
 
   // Get user data to check role
-  const { data: userData } = await supabase
-    .from('users')
-    .select('center_id, role')
-    .eq('id', user.id)
-    .single();
+  const userData = await getActiveProfile(supabase, user.id);
 
   if (!userData) {
     return NextResponse.json({ error: 'Usuari no trobat' }, { status: 404 });

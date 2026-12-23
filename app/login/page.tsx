@@ -19,17 +19,26 @@ export default function LoginPage() {
   const supabase = createClient();
   const router = useRouter();
 
-  // Comprobar si ya hay una sesión activa al cargar la página
+  // Evitar redireccions circulars si Auth conserva una sessió sense perfil actiu.
   useEffect(() => {
-    const checkExistingSession = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        // Hay una sesión activa, redirigir al dashboard
-        router.push("/dashboard");
+    const controller = new AbortController();
+    async function checkExistingSession() {
+      try {
+        const res = await fetch('/api/auth/me', { signal: controller.signal, cache: 'no-store' });
+        if (res.status === 403) {
+          setError("No s'ha pogut verificar un perfil actiu. Contacta amb l'administrador.");
+          return;
+        }
+        if (res.ok && (await res.json()).user && !controller.signal.aborted) {
+          router.replace('/dashboard');
+        }
+      } catch {
+        if (!controller.signal.aborted) setError("No s'ha pogut comprovar la sessió.");
       }
-    };
-    checkExistingSession();
-  }, [supabase, router]);
+    }
+    void checkExistingSession();
+    return () => controller.abort();
+  }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

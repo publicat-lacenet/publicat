@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react'
 import AdminLayout from '@/app/components/layout/AdminLayout'
 import Breadcrumb from '@/app/components/ui/Breadcrumb'
@@ -124,7 +125,7 @@ export default function UsuarisPage() {
         body.email = formData.email
       }
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -148,7 +149,7 @@ export default function UsuarisPage() {
 
   const handleToggleActive = async (user: User) => {
     try {
-      const res = await fetch(`/api/center/users/${user.id}`, {
+      const res = await apiFetch(`/api/center/users/${user.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_active: !user.is_active }),
@@ -172,7 +173,7 @@ export default function UsuarisPage() {
     }
 
     try {
-      const res = await fetch(`/api/center/users/${user.id}/resend-invite`, {
+      const res = await apiFetch(`/api/center/users/${user.id}/resend-invite`, {
         method: 'POST',
       })
 

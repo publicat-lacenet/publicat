@@ -1,3 +1,4 @@
+import { getActiveProfile, serviceContext } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
@@ -14,11 +15,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 })
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', user.id)
-    .single()
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (!profile || !['editor_profe', 'admin_global'].includes(profile.role)) {
     return NextResponse.json(
@@ -41,13 +38,13 @@ export async function GET(request: Request) {
 
   const supabaseAdmin = createAdminClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
+    process.env.SUPABASE_SERVICE_ROLE_KEY!, serviceContext(profile))
 
   let query = supabaseAdmin
     .from('users')
     .select('*')
     .eq('center_id', profile.center_id)
+    .neq('role', 'admin_global')
     .order('created_at', { ascending: false })
 
   if (roleFilter) {
@@ -75,7 +72,7 @@ export async function GET(request: Request) {
 
 // POST /api/center/users - Crear usuari al centre i enviar invitació
 export async function POST(request: Request) {
-  const supabase = await createClient()
+  const supabase = await createClient(request)
 
   const {
     data: { user },
@@ -85,11 +82,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 })
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', user.id)
-    .single()
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (!profile || !['editor_profe', 'admin_global'].includes(profile.role)) {
     return NextResponse.json(
@@ -125,8 +118,7 @@ export async function POST(request: Request) {
   try {
     const supabaseAdmin = createAdminClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    )
+      process.env.SUPABASE_SERVICE_ROLE_KEY!, serviceContext(profile))
 
     const { data: authData, error: authError } =
       await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
@@ -166,10 +158,7 @@ export async function POST(request: Request) {
     if (insertError) {
       console.error('Error creating user profile:', insertError)
 
-      // Cleanup: delete auth user if profile insert fails
-      await supabaseAdmin.auth.admin.deleteUser(authData.user?.id || '')
-
-      return NextResponse.json({ error: insertError.message }, { status: 500 })
+      return NextResponse.json({ error: 'Alta incompleta. Revisa el compte abans de repetir la invitació.' }, { status: 502 })
     }
 
     return NextResponse.json({ user: newUser }, { status: 201 })

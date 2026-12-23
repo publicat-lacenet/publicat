@@ -1,3 +1,4 @@
+import { createClient as sessionClient } from '@/utils/supabase/server'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
@@ -16,7 +17,9 @@ function admin() {
 }
 
 export async function readShared(actor: Actor): Promise<Catalog> {
-  const { data, error } = await admin().rpc('resource_library_read', { p_actor: actor.id })
+  const { data, error } = actor.mode
+    ? await (await sessionClient()).rpc('center_resources')
+    : await admin().rpc('resource_library_read', { p_actor: actor.id })
   if (error || !data) throw new ResourceError('No s’ha pogut consultar la biblioteca.', 503)
   return data
 }

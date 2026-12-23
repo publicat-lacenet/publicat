@@ -6,7 +6,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  const { supabase, user, profile } = await getZoomSession()
+  const { supabase, user, profile } = await getZoomSession(request)
   if (!user) return NextResponse.json({ error: 'No autoritzat' }, { status: 401 })
   if (!profile?.is_active || profile.role !== 'admin_global') {
     return NextResponse.json({ error: 'No tens permisos per reordenar materials' }, { status: 403 })

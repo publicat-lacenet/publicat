@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -9,6 +10,8 @@ export async function GET(request: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
+  const profile = await getActiveProfile(supabase, user.id);
+  if (!profile || profile.mode) return NextResponse.json({ error: 'Notificacions personals no disponibles.' }, { status: 403 });
 
   const { searchParams } = new URL(request.url);
   const unreadOnly = searchParams.get('unread') === 'true';

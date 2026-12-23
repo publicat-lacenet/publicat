@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { NextResponse } from 'next/server';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { validateCenterLogo } from '@/lib/center-logo';
@@ -14,11 +15,7 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user.id)
-    .single();
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (profile?.role !== 'admin_global') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
@@ -44,7 +41,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
+  const supabase = await createClient(request);
 
   // Verificar que l'usuari és admin_global
   const { data: { user } } = await supabase.auth.getUser();
@@ -52,11 +49,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user.id)
-    .single();
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (profile?.role !== 'admin_global') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });

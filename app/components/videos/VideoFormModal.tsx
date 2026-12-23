@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useCallback, useRef } from 'react';
 import VideoUploader, { VimeoMetadata as UploadMetadata } from './VideoUploader';
 import TagSelector from './TagSelector';
@@ -118,7 +119,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
       const form = new FormData();
       form.set('vimeo_id', vimeoMetadata.vimeo_id);
       blobs.forEach((blob, index) => form.append('frames', blob, 'frame_' + index + '.jpg'));
-      const res = await fetch('/api/videos/' + videoId + '/frames', {
+      const res = await apiFetch('/api/videos/' + videoId + '/frames', {
         method: 'POST', body: form, signal: AbortSignal.timeout(65000),
       });
       if (!res.ok) {
@@ -193,7 +194,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
           payload.frames_urls = [];
         }
 
-        const res = await fetch(`/api/videos/${editVideo!.id}`, {
+        const res = await apiFetch(`/api/videos/${editVideo!.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -237,7 +238,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
       const url = isEditMode ? `/api/videos/${editVideo!.id}` : '/api/videos';
       const method = isEditMode ? 'PATCH' : 'POST';
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

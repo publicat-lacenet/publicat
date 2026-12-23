@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import DisplayScreenWrapper from "./DisplayScreenWrapper";
@@ -19,11 +20,7 @@ export default async function PantallaPage({
     }
 
     // Obtenir el perfil de l'usuari
-    const { data: profile } = await supabase
-        .from('users')
-        .select('role, center_id')
-        .eq('id', user.id)
-        .single();
+    const profile = await getActiveProfile(supabase, user.id);
 
     // Verificar permisos (display, editor_profe, editor_alumne, admin_global)
     if (!profile || !['display', 'editor_profe', 'editor_alumne', 'admin_global'].includes(profile.role)) {

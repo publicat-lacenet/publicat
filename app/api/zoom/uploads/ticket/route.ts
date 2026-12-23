@@ -15,7 +15,7 @@ import {
 } from '@/lib/zoom/validation'
 
 export async function POST(request: NextRequest) {
-  const { supabase, user, profile } = await getZoomSession()
+  const { supabase, user, profile } = await getZoomSession(request)
   if (!user) return NextResponse.json({ error: 'No autoritzat' }, { status: 401 })
   if (!profile?.is_active || profile.role !== 'admin_global') {
     return NextResponse.json({ error: 'No tens permisos per pujar materials' }, { status: 403 })

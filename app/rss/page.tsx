@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock } from 'lucide-react';
@@ -39,7 +40,7 @@ export default function RSSPage() {
 
   const handleDelete = useCallback(async (feedId: string) => {
     try {
-      const res = await fetch(`/api/rss/${feedId}`, {
+      const res = await apiFetch(`/api/rss/${feedId}`, {
         method: 'DELETE',
       });
 

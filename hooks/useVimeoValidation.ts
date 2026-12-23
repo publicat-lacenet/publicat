@@ -1,3 +1,4 @@
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useCallback } from 'react';
 
 interface VimeoValidationState {
@@ -38,7 +39,7 @@ export function useVimeoValidation() {
     setState(prev => ({ ...prev, status: 'validating', error: null }));
 
     try {
-      const res = await fetch('/api/vimeo/validate', {
+      const res = await apiFetch('/api/vimeo/validate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url }),

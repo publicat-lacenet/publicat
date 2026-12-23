@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { isTutorialVideo } from '@/lib/tutorials';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
@@ -19,11 +20,7 @@ export async function GET(
     return NextResponse.json({ error: 'No autenticat' }, { status: 401 });
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user.id)
-    .single();
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (
     profile?.role !== 'admin_global' &&

@@ -1,3 +1,4 @@
+import { getWorkProfile } from '@/utils/supabase/active-profile';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
@@ -39,53 +40,30 @@ export async function proxy(request: NextRequest) {
     }
   );
 
+  const path = request.nextUrl.pathname;
+  if (path === '/pantalla/landing' || path === '/pantalla/landing/') return response;
+
   const { data: { user } } = await supabase.auth.getUser();
-
-  // Protegir rutas que requereixen autenticació
-  const protectedPaths = ['/admin', '/dashboard', '/visor', '/contingut', '/llistes', '/zoom', '/recursos', '/rss', '/usuaris', '/perfil'];
-  const isProtectedPath = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path));
-
-  if (isProtectedPath && !user) {
-    return NextResponse.redirect(new URL('/login', request.url));
+  const profile = user && await getWorkProfile(supabase, user.id);
+  function redirectTo(destination: string) {
+    const redirect = NextResponse.redirect(new URL(destination, request.url));
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
   }
 
-  if (user && (request.nextUrl.pathname.startsWith('/zoom') || request.nextUrl.pathname.startsWith('/recursos'))) {
-    const { data: profile } = await supabase
-      .from('users')
-      .select('role, is_active')
-      .eq('id', user.id)
-      .single();
-    if (!profile?.is_active || !['admin_global', 'editor_profe', 'editor_alumne'].includes(profile.role)) {
-      return NextResponse.redirect(new URL(profile?.role === 'display' ? '/pantalla' : '/login', request.url));
-    }
-    const editing = /^\/zoom\/(nova|[^/]+\/editar)\/?$/.test(request.nextUrl.pathname);
-    if (editing && profile.role !== 'admin_global') {
-      return NextResponse.redirect(new URL('/zoom', request.url));
-    }
+  if (!profile) return redirectTo('/login');
+
+  if ('blocked' in profile) return redirectTo('/mode-centre');
+  const { role } = profile;
+  const adminOnly = path.startsWith('/admin');
+  const editorsOnly = ['/pantalla/config', '/rss', '/usuaris'].some(prefix => path.startsWith(prefix));
+  if ((adminOnly && role !== 'admin_global') ||
+      (editorsOnly && role !== 'admin_global' && role !== 'editor_profe')) {
+    return redirectTo('/dashboard');
   }
 
-  // Protegir ruta /admin - només admin_global (si role està present en metadata)
-  if (request.nextUrl.pathname.startsWith('/admin') && user) {
-    const role = (user.user_metadata as { role?: string })?.role;
-    if (role && role !== 'admin_global') {
-      return NextResponse.redirect(new URL('/dashboard', request.url));
-    }
-  }
-
-  // Protegir ruta /pantalla - display + editors poden previsualitzar
-  if (request.nextUrl.pathname.startsWith('/pantalla') && user) {
-    const role = (user.user_metadata as { role?: string })?.role;
-
-    // /pantalla/config - només editors
-    if (request.nextUrl.pathname.startsWith('/pantalla/config')) {
-      if (role && !['editor_profe', 'admin_global'].includes(role)) {
-        return NextResponse.redirect(new URL('/dashboard', request.url));
-      }
-    }
-    // /pantalla - display + editors poden previsualitzar
-    else if (role && !['display', 'editor_profe', 'admin_global'].includes(role)) {
-      return NextResponse.redirect(new URL('/dashboard', request.url));
-    }
+  if (role === 'display' && !['/dashboard', '/pantalla', '/perfil'].includes(path)) {
+    return redirectTo('/pantalla');
   }
 
   return response;

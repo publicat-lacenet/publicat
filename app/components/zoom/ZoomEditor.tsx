@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowDown, ArrowUp, FileUp, Link as LinkIcon, Trash2, Video } from 'lucide-react'
@@ -98,7 +99,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
   const save = async () => {
     setSaving(true)
     try {
-      const response = await fetch(sequenceId ? `/api/zoom/${sequenceId}` : '/api/zoom', {
+      const response = await apiFetch(sequenceId ? `/api/zoom/${sequenceId}` : '/api/zoom', {
         method: sequenceId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, tag_ids: tagIds }),
@@ -133,7 +134,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
         setCoverError('')
         await validateCoverFile(file)
       }
-      const ticketResponse = await fetch('/api/zoom/uploads/ticket', {
+      const ticketResponse = await apiFetch('/api/zoom/uploads/ticket', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -149,7 +150,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
       const ticket = await ticketResponse.json()
       if (!ticketResponse.ok) throw new Error(ticket.error || 'No s’ha pogut preparar la pujada')
       await uploadZoomFile(file, ticket, setProgress)
-      const completeResponse = await fetch(`/api/zoom/uploads/${ticket.upload_id}/complete`, {
+      const completeResponse = await apiFetch(`/api/zoom/uploads/${ticket.upload_id}/complete`, {
         method: 'POST',
       })
       const complete = await completeResponse.json()
@@ -167,7 +168,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
 
   const addLink = async () => {
     if (!sequenceId) return
-    const response = await fetch(`/api/zoom/${sequenceId}/materials`, {
+    const response = await apiFetch(`/api/zoom/${sequenceId}/materials`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -188,7 +189,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
   const addVideo = async () => {
     if (!sequenceId || !videoForm.videoId) return
     const video = videos.find((item) => item.id === videoForm.videoId)
-    const response = await fetch(`/api/zoom/${sequenceId}/materials`, {
+    const response = await apiFetch(`/api/zoom/${sequenceId}/materials`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -208,7 +209,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
 
   const removeMaterial = async (material: ZoomMaterial) => {
     if (!confirm(`Vols eliminar “${material.title}”?`)) return
-    const response = await fetch(`/api/zoom/materials/${material.id}`, { method: 'DELETE' })
+    const response = await apiFetch(`/api/zoom/materials/${material.id}`, { method: 'DELETE' })
     const data = await response.json()
     if (!response.ok) alert(data.error || 'No s’ha pogut eliminar')
     else loadSequence()
@@ -220,7 +221,7 @@ export default function ZoomEditor({ sequenceId }: { sequenceId?: string }) {
     const target = index + direction
     if (target < 0 || target >= items.length) return
     ;[items[index], items[target]] = [items[target], items[index]]
-    const response = await fetch(`/api/zoom/${sequenceId}/materials/reorder`, {
+    const response = await apiFetch(`/api/zoom/${sequenceId}/materials/reorder`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ material_ids: items.map((item) => item.id) }),

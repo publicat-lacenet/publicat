@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { createClient } from '@/utils/supabase/server'
 
@@ -21,8 +22,8 @@ export type ZoomRole =
   | 'editor_alumne'
   | 'display'
 
-export async function getZoomSession() {
-  const supabase = await createClient()
+export async function getZoomSession(request?: Request) {
+  const supabase = await createClient(request)
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -31,21 +32,8 @@ export async function getZoomSession() {
     return { supabase, user: null, profile: null }
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role, center_id, is_active')
-    .eq('id', user.id)
-    .single()
-
-  return {
-    supabase,
-    user,
-    profile: profile as {
-      role: ZoomRole
-      center_id: string | null
-      is_active: boolean
-    } | null,
-  }
+  const profile = await getActiveProfile(supabase, user.id)
+  return { supabase, user, profile: profile && { ...profile, is_active: true } }
 }
 
 export function isZoomReader(role: ZoomRole | undefined) {

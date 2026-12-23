@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 
@@ -10,11 +11,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
 
-  const { data: userData } = await supabase
-    .from('users')
-    .select('center_id, role')
-    .eq('id', user.id)
-    .single();
+  const userData = await getActiveProfile(supabase, user.id);
 
   if (!userData) {
     return NextResponse.json({ error: 'Usuari no trobat' }, { status: 404 });
@@ -97,7 +94,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const supabase = await createClient();
+  const supabase = await createClient(request);
 
   // Get current user
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -106,11 +103,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Get user data to check role
-  const { data: userData } = await supabase
-    .from('users')
-    .select('center_id, role')
-    .eq('id', user.id)
-    .single();
+  const userData = await getActiveProfile(supabase, user.id);
 
   if (!userData) {
     return NextResponse.json({ error: 'Usuari no trobat' }, { status: 404 });

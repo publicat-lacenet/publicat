@@ -1,13 +1,17 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
-export async function createClient() {
+export async function createClient(request?: Request) {
     const cookieStore = await cookies()
 
     return createServerClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
         {
+            // Una escriptura antiga sense capçalera només és vàlida fora del mode centre.
+            global: request ? { headers: {
+                'x-publicat-context': request.headers.get('x-publicat-context') || 'normal',
+            } } : undefined,
             cookies: {
                 get(name: string) {
                     return cookieStore.get(name)?.value

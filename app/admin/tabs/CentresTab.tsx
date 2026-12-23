@@ -1,5 +1,7 @@
 'use client';
 
+import CenterModeButton from '@/app/components/layout/CenterModeButton'
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import { ImagePlus, Pencil, Power } from 'lucide-react';
 import Image from 'next/image';
@@ -99,7 +101,7 @@ export default function CentresTab() {
       let data: { error?: string };
 
       if (editingCenter) {
-        res = await fetch(`/api/admin/centers/${editingCenter.id}`, {
+        res = await apiFetch(`/api/admin/centers/${editingCenter.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(formData),
@@ -109,7 +111,7 @@ export default function CentresTab() {
         if (res.ok && logoFile) {
           const logoData = new FormData();
           logoData.append('logo', logoFile);
-          res = await fetch(`/api/centers/${editingCenter.id}/logo`, { method: 'PATCH', body: logoData });
+          res = await apiFetch(`/api/centers/${editingCenter.id}/logo`, { method: 'PATCH', body: logoData });
           data = await res.json();
         }
       } else {
@@ -117,7 +119,7 @@ export default function CentresTab() {
         createData.append('name', formData.name);
         createData.append('zone_id', formData.zone_id);
         createData.append('logo', logoFile!);
-        res = await fetch('/api/admin/centers', { method: 'POST', body: createData });
+        res = await apiFetch('/api/admin/centers', { method: 'POST', body: createData });
         data = await res.json();
       }
 
@@ -154,7 +156,7 @@ export default function CentresTab() {
 
   const handleToggleActive = async (center: Center) => {
     try {
-      const res = await fetch(`/api/admin/centers/${center.id}`, {
+      const res = await apiFetch(`/api/admin/centers/${center.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_active: !center.is_active }),
@@ -249,6 +251,7 @@ export default function CentresTab() {
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center justify-end gap-2">
+                      {center.is_active && <CenterModeButton centerId={center.id} name={center.name} />}
                       <button
                         onClick={() => handleEdit(center)}
                         className="p-2 hover:bg-[var(--color-light-bg)] rounded-lg transition-colors"

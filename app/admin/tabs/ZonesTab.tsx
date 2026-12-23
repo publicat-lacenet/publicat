@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import { Search, CheckCircle, XCircle, Pencil, Power, Trash2 } from 'lucide-react';
 import Modal from '@/app/components/ui/Modal';
@@ -74,7 +75,7 @@ export default function ZonesTab() {
       
       const method = editingZone ? 'PATCH' : 'POST';
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
@@ -97,7 +98,7 @@ export default function ZonesTab() {
 
   const handleToggleActive = async (zone: Zone) => {
     try {
-      const res = await fetch(`/api/admin/zones/${zone.id}`, {
+      const res = await apiFetch(`/api/admin/zones/${zone.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_active: !zone.is_active }),
@@ -115,7 +116,7 @@ export default function ZonesTab() {
     if (!confirm(`Segur que vols eliminar la zona "${zone.name}"?`)) return;
 
     try {
-      const res = await fetch(`/api/admin/zones/${zone.id}`, {
+      const res = await apiFetch(`/api/admin/zones/${zone.id}`, {
         method: 'DELETE',
       });
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -135,7 +136,7 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
         position: index,
       }));
 
-      const res = await fetch(`/api/playlists/${playlistId}/reorder`, {
+      const res = await apiFetch(`/api/playlists/${playlistId}/reorder`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ items: itemsWithPositions }),
@@ -163,7 +164,7 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
 
     setSaving(true);
     try {
-      const res = await fetch(`/api/playlists/${playlistId}/videos/${videoId}`, {
+      const res = await apiFetch(`/api/playlists/${playlistId}/videos/${videoId}`, {
         method: 'DELETE',
       });
 
@@ -187,7 +188,7 @@ export default function PlaylistEditor({ playlistId }: PlaylistEditorProps) {
     if (!playlist || togglingStudentEditable) return;
     setTogglingStudentEditable(true);
     try {
-      const res = await fetch(`/api/playlists/${playlistId}`, {
+      const res = await apiFetch(`/api/playlists/${playlistId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_student_editable: !playlist.is_student_editable }),

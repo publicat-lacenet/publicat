@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import AdminLayout from '@/app/components/layout/AdminLayout';
@@ -128,7 +129,7 @@ function ContingutContent() {
     }
 
     try {
-      const res = await fetch(`/api/videos/${video.id}`, {
+      const res = await apiFetch(`/api/videos/${video.id}`, {
         method: 'DELETE',
       });
 
@@ -169,7 +170,7 @@ function ContingutContent() {
     }
 
     try {
-      const res = await fetch(`/api/videos/${video.id}`, {
+      const res = await apiFetch(`/api/videos/${video.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'published' }),
@@ -200,7 +201,7 @@ function ContingutContent() {
     setIsSubmittingRevision(true);
 
     try {
-      const res = await fetch(`/api/videos/${revisionVideo.id}`, {
+      const res = await apiFetch(`/api/videos/${revisionVideo.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

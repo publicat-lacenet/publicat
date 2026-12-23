@@ -1,5 +1,6 @@
 'use client';
 
+import CenterModeButton from './CenterModeButton'
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/utils/supabase/useAuth';
@@ -13,7 +14,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 export default function AppHeader() {
-  const { user, role, loading, error } = useAuth();
+  const { user, role, loading, error, centerMode } = useAuth();
 
   // Mostrar el rol incluso mientras carga si ya está disponible
   const displayRole = error
@@ -50,8 +51,8 @@ export default function AppHeader() {
         </div>
       )}
 
-      <header className={`h-[60px] bg-white border-b border-[var(--color-border)] fixed left-0 right-0 z-50 ${error ? 'top-[44px]' : 'top-0'}`}>
-        <div className="h-full px-6 flex items-center justify-between">
+      <header className={`h-[60px] ${centerMode ? "bg-[#FEDD2C]" : "bg-white"} border-b border-[var(--color-border)] fixed left-0 right-0 z-50 ${error ? 'top-[44px]' : 'top-0'}`}>
+        <div className="h-full px-3 md:px-6 flex items-center justify-between gap-3">
           {/* Logo */}
           <Link href="/dashboard" className="flex items-center gap-3">
           <Image
@@ -60,18 +61,27 @@ export default function AppHeader() {
             width={40}
             height={40}
           />
-          <span className="text-xl font-semibold tracking-tight text-[#111827] font-[family-name:var(--font-montserrat)]">
+          <span className="hidden lg:inline text-xl font-semibold tracking-tight text-[#111827] font-[family-name:var(--font-montserrat)]">
             PUBLI*CAT
           </span>
         </Link>
 
-        {/* Spacer */}
-        <div className="flex-1" />
+        {centerMode ? (
+          <div className="flex min-w-0 flex-1 items-center justify-center gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold" title={centerMode.name}>
+                <span className="hidden sm:inline">Mode centre · </span>{centerMode.name}
+              </p>
+              <p className="truncate text-xs">Professor editor · Canvis reals</p>
+            </div>
+            <CenterModeButton modeId={centerMode.id} />
+          </div>
+        ) : <div className="flex-1" />}
 
         {/* Right side: User + Logout */}
         <div className="flex items-center gap-4">
           {/* User Info */}
-          <div className="flex items-center gap-2">
+          {!centerMode && <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-[var(--color-primary)] rounded-full flex items-center justify-center text-[var(--color-dark)] font-semibold">
               {user?.email?.[0].toUpperCase() || '?'}
             </div>
@@ -81,7 +91,7 @@ export default function AppHeader() {
             >
               {displayRole}
             </span>
-          </div>
+          </div>}
 
           {/* Logout Button */}
           <form
@@ -99,7 +109,7 @@ export default function AppHeader() {
               className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-[var(--color-gray)] hover:text-[var(--color-dark)] transition-colors font-[family-name:var(--font-inter)]"
             >
               <LogOut className="w-4 h-4" />
-              <span>Sortir</span>
+              <span className="sr-only sm:not-sr-only">Sortir</span>
             </button>
           </form>
         </div>

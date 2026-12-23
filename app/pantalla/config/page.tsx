@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -109,7 +110,7 @@ export default function PantallaConfigPage() {
         try {
             const formData = new FormData();
             formData.append('logo', file);
-            const response = await fetch(`/api/centers/${center.id}/logo`, { method: 'PATCH', body: formData });
+            const response = await apiFetch(`/api/centers/${center.id}/logo`, { method: 'PATCH', body: formData });
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || 'Error pujant el logo');
             setCenter(data.center);
@@ -132,7 +133,7 @@ export default function PantallaConfigPage() {
         try {
             // Save display settings if changed
             if (hasChanges) {
-                const response = await fetch('/api/display/settings', {
+                const response = await apiFetch('/api/display/settings', {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(settings),

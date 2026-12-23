@@ -1,9 +1,10 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 
 // POST /api/schedule-overrides/batch-delete
 export async function POST(request: NextRequest) {
-  const supabase = await createClient();
+  const supabase = await createClient(request);
 
   const {
     data: { user },
@@ -13,14 +14,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
 
-  const { data: dbUser } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', user.id)
-    .single();
+  const dbUser = await getActiveProfile(supabase, user.id);
+  if (!dbUser) return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
 
-  const role = dbUser?.role || user.user_metadata?.role;
-  const userCenterId = dbUser?.center_id || user.user_metadata?.center_id;
+  const role = dbUser.role;
+  const userCenterId = dbUser.center_id;
 
   if (!['editor_profe', 'admin_global'].includes(role)) {
     return NextResponse.json(

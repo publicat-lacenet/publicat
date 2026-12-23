@@ -1,3 +1,4 @@
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface ScheduleOverride {
@@ -65,7 +66,7 @@ export function useScheduleOverrides({ centerId, month }: UseScheduleOverridesOp
   }, [fetchOverrides]);
 
   const upsertDates = useCallback(async (playlistId: string, dates: string[]) => {
-    const res = await fetch('/api/schedule-overrides', {
+    const res = await apiFetch('/api/schedule-overrides', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ playlistId, dates }),
@@ -82,7 +83,7 @@ export function useScheduleOverrides({ centerId, month }: UseScheduleOverridesOp
   }, [fetchOverrides]);
 
   const deleteDates = useCallback(async (dates: string[]) => {
-    const res = await fetch('/api/schedule-overrides/batch-delete', {
+    const res = await apiFetch('/api/schedule-overrides/batch-delete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ dates }),

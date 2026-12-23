@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Archive, Pencil, Plus, Search, Sparkles, Trash2 } from 'lucide-react'
@@ -48,7 +49,7 @@ export default function ZoomPage() {
   const others = active.filter((sequence) => sequence.id !== featured?.id)
 
   const action = async (id: string, actionName: 'feature' | 'publish' | 'archive') => {
-    const response = await fetch(`/api/zoom/${id}`, {
+    const response = await apiFetch(`/api/zoom/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: actionName }),
@@ -60,7 +61,7 @@ export default function ZoomPage() {
 
   const remove = async (sequence: ZoomSequence) => {
     if (!confirm(`Vols eliminar “${sequence.title}”?`)) return
-    const response = await fetch(`/api/zoom/${sequence.id}`, { method: 'DELETE' })
+    const response = await apiFetch(`/api/zoom/${sequence.id}`, { method: 'DELETE' })
     const data = await response.json()
     if (!response.ok) alert(data.error || 'No s’ha pogut eliminar')
     else load()

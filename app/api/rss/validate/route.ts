@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 import Parser from 'rss-parser';
@@ -13,7 +14,7 @@ const parser = new Parser({
 
 // POST /api/rss/validate - Validar feed RSS sense guardar-lo
 export async function POST(request: NextRequest) {
-  const supabase = await createClient();
+  const supabase = await createClient(request);
 
   // Verificar autenticació
   const {
@@ -25,13 +26,10 @@ export async function POST(request: NextRequest) {
   }
 
   // Obtenir dades de l'usuari de la BD
-  const { data: dbUser } = await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user.id)
-    .single();
+  const dbUser = await getActiveProfile(supabase, user.id);
+  if (!dbUser) return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
 
-  const role = dbUser?.role || user.user_metadata?.role;
+  const role = dbUser.role;
 
   // Verificar permisos - només editor_profe i admin_global
   if (role !== 'editor_profe' && role !== 'admin_global') {

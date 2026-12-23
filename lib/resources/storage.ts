@@ -12,7 +12,7 @@ export class ResourceError extends Error {
 export type Asset = { key: string; mime: string; bytes: number }
 export type Entry = Resource & { file?: Asset; poster?: Asset; autoCover?: boolean; author: string; center: string | null }
 export type Catalog = { categories: Category[]; resources: Entry[]; revision: number }
-export type Actor = { role: 'admin_global' | 'editor_profe' | 'editor_alumne'; id: string; center: string | null }
+export type Actor = { mode?: boolean; role: 'admin_global' | 'editor_profe' | 'editor_alumne'; id: string; center: string | null }
 
 // Fora del projecte sincronitzat i de public/. Només per al servidor local de desenvolupament.
 const root = join(process.env.LOCALAPPDATA || homedir(), 'Publicat-Lacenet', 'Recursos-local')

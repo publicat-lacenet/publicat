@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState } from 'react';
 import Modal from '@/app/components/ui/Modal';
 
@@ -54,7 +55,7 @@ export default function PlaylistFormModal({
         is_student_editable: isStudentEditable,
       };
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
 
@@ -61,7 +62,7 @@ export default function RSSConfigForm({ refreshKey = 0 }: RSSConfigFormProps) {
 
     try {
       // Only send editable settings (refresh_minutes disabled due to Vercel Hobby)
-      const res = await fetch('/api/rss/settings', {
+      const res = await apiFetch('/api/rss/settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

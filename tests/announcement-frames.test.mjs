@@ -22,7 +22,7 @@ function jpeg(size=20){return new File([new Uint8Array([255,216,255]),new Uint8A
 function fixture(options={}) {
   const state={uploads:[],removals:[],jobs:[],updates:[],...options};
   const saved={...video,...options.video};
-  const session={auth:{getUser:async()=>({data:{user:options.anonymous?null:{id:'user-a'}}})},from:table=>{
+  const session={rpc:async()=>({data:options.profile===null||options.profile?.is_active===false?null:{...profile,...options.profile,actor_id:'user-a'}}),auth:{getUser:async()=>({data:{user:options.anonymous?null:{id:'user-a'}}})},from:table=>{
     const chain={select:()=>chain,eq:()=>chain,single:async()=>({data:table==='users'?(options.profile===null?null:{...profile,...options.profile}):saved})};return chain;
   }};
   const admin={storage:{from:()=>({upload:async(name)=>{
@@ -41,6 +41,7 @@ function fixture(options={}) {
   const route=load('app/api/videos/[id]/frames/route.ts',{
     'next/server':{NextResponse:{json:(body,init)=>({body,status:init?.status||200})}},
     '@supabase/supabase-js':{createClient:()=>admin},
+    '@/utils/supabase/active-profile':load('utils/supabase/active-profile.ts'),
     '@/utils/supabase/server':{createClient:async()=>session},
     '@/lib/display/announcementFrames':frames,
   });

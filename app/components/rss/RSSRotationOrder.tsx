@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useEffect, useCallback } from 'react';
 import {
   DndContext,
@@ -116,7 +117,7 @@ export default function RSSRotationOrder({ refreshKey = 0 }: RSSRotationOrderPro
         position: index,
       }));
 
-      const res = await fetch('/api/rss/rotation', {
+      const res = await apiFetch('/api/rss/rotation', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ feeds }),

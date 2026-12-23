@@ -1,3 +1,4 @@
+import { getActiveProfile, serviceContext } from '@/utils/supabase/active-profile';
 import { NextResponse } from 'next/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { validateCenterLogo } from '@/lib/center-logo'
@@ -16,17 +17,13 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = await createClient()
+  const supabase = await createClient(request)
   const { id: centerId } = await params
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) return NextResponse.json({ error: 'No autoritzat' }, { status: 401 })
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', user.id)
-    .single()
+  const profile = await getActiveProfile(supabase, user.id);
 
   const canEdit = profile?.role === 'admin_global' || (profile?.role === 'editor_profe' && profile.center_id === centerId)
   if (!canEdit) return NextResponse.json({ error: 'No tens permisos per modificar el logo d’aquest centre' }, { status: 403 })
@@ -45,7 +42,7 @@ export async function PATCH(
 
     if (centerError || !center) return NextResponse.json({ error: 'Centre no trobat' }, { status: 404 })
 
-    const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+    const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, serviceContext(profile))
     const path = `${centerId}/logo-${crypto.randomUUID()}.${extension}`
     const { error: uploadError } = await admin.storage.from(LOGOS_BUCKET).upload(path, logo, {
       contentType: logo.type,

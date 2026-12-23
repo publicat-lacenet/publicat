@@ -1,20 +1,24 @@
+import { authOrigin } from '@/lib/auth/request-origin'
 import { createClient } from '@/utils/supabase/server'
 import { NextResponse } from 'next/server'
-import { headers } from 'next/headers'
 
 export async function POST(request: Request) {
+  const login = new URL('/login', authOrigin(request))
+  const origin = request.headers.get('origin')
+  if ((origin !== null && origin !== login.origin) || request.headers.get('sec-fetch-site') === 'cross-site') {
+    return NextResponse.json({ error: 'Origen no autoritzat' }, { status: 403 })
+  }
   const supabase = await createClient()
 
-  // Cerrar sesión en Supabase
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) {
+    const { data } = await supabase.rpc('get_work_profile')
+    const expected = data?.mode?.id ?? data?.mode_id
+    if (expected) await supabase.rpc('switch_center', { p_center: null, p_expected: expected })
+  }
   await supabase.auth.signOut()
 
-  // Obtenir l'origen de la request per redirigir correctament
-  const headersList = await headers()
-  const origin = headersList.get('origin') || headersList.get('referer') || request.url
-  const baseUrl = new URL(origin).origin
-
-  // Crear respuesta con headers para limpiar cookies
-  const response = NextResponse.redirect(new URL('/login', baseUrl), { status: 303 })
+  const response = NextResponse.redirect(login, { status: 303 })
 
   // Limpiar todas las cookies relacionadas con la autenticación
   const cookiesToClear = [

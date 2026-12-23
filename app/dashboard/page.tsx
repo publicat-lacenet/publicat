@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { redirect } from 'next/navigation';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
@@ -24,14 +25,12 @@ export default async function DashboardPage() {
   }
 
   // Obtenir el perfil de l'usuari per saber el seu rol
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', user.id)
-    .single();
+  const profile = await getActiveProfile(supabase, user.id);
+
+  if (!profile) redirect('/login');
 
   // Redirigir segons el rol
-  if (profile?.role === 'display') {
+  if (profile.role === 'display') {
     redirect('/pantalla');
   }
 

@@ -1,3 +1,4 @@
+import { getActiveProfile, serviceContext } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
@@ -7,7 +8,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = await createClient()
+  const supabase = await createClient(request)
   const { id } = await params
 
   const {
@@ -18,11 +19,7 @@ export async function PATCH(
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 })
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', user.id)
-    .single()
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (!profile || !['editor_profe', 'admin_global'].includes(profile.role)) {
     return NextResponse.json(
@@ -40,8 +37,7 @@ export async function PATCH(
 
   const supabaseAdmin = createAdminClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
+    process.env.SUPABASE_SERVICE_ROLE_KEY!, serviceContext(profile))
 
   // Verify target user belongs to same center
   const { data: targetUser, error: targetError } = await supabaseAdmin
@@ -54,7 +50,7 @@ export async function PATCH(
     return NextResponse.json({ error: 'Usuari no trobat' }, { status: 404 })
   }
 
-  if (targetUser.center_id !== profile.center_id) {
+  if (targetUser.role === 'admin_global' || targetUser.center_id !== profile.center_id) {
     return NextResponse.json(
       { error: 'No pots modificar usuaris d\'un altre centre' },
       { status: 403 }
@@ -153,7 +149,7 @@ export async function PATCH(
     const { data: updatedUser, error } = await supabaseAdmin
       .from('users')
       .update(updates)
-      .eq('id', id)
+      .eq('id', id).eq('center_id', profile.center_id).neq('role', 'admin_global')
       .select('*')
       .single()
 
@@ -162,7 +158,6 @@ export async function PATCH(
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    // Sync auth metadata if role changed
     if (updates.role) {
       await supabaseAdmin.auth.admin.updateUserById(id, {
         user_metadata: { role: updates.role },

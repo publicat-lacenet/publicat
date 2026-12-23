@@ -90,3 +90,7 @@ La [biblioteca de Lacenet](ui/recursos.md) és comuna als centres. Només `admin
 ## Convidats temporals
 
 Les taules de guest access existeixen, pero `guest_access_links` esta tancada per RLS sense policies visibles a data 2026-07-09. Tracta el rol convidat com a funcionalitat pendent fins que hi hagi API/UI/policies actives.
+
+## Mode centre
+
+Un administrador global actiu pot treballar temporalment com a `editor_profe` d’un centre actiu. S’apliquen els permisos habituals del professorat, inclosa la gestió dels usuaris locals i la consulta de continguts compartits. Queden exclosos els comptes d’administració, les notificacions personals i la gestió de ZOOM, Recursos i llistes globals. L’autoria continua sent de l’administrador. El centre de treball és el seleccionat. No es modifica el perfil ni es crea cap compte de professor.

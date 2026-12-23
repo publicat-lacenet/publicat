@@ -25,6 +25,11 @@ function fixture(role, options = {}) {
   const user = role ? { id: 'user', user_metadata: { role: 'admin_global' } } : null
   const client = {
     auth: { getUser: async () => ({ data: { user } }) },
+    rpc(name) {
+      assert.equal(name, 'get_work_profile')
+      filters.profile = name
+      return { data: profile.is_active ? { ...profile, actor_id: user.id } : null }
+    },
     from(table) {
       filters[table] = {}
       return {
@@ -63,7 +68,7 @@ test('Només administració i professorat actius poden obrir el vídeo ocult', a
     assert.equal(result.status, 307)
     assert.equal(result.headers.get('location'), link)
     assert.equal(result.headers.get('cache-control'), 'private, no-store')
-    assert.deepEqual(filters.users, { id: 'user' })
+    assert.equal(filters.profile, 'get_work_profile')
     assert.equal(calls.length, 1)
     assert.equal(calls[0].init.cache, 'no-store')
     assert.equal(new URL(calls[0].url).pathname, '/videos/' + videoId)

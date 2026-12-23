@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 import { parseHashtagInput } from '@/lib/hashtags';
@@ -7,13 +8,6 @@ import {
   VideoRetentionPolicy,
   VideoRetentionValidationError,
 } from '@/lib/video-retention';
-
-type UserRole = 'admin_global' | 'editor_profe' | 'editor_alumne' | 'display';
-
-type UserProfile = {
-  role: UserRole;
-  center_id: string | null;
-};
 
 type VideoUpdatePayload = {
   title?: string;
@@ -36,25 +30,12 @@ type VideoUpdatePayload = {
   delete_on?: string | null;
 };
 
-async function getUserProfile(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  userId: string
-): Promise<UserProfile | null> {
-  const { data } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', userId)
-    .single();
-
-  return data as UserProfile | null;
-}
-
 // PATCH /api/videos/[id] - Actualitzar vídeo
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = await createClient();
+  const supabase = await createClient(request);
   const { id } = await params;
 
   // Verificar autenticació
@@ -66,7 +47,7 @@ export async function PATCH(
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
 
-  const profile = await getUserProfile(supabase, user.id);
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (!profile) {
     return NextResponse.json({ error: 'Perfil d\'usuari no trobat' }, { status: 403 });
@@ -480,7 +461,7 @@ export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const supabase = await createClient();
+  const supabase = await createClient(_request);
   const { id } = await params;
 
   // Verificar autenticació
@@ -492,7 +473,7 @@ export async function DELETE(
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
 
-  const profile = await getUserProfile(supabase, user.id);
+  const profile = await getActiveProfile(supabase, user.id);
 
   if (!profile) {
     return NextResponse.json({ error: 'Perfil d\'usuari no trobat' }, { status: 403 });

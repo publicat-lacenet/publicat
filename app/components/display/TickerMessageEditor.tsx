@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
 
@@ -80,7 +81,7 @@ export default function TickerMessageEditor({
     setSuccess(null);
 
     try {
-      const res = await fetch('/api/display/ticker', {
+      const res = await apiFetch('/api/display/ticker', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -109,7 +110,7 @@ export default function TickerMessageEditor({
     setSuccess(null);
 
     try {
-      const res = await fetch(`/api/display/ticker/${id}`, {
+      const res = await apiFetch(`/api/display/ticker/${id}`, {
         method: 'DELETE',
       });
       const data = await res.json();
@@ -136,7 +137,7 @@ export default function TickerMessageEditor({
 
     try {
       for (const message of messages) {
-        const res = await fetch(`/api/display/ticker/${message.id}`, {
+        const res = await apiFetch(`/api/display/ticker/${message.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: message.text }),

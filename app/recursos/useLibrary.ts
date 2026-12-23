@@ -1,5 +1,6 @@
 'use client'
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useEffect, useState } from 'react'
 import type { Library } from '@/lib/resources/model'
 import { uploadAttachments } from './upload'
@@ -29,7 +30,7 @@ export function useLibrary() {
         const problem = await uploadAttachments(form)
         if (problem) { setError(problem); return false }
       }
-      const response = await fetch('/api/recursos' + path, {
+      const response = await apiFetch('/api/recursos' + path, {
         method, body: form, headers: { 'X-Library-Revision': String(data.revision) },
       })
       const result = await response.json()

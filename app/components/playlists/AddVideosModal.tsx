@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import Image from 'next/image';
 import { useState, useEffect, useCallback } from 'react';
 import { Search, Filter, X, Video } from 'lucide-react';
@@ -159,7 +160,7 @@ export default function AddVideosModal({
 
     setAdding(true);
     try {
-      const res = await fetch(`/api/playlists/${playlistId}/videos`, {
+      const res = await apiFetch(`/api/playlists/${playlistId}/videos`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ video_ids: Array.from(selectedIds) }),

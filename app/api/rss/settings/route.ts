@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -15,14 +16,11 @@ export async function GET(request: NextRequest) {
   }
 
   // Obtenir dades de l'usuari de la BD
-  const { data: dbUser } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', user.id)
-    .single();
+  const dbUser = await getActiveProfile(supabase, user.id);
+  if (!dbUser) return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
 
-  const role = dbUser?.role || user.user_metadata?.role;
-  const userCenterId = dbUser?.center_id || user.user_metadata?.center_id;
+  const role = dbUser.role;
+  const userCenterId = dbUser.center_id;
 
   // Obtenir paràmetres de query
   const { searchParams } = new URL(request.url);
@@ -58,7 +56,7 @@ export async function GET(request: NextRequest) {
 
 // PATCH /api/rss/settings - Actualitzar configuració RSS del centre
 export async function PATCH(request: NextRequest) {
-  const supabase = await createClient();
+  const supabase = await createClient(request);
 
   // Verificar autenticació
   const {
@@ -70,14 +68,11 @@ export async function PATCH(request: NextRequest) {
   }
 
   // Obtenir dades de l'usuari de la BD
-  const { data: dbUser } = await supabase
-    .from('users')
-    .select('role, center_id')
-    .eq('id', user.id)
-    .single();
+  const dbUser = await getActiveProfile(supabase, user.id);
+  if (!dbUser) return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
 
-  const role = dbUser?.role || user.user_metadata?.role;
-  const userCenterId = dbUser?.center_id || user.user_metadata?.center_id;
+  const role = dbUser.role;
+  const userCenterId = dbUser.center_id;
 
   // Verificar permisos
   if (role !== 'editor_profe' && role !== 'admin_global') {

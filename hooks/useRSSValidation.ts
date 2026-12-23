@@ -1,3 +1,4 @@
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useCallback, useRef, useEffect } from 'react';
 
 interface RSSPreviewItem {
@@ -63,7 +64,7 @@ export function useRSSValidation() {
       abortControllerRef.current = new AbortController();
 
       try {
-        const res = await fetch('/api/rss/validate', {
+        const res = await apiFetch('/api/rss/validate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url }),

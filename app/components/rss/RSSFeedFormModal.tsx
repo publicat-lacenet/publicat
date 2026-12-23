@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import Image from 'next/image';
 import { useState, useCallback } from 'react';
 import Modal from '@/app/components/ui/Modal';
@@ -85,7 +86,7 @@ function RSSFeedForm({
       const endpoint = isEditing ? `/api/rss/${initialData.id}` : '/api/rss';
       const method = isEditing ? 'PATCH' : 'POST';
 
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

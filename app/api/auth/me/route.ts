@@ -1,77 +1,24 @@
-import { createServerClient, type CookieOptions } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { getWorkProfile } from '@/utils/supabase/active-profile';
+import { NextResponse } from 'next/server';
+import { createClient } from '@/utils/supabase/server';
 
 export async function GET() {
-  const cookieStore = await cookies();
+  const supabase = await createClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  const headers = { 'Cache-Control': 'private, no-store' };
+  if (error || !user) return NextResponse.json({ user: null }, { headers });
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value;
-        },
-        set(name: string, value: string, options: CookieOptions) {
-          try {
-            cookieStore.set({ name, value, ...options });
-          } catch {}
-        },
-        remove(name: string, options: CookieOptions) {
-          try {
-            cookieStore.delete({ name, ...options });
-          } catch {}
-        },
-      },
-    }
-  );
+  const profile = await getWorkProfile(supabase, user.id);
+  if (!profile) return NextResponse.json({ user: null }, { status: 403, headers });
 
-  const { data, error } = await supabase.auth.getUser();
+  if ('blocked' in profile) return NextResponse.json({ user: null, blockedMode: profile.mode_id }, { headers });
 
-  if (error) {
-    return new Response(JSON.stringify({ user: null, error: error.message }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  if (!data.user) {
-    return new Response(JSON.stringify({ user: null }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  // SIEMPRE buscar rol en la tabla users y priorizar ese valor sobre user_metadata
-  let user_metadata: Record<string, unknown> = data.user.user_metadata ?? {};
-
-  try {
-    const { data: profile } = await supabase
-      .from('users')
-      .select('role, center_id')
-      .eq('id', data.user.id)
-      .maybeSingle();
-
-    if (profile) {
-      // Priorizar rol y center_id de la tabla users
-      user_metadata = {
-        ...user_metadata,
-        role: profile.role || user_metadata.role,
-        center_id: profile.center_id || user_metadata.center_id,
-      };
-    }
-  } catch {
-    // Silently handle error
-  }
-
-  return new Response(
-    JSON.stringify({
-      user: {
-        id: data.user.id,
-        email: data.user.email,
-        user_metadata,
-      },
-    }),
-    { status: 200, headers: { 'Content-Type': 'application/json' } }
-  );
+  return NextResponse.json({
+    centerMode: profile.mode ?? null,
+    user: {
+      id: user.id,
+      email: user.email,
+      user_metadata: { ...user.user_metadata, role: profile.role, center_id: profile.center_id },
+    },
+  }, { headers });
 }

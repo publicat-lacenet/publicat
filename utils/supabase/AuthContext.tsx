@@ -1,6 +1,8 @@
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useState, useCallback, ReactNode } from 'react';
+import { bindContext } from './center-mode';
+import type { CenterMode } from './active-profile';
+import { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef, ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { createClient } from './client';
 
@@ -10,6 +12,7 @@ interface AuthContextType {
   user: User | null;
   role: UserRole | undefined;
   centerId: string | undefined;
+  centerMode?: CenterMode;
   loading: boolean;
   error: string | null;
   refreshAuth: () => Promise<void>;
@@ -21,146 +24,116 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [centerId, setCenterId] = useState<string | undefined>(() => {
-    if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('resolved_center_id') || undefined;
-    }
-    return undefined;
-  });
-  const [role, setRole] = useState<UserRole | undefined>(() => {
-    if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('resolved_role') as UserRole | undefined;
-    }
-    return undefined;
-  });
+  const [centerId, setCenterId] = useState<string>();
+  const [centerMode, setCenterMode] = useState<CenterMode>();
+  const [role, setRole] = useState<UserRole>();
   const supabase = useMemo(() => createClient(), []);
+  const current = useRef<AbortController | null>(null);
+
+  const clearProfile = useCallback(() => {
+    setCenterMode(undefined);
+    setUser(null);
+    setRole(undefined);
+    setCenterId(undefined);
+  }, []);
 
   const fetchUserData = useCallback(async () => {
+    current.current?.abort();
+    const controller = new AbortController();
+    current.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 10000);
     try {
       setError(null);
-
-      // Añadir timeout de 10 segundos
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-      const res = await fetch('/api/auth/me', {
-        credentials: 'include',
-        signal: controller.signal,
+      const response = await fetch('/api/auth/me', {
+        credentials: 'include', cache: 'no-store', signal: controller.signal,
       });
-
-      clearTimeout(timeoutId);
-
-      const data = await res.json();
-
-      if (data.user) {
-        setUser(data.user);
-
-        const userRole = data.user.user_metadata?.role as UserRole;
-        const userCenterId = data.user.user_metadata?.center_id;
-
-        // Validar consistencia de datos
-        const storedRole = sessionStorage.getItem('resolved_role');
-        if (storedRole && storedRole !== userRole) {
-          console.warn('⚠️ Inconsistent role detected. Clearing session...');
-          // Forzar limpieza y logout
-          await supabase.auth.signOut();
-          sessionStorage.clear();
-          setError('Sessió inconsistent detectada. Si us plau, torna a iniciar sessió.');
-          setUser(null);
-          setRole(undefined);
-          setCenterId(undefined);
-          setLoading(false);
-          return;
-        }
-
-        if (userRole) {
-          setRole(userRole);
-          sessionStorage.setItem('resolved_role', userRole);
-        } else {
-          setRole(undefined);
-          sessionStorage.removeItem('resolved_role');
-        }
-
-        if (userCenterId) {
-          setCenterId(userCenterId);
-          sessionStorage.setItem('resolved_center_id', userCenterId);
-        } else if (userRole === 'admin_global') {
-          const { data: lacenet } = await supabase
-            .from('centers')
-            .select('id')
-            .ilike('name', '%lacenet%')
-            .eq('is_active', true)
-            .limit(1)
-            .single();
-
-          if (lacenet) {
-            setCenterId(lacenet.id);
-            sessionStorage.setItem('resolved_center_id', lacenet.id);
-          }
-        } else {
-          setCenterId(undefined);
-          sessionStorage.removeItem('resolved_center_id');
-        }
-      } else {
-        setUser(null);
-        setRole(undefined);
-        setCenterId(undefined);
-        sessionStorage.removeItem('resolved_role');
-        sessionStorage.removeItem('resolved_center_id');
+      if (!response.ok) throw new Error('Perfil no disponible');
+      const { user: account, centerMode: mode, blockedMode } = await response.json();
+      if (current.current !== controller) return;
+      if (blockedMode && window.location.pathname !== '/mode-centre') {
+        window.location.replace('/mode-centre');
+        return;
       }
-    } catch (error) {
-      console.error('Error fetching user data:', error);
-
-      if (error instanceof Error && error.name === 'AbortError') {
-        setError('Temps d\'espera esgotat. Si us plau, refresca la pàgina.');
-      } else {
-        setError('Error carregant les dades d\'usuari.');
+      if (!account) {
+        clearProfile();
+        return;
       }
 
-      // En caso de error, limpiar todo
-      setUser(null);
-      setRole(undefined);
-      setCenterId(undefined);
+      // El servidor retorna el rol i el centre de public.users.
+      const resolvedRole = account.user_metadata?.role;
+      let center = account.user_metadata?.center_id;
+      if (!center && resolvedRole === 'admin_global') {
+        const { data } = await supabase.from('centers')
+          .select('id').ilike('name', '%lacenet%').eq('is_active', true)
+          .limit(1).abortSignal(controller.signal).maybeSingle();
+        center = data?.id;
+      }
+      if (current.current !== controller) return;
+      controller.signal.throwIfAborted();
+      if (!bindContext(account.id, mode?.id)) return;
+      setCenterMode(mode ?? undefined);
+      setUser(account);
+      setRole(resolvedRole);
+      setCenterId(center || undefined);
+    } catch {
+      if (current.current !== controller) return;
+      clearProfile();
+      setError(controller.signal.aborted ? 'Temps d’espera esgotat.' : 'No s’ha pogut verificar el perfil.');
     } finally {
-      setLoading(false);
+      clearTimeout(timeout);
+      if (current.current === controller) setLoading(false);
     }
-  }, [supabase]);
+  }, [clearProfile, supabase]);
 
   useEffect(() => {
-    let mounted = true;
-
     const initialFetch = setTimeout(fetchUserData, 0);
-
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
-      if (!mounted) return;
-      
-      if (event === 'SIGNED_OUT') {
-        setUser(null);
-        setRole(undefined);
-        setCenterId(undefined);
-        sessionStorage.removeItem('resolved_role');
-        sessionStorage.removeItem('resolved_center_id');
-        setLoading(false);
-      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
-        fetchUserData();
+      if (event === 'SIGNED_OUT' || event === 'SIGNED_IN') {
+        clearTimeout(initialFetch);
+        current.current?.abort();
+        current.current = null;
+        clearProfile();
+        setLoading(event === 'SIGNED_IN');
+      }
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        void fetchUserData();
       }
     });
-
     return () => {
-      mounted = false;
+      current.current?.abort();
+      current.current = null;
       clearTimeout(initialFetch);
       listener.subscription.unsubscribe();
     };
-  }, [supabase, fetchUserData]);
+  }, [clearProfile, supabase, fetchUserData]);
+
+  useEffect(() => {
+    function changed(event: StorageEvent) {
+      if (event.key === 'publicat.contextChanged') window.location.reload();
+    }
+    function resume(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener('storage', changed);
+    window.addEventListener('pageshow', resume);
+    const timer = centerMode && setTimeout(() => window.location.replace('/mode-centre'),
+      Math.max(0, Date.parse(centerMode.expiresAt) - Date.now() + 500));
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('storage', changed);
+      window.removeEventListener('pageshow', resume);
+    };
+  }, [centerMode]);
 
   const value = useMemo(() => ({
+    centerMode,
     user,
     role,
     centerId,
     loading,
     error,
     refreshAuth: fetchUserData,
-  }), [user, role, centerId, loading, error, fetchUserData]);
+  }), [centerMode, user, role, centerId, loading, error, fetchUserData]);
 
   return (
     <AuthContext.Provider value={value}>

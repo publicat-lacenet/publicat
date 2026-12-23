@@ -7,7 +7,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  const { supabase, user, profile } = await getZoomSession()
+  const { supabase, user, profile } = await getZoomSession(request)
   if (!user) return NextResponse.json({ error: 'No autoritzat' }, { status: 401 })
   if (!profile?.is_active || profile.role !== 'admin_global') {
     return NextResponse.json({ error: 'No tens permisos per editar materials' }, { status: 403 })
@@ -36,7 +36,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  const { supabase, user, profile } = await getZoomSession()
+  const { supabase, user, profile } = await getZoomSession(_request)
   if (!user) return NextResponse.json({ error: 'No autoritzat' }, { status: 401 })
   if (!profile?.is_active || profile.role !== 'admin_global') {
     return NextResponse.json({ error: 'No tens permisos per eliminar materials' }, { status: 403 })

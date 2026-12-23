@@ -1,5 +1,6 @@
 'use client';
 
+import { apiFetch } from '@/utils/supabase/center-mode'
 import { useState, useRef } from 'react';
 import * as tus from 'tus-js-client';
 
@@ -54,7 +55,7 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
     
     try {
       // 1. Obtenir ticket d'upload de Vimeo
-      const ticketRes = await fetch('/api/vimeo/upload/ticket', {
+      const ticketRes = await apiFetch('/api/vimeo/upload/ticket', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

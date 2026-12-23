@@ -28,6 +28,7 @@ function fixture(t) {
   let profile = { role:'admin_global', center_id: 'center', is_active: true }
   modules['@/utils/supabase/server'] = { createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: profile.role ? { id: 'user' } : null } }) },
+    rpc: () => ({ data: profile.is_active ? { ...profile, actor_id: 'user' } : null }),
     from: () => ({ select() { return this }, eq() { return this }, single: async () => ({data:profile}) })
   }) }
   modules['@/utils/supabase/active-profile'] = load('utils/supabase/active-profile.ts')
