@@ -19,7 +19,7 @@ export type Resource = {
   player?: string
   thumbnail?: string
   duration?: number
-  tutorial?: 'llistes' | 'visor'
+  tutorial?: 'llistes' | 'visor' | 'contingut'
   filename?: string
   size?: number
   cover: boolean

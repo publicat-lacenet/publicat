@@ -269,3 +269,9 @@ Decisió de producte implementada:
 - Els textos de la interfície interna es tradueixen amb lib/i18n/private.ts. Cal mantenir el text català i les tres traduccions en canviar els literals. Es conserven els continguts dels centres. Alguns avisos i errors del servidor es mantenen en català. L’aranès queda pendent de revisió lingüística.
 - Verificació local amb compilació de producció, lint, 89 proves i Chrome amb perfils simulats d’administració, professorat, alumnat i mode centre. Comprovats el canvi d’idioma amb la cerca escrita, el contrast, el retorn del focus amb Esc, la persistència i la pantalla completa de la previsualització.
 - Còpia de publicació integrada sobre main 26aeb02 amb les dependències i els fluxos de main. Verificats lint, 41 proves, compilació i Chrome amb perfils simulats de 320 a 1440 px, inclosa la previsualització a pantalla completa.
+
+## Videotutorial de Contingut · 2026-12-24
+
+- Publicat a Vimeo com a ocult, fora del catàleg dels centres. El vídeo aprovat dura 3 min 42 s, té 14 capítols i utilitza la veu sintètica d’OpenAI de la prova. Aquesta acceptació és específica del vídeo, pendent de trobar una locució catalana millor per als següents.
+- La capçalera de Contingut i Recursos reutilitzen `/api/tutorials/contingut`. Només hi accedeixen els perfils actius `editor_profe` i `admin_global`. L’enllaç ocult de Vimeo es pot reenviar un cop obert.
+- La migració `20261224091223` afegeix la fitxa de Contingut a «Tutorials de PUBLI*CAT» i manté obligatori `teachers: true`. La còpia aïllada de comprovació parteix de les 54 versions aplicades, incloses cinc versions absents de main. No inclou les dues migracions locals pendents d’invitacions i ZOOM.

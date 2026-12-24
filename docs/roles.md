@@ -85,7 +85,7 @@ Restriccions:
 
 ## Recursos de Lacenet
 
-La [biblioteca de Lacenet](ui/recursos.md) és comuna als centres. Només `admin_global` modifica els recursos i les categories i pot veure materials ocults o de categories inactives. El professorat consulta tot el que està publicat en categories actives. L’alumnat només hi veu els recursos per a tothom. El tutorial de Llistes queda reservat al professorat i l’administració. El rol `display`, els perfils inactius i els visitants no hi tenen accés. L’API comprova també el permís per a cada portada, fitxer i descàrrega.
+La [biblioteca de Lacenet](ui/recursos.md) és comuna als centres. Només `admin_global` modifica els recursos i les categories i pot veure materials ocults o de categories inactives. El professorat consulta tot el que està publicat en categories actives. L’alumnat només hi veu els recursos per a tothom. Els tutorials de Contingut, de Llistes i del Visor queden reservats al professorat i l’administració. El rol `display`, els perfils inactius i els visitants no hi tenen accés. L’API comprova també el permís per a cada portada, fitxer i descàrrega.
 
 ## Convidats temporals
 

@@ -115,23 +115,26 @@ test('No redirigeix si Vimeo canvia el domini, el vídeo, la privacitat o l’es
   }
 })
 
-test('Visor i Recursos autoritzen només el professorat editor i administració', async () => {
-  const id = registry.findTutorial('visor', 'editor_profe').videoId
-  assert.notEqual(id, videoId)
-  const target = 'https://vimeo.com/' + id + '/visorHash'
-  for (const role of ['editor_profe', 'admin_global']) {
-    const { get } = fixture(role, { video: { link: target } })
-    const direct = await get('visor')
-    assert.equal(direct.status, 307)
-    assert.equal(direct.headers.get('location'), target)
-    const embedded = await get('visor', true)
-    assert.equal(embedded.headers.get('cache-control'), 'private, no-store')
-    assert.deepEqual(await embedded.json(), { player: 'https://player.vimeo.com/video/' + id + '?h=visorHash' })
-  }
-  for (const [role, profile] of [[null], ['display'], ['editor_alumne'], ['editor_profe', {is_active:false}], ['admin_global', {is_active:false}]]) {
-    const { get, calls } = fixture(role, { profile, editable: true })
-    for (const player of [false, true]) assert.equal((await get('visor', player)).status, role ? 403 : 401)
-    assert.equal(calls.length, 0)
-  }
-  assert.equal((await fixture('editor_alumne').status(id)).status, 404)
-})
+for (const section of ['visor', 'contingut']) {
+  test(`Accés directe i des de Recursos a ${section} només per a professorat editor i administració`, async () => {
+    const id = registry.findTutorial(section, 'editor_profe').videoId
+    assert.notEqual(id, videoId)
+    if (section === 'contingut') assert.notEqual(id, registry.findTutorial('visor', 'editor_profe').videoId)
+    const target = 'https://vimeo.com/' + id + '/testHash'
+    for (const role of ['editor_profe', 'admin_global']) {
+      const { get } = fixture(role, { video: { link: target } })
+      const direct = await get(section)
+      assert.equal(direct.status, 307)
+      assert.equal(direct.headers.get('location'), target)
+      const embedded = await get(section, true)
+      assert.equal(embedded.headers.get('cache-control'), 'private, no-store')
+      assert.deepEqual(await embedded.json(), { player: 'https://player.vimeo.com/video/' + id + '?h=testHash' })
+    }
+    for (const [role, profile] of [[null], ['display'], ['editor_alumne'], ['editor_profe', {is_active:false}], ['admin_global', {is_active:false}]]) {
+      const { get, calls } = fixture(role, { profile, editable: true })
+      for (const player of [false, true]) assert.equal((await get(section, player)).status, role ? 403 : 401)
+      assert.equal(calls.length, 0)
+    }
+    assert.equal((await fixture('editor_alumne').status(id)).status, 404)
+  })
+}

@@ -106,7 +106,7 @@ test('Cal un perfil actiu i només administració escriu. Producció queda aïll
     assert.equal(result.status,status)
     if (status === 200) {
       const {resources} = await result.json()
-      assert.deepEqual(resources.map(r => r.tutorial), role === 'editor_profe' ? ['llistes', 'visor'] : [])
+      assert.deepEqual(resources.map(r => r.tutorial), role === 'editor_profe' ? ['llistes', 'visor', 'contingut'] : [])
     }
     assert.equal((await send('POST',fields)).status, role ? 403 : 401)
     assert.equal((await send('POST',{ name:'Test' },0,'categories')).status,role ? 403 : 401)

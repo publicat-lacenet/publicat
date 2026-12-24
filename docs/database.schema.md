@@ -555,7 +555,7 @@ El 22 de desembre de 2026 s’ha confirmat que `zoom-materials` és privat. Les 
 La [migració 20261222132022](../supabase/migrations/20261222132022_resource_library.sql) crea quatre taules amb RLS i sense accés directe per a `anon` ni `authenticated`.
 
 - `resource_categories` ordena i activa les categories de la biblioteca global.
-- `resources.category_id` referencia la categoria. `item` conté la fitxa JSON, l’autoria, la visibilitat, el format i les referències privades. La restricció `resources_item_check` admet els tutorials `llistes` i `visor` amb `teachers: true`. La fitxa no desa l’enllaç ocult de Vimeo. La migració `20261223114404` afegeix `tutorial-visor` a `cat-0` i incrementa la revisió del catàleg.
+- `resources.category_id` referencia la categoria. `item` conté la fitxa JSON, l’autoria, la visibilitat, el format i les referències privades. La restricció `resources_item_check` admet els tutorials `llistes`, `visor` i `contingut` amb `teachers: true`. La fitxa no desa l’enllaç ocult de Vimeo. La migració `20261223114404` afegeix `tutorial-visor` i la `20261224091223` afegeix `tutorial-contingut` a `cat-0`. Totes dues incrementen la revisió del catàleg.
 - `resource_revision` serialitza l’edició del catàleg per evitar sobreescriptures.
 - `resource_uploads` registra el titular, tipus, mida, ruta i estat de cada fitxer o portada. Les referències a Storage es validen a la transacció d’escriptura.
 

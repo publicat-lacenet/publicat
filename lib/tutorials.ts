@@ -8,6 +8,7 @@ type Tutorial = {
 
 // Només per a ús del servidor. Cada perfil rep exclusivament la seva versió.
 const tutorials: Tutorial[] = [
+  { section: 'contingut', roles: ['admin_global', 'editor_profe'], videoId: '1257779672' },
   { section: 'llistes', roles: ['admin_global', 'editor_profe'], videoId: '1257302782' },
   { section: 'visor', roles: ['admin_global', 'editor_profe'], videoId: '1257575066' },
 ]

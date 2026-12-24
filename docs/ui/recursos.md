@@ -12,7 +12,7 @@ Obre [Recursos](https://www.publicat.org/recursos) amb la sessió habitual de PU
 
 ### Consulta i fitxers
 
-- Els [permisos](../roles.md) es comproven al servidor segons el perfil actiu. Els tutorials de Llistes i del Visor es mostren a «Tutorials de PUBLI*CAT» només per a professors editors i administradors globals. Tant el reproductor com l’enllaç a una pestanya nova comproven el perfil al servidor abans de consultar Vimeo.
+- Els [permisos](../roles.md) es comproven al servidor segons el perfil actiu. Els tutorials de Contingut, de Llistes i del Visor es mostren a «Tutorials de PUBLI*CAT» només per a professors editors i administradors globals. Tant el reproductor com l’enllaç a una pestanya nova comproven el perfil al servidor abans de consultar Vimeo.
 - Màxim de 50 MB per fitxer. El visor admet PDF, imatges JPG/PNG/WebP, àudio MP3/WAV/OGG i vídeo MP4/WebM/MOV segons els còdecs del navegador. En producció els PDF sense portada mostren la icona. En desenvolupament es pot generar la primera pàgina amb `pdftoppm`.
 - Els fitxers DOC, DOCX, ODT, PPT, PPTX, ODP, XLS, XLSX, ODS i ZIP es descarreguen. Els enllaços externs s’obren en una altra pestanya. Els reproductors de Vimeo i YouTube depenen dels permisos d’incrustació de l’original.
 - El filtre de destinataris s’aplica dins de PUBLI*CAT. Les adreces de tercers segueixen subjectes a la configuració del proveïdor.

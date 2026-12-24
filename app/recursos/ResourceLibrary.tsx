@@ -28,14 +28,19 @@ function Cover({ item, eager }: {item: Resource; eager?: boolean}) {
   const tr = useTranslation()
   const [failed, setFailed] = useState('')
   const Icon = icons[item.format]
-  const TutorialIcon = item.tutorial === 'visor' ? Monitor : ListVideo
+  const tutorials = {
+    contingut: { icon: Video, label: tr("Contingut") },
+    llistes: { icon: ListVideo, label: tr("Llistes") },
+    visor: { icon: Monitor, label: tr("Visor") },
+  }
+  const tutorial = item.tutorial && tutorials[item.tutorial]
   const src = item.cover ? mediaUrl(item.id, 'cover') : item.format === 'image' ? mediaUrl(item.id, 'file') : item.thumbnail
   return <div className={'relative flex aspect-video items-center justify-center overflow-hidden ' + colors[item.format]}>
     {src && failed !== src ? <Image unoptimized src={src} fill alt="" loading={eager ? 'eager' : 'lazy'}
       className={item.format === 'pdf' ? 'bg-gray-100 object-contain p-2' : 'object-cover object-top'} onError={() => setFailed(src)}/>
-      : item.tutorial ? <div className="flex h-full w-full items-center justify-center gap-4 bg-[#FEDD2C] text-gray-900">
-        <TutorialIcon size={48} strokeWidth={1.6}/><div className="text-left"><span className="text-xs font-bold tracking-widest">PUBLI*CAT</span>
-        <div className="text-3xl font-bold">{item.tutorial === 'visor' ? tr("Visor") : tr("Llistes")}</div></div></div>
+      : tutorial ? <div className="flex h-full w-full items-center justify-center gap-4 bg-[#FEDD2C] text-gray-900">
+        <tutorial.icon size={48} strokeWidth={1.6}/><div className="text-left"><span className="text-xs font-bold tracking-widest">PUBLI*CAT</span>
+        <div className="text-3xl font-bold">{tutorial.label}</div></div></div>
       : item.format === 'video' && item.filename ? <video muted preload="metadata" className="absolute inset-0 h-full w-full object-cover" src={mediaUrl(item.id,'file') + '#t=0.1'}/>
       : <Icon size={56} strokeWidth={1.5}/>}
     <span className="absolute bottom-3 left-3 rounded-md bg-gray-950/85 px-2 py-1 text-xs font-medium text-white">{tr(formats[item.format])}</span>

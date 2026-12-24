@@ -45,6 +45,8 @@ Els ajustos no es traslladen a les pantalles informatives dels centres.
 
 ### Contingut
 
+- A la capçalera, «Vídeo tutorial» obre «Com gestionar el contingut» en una pestanya nova. El professorat editor i l’administració global amb perfil actiu també el poden veure a Recursos. L’accés es comprova al servidor en carregar la pàgina i en obrir el vídeo.
+
 - Graella de videos.
 - Filtres per estat, centre/zona, tags i hashtags.
 - Alta per URL Vimeo o pujada directa.

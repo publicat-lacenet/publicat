@@ -34,6 +34,11 @@ function initialCatalog(): Catalog {
       description: 'Aprèn a configurar el logotip, la capçalera, el rellotge, els anuncis i la franja de missatges. Comprova el resultat a la pantalla de la biblioteca.',
       category: 'cat-0', teachers: true, featured: true, published: true, format: 'video',
       created: '2026-12-23T00:00:00Z', duration: 266, cover: false, author: 'Lacenet', center: null,
+    }, {
+      id: 'tutorial-contingut', tutorial: 'contingut', title: 'Com gestionar el contingut',
+      description: 'Aprèn a cercar, publicar i compartir vídeos. Revisa les propostes de l’alumnat i demana correccions abans d’aprovar-les.',
+      category: 'cat-0', teachers: true, featured: true, published: true, format: 'video',
+      created: '2026-12-24T00:00:00Z', duration: 222, cover: false, author: 'Lacenet', center: null,
     }],
   }
 }
