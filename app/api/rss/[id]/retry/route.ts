@@ -2,16 +2,8 @@ import { getActiveProfile, serviceContext } from '@/utils/supabase/active-profil
 import { createClient } from '@/utils/supabase/server';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
-import Parser from 'rss-parser';
+import { readPublicFeed, FeedError } from '@/lib/rss/read-public-feed';
 import { extractImage } from '@/lib/rss/extract-image';
-
-const parser = new Parser({
-  timeout: 10000,
-  headers: {
-    'User-Agent': 'Publicat/1.0 (https://publicat.cat)',
-    Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml',
-  },
-});
 
 // POST /api/rss/[id]/retry - Reintentar fetch d'un feed amb errors
 export async function POST(
@@ -66,7 +58,7 @@ export async function POST(
 
   try {
     // Intentar fetch del feed
-    const feed = await parser.parseURL(existingFeed.url);
+    const feed = await readPublicFeed(existingFeed.url, { stored: true });
 
     if (!feed.items || feed.items.length === 0) {
       return NextResponse.json(
@@ -113,8 +105,8 @@ export async function POST(
       .single();
 
     if (updateError) {
-      console.error('Error updating feed:', updateError);
-      return NextResponse.json({ error: updateError.message }, { status: 500 });
+      console.error('Error updating feed:', updateError.code);
+      return NextResponse.json({ error: 'No s’ha pogut actualitzar el canal.' }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -123,8 +115,7 @@ export async function POST(
       message: 'Feed actualitzat correctament',
     });
   } catch (error) {
-    console.error('Error retrying feed:', error);
-    const message = (error instanceof Error && error.message) || 'Error desconegut';
+    const message = error instanceof FeedError ? error.message : 'No s’ha pogut actualitzar el canal.';
 
     // Actualitzar l'error però no desactivar (admin client per bypass RLS)
     const supabaseAdmin = createAdminClient(
@@ -138,7 +129,7 @@ export async function POST(
       .eq('id', id);
 
     return NextResponse.json(
-      { error: `Error al obtenir el feed: ${message}` },
+      { error: message },
       { status: 400 }
     );
   }

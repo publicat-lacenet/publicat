@@ -52,8 +52,7 @@ interface Video {
   uploaded_by?: {
     id: string;
     full_name: string | null;
-    email: string;
-  };
+  } | null;
 }
 
 interface VideoCardProps {

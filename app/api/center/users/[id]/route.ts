@@ -158,6 +158,7 @@ export async function PATCH(
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
+    // Sync auth metadata if role changed
     if (updates.role) {
       await supabaseAdmin.auth.admin.updateUserById(id, {
         user_metadata: { role: updates.role },

@@ -1,15 +1,7 @@
 import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
-import Parser from 'rss-parser';
-
-const parser = new Parser({
-  timeout: 10000,
-  headers: {
-    'User-Agent': 'Publicat/1.0 (https://publicat.cat)',
-    Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml',
-  },
-});
+import { readPublicFeed, FeedError } from '@/lib/rss/read-public-feed';
 
 // Compact rotation positions for a center so they are sequential (0, 1, 2, ...)
 async function compactRotationPositions(
@@ -50,6 +42,7 @@ export async function GET(
   if (!user) {
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
+  if (!await getActiveProfile(supabase, user.id)) return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
 
   // Obtenir el feed
   const { data: feed, error } = await supabase
@@ -140,7 +133,10 @@ export async function PATCH(
     );
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Petició RSS no vàlida' }, { status: 400 });
+  }
   const { name, url, is_active, is_in_rotation } = body;
 
   // Preparar actualització
@@ -154,7 +150,7 @@ export async function PATCH(
   } = {};
 
   if (name !== undefined) {
-    if (name.trim() === '') {
+    if (typeof name !== 'string' || name.trim() === '') {
       return NextResponse.json(
         { error: 'El nom del feed no pot estar buit' },
         { status: 400 }
@@ -164,7 +160,7 @@ export async function PATCH(
   }
 
   if (url !== undefined && url !== existingFeed.url) {
-    if (url.trim() === '') {
+    if (typeof url !== 'string' || url.trim() === '') {
       return NextResponse.json(
         { error: "L'URL del feed no pot estar buida" },
         { status: 400 }
@@ -172,7 +168,7 @@ export async function PATCH(
     }
     // Validar nova URL
     try {
-      const feed = await parser.parseURL(url);
+      const feed = await readPublicFeed(url.trim());
       if (!feed.items || feed.items.length === 0) {
         return NextResponse.json(
           { error: 'El feed no conté cap ítem' },
@@ -182,9 +178,9 @@ export async function PATCH(
       updateData.url = url.trim();
       updateData.error_count = 0;
       updateData.last_error = null;
-    } catch {
+    } catch (error) {
       return NextResponse.json(
-        { error: "No s'ha pogut validar la nova URL del feed" },
+        { error: error instanceof FeedError ? error.message : 'No s’ha pogut validar la nova URL del canal.' },
         { status: 400 }
       );
     }
@@ -250,8 +246,8 @@ export async function PATCH(
     .single();
 
   if (updateError) {
-    console.error('Error updating feed:', updateError);
-    return NextResponse.json({ error: updateError.message }, { status: 500 });
+    console.error('Error updating feed:', updateError.code);
+    return NextResponse.json({ error: 'No s’ha pogut actualitzar el canal.' }, { status: 500 });
   }
 
   return NextResponse.json({
@@ -318,8 +314,8 @@ export async function DELETE(
     .eq('id', id);
 
   if (deleteError) {
-    console.error('Error deleting feed:', deleteError);
-    return NextResponse.json({ error: deleteError.message }, { status: 500 });
+    console.error('Error deleting feed:', deleteError.code);
+    return NextResponse.json({ error: 'No s’ha pogut eliminar el canal.' }, { status: 500 });
   }
 
   // Compact remaining rotation positions for the center

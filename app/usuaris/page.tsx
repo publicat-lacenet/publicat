@@ -335,7 +335,7 @@ export default function UsuarisPage() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
-                        {u.onboarding_status === 'invited' && (
+                        {u.is_active && u.onboarding_status === 'invited' && (
                           <button
                             onClick={() => handleResendInvite(u)}
                             className="px-2 py-1 text-xs bg-yellow-50 text-yellow-700 hover:bg-yellow-100 rounded-lg transition-colors"

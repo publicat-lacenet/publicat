@@ -42,7 +42,9 @@ export default function AppSidebar() {
 
   // Fetch pending videos count per editor_profe
   useEffect(() => {
-    if (role !== 'editor_profe') return;
+    if (!role || role !== 'editor_profe') {
+      return;
+    }
 
     const fetchPendingCount = async () => {
       try {
@@ -103,7 +105,9 @@ export default function AppSidebar() {
 
   // Fetch needs_revision count per editor_alumne (polling cada 60s)
   useEffect(() => {
-    if (role !== 'editor_alumne' || !user?.id || !centerId) return;
+    if (!role || role !== 'editor_alumne' || !user?.id || !centerId) {
+      return;
+    }
 
     const fetchRevisionCount = async () => {
       try {

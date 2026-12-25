@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {
@@ -10,7 +11,8 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: '**.supabase.co',
+        hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://tvsafusrasfzubiujavk.supabase.co').hostname,
+        port: '',
         pathname: '/storage/v1/object/public/center-logos/**',
       },
     ],
@@ -43,6 +45,14 @@ const nextConfig: NextConfig = {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=()', // Restringir permisos innecessaris
           },
+        ],
+      },
+      {
+        // Els enllaços d’invitació i recuperació poden contenir un codi d’un sol ús.
+        source: '/auth/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'private, no-store' },
         ],
       },
     ];

@@ -12,13 +12,13 @@ export async function PATCH(
   // Verificar que l'usuari és admin_global
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
 
   const profile = await getActiveProfile(supabase, user.id);
 
   if (profile?.role !== 'admin_global') {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    return NextResponse.json({ error: 'Accés denegat' }, { status: 403 });
   }
 
   // Obtenir dades del body

@@ -56,6 +56,7 @@ const messages = {
   profileError: "We couldn’t verify an active profile. Contact the administrator.",
   sessionError: "We couldn’t check your session.",
   loginError: "We couldn’t sign you in. Check your details and try again.",
+  activationError: "We couldn’t confirm profile activation. Sign in again or contact your school.",
 
   active: "Active session detected",
   current: "You’re already signed in with this account:",

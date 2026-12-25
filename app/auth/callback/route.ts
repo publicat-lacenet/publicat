@@ -1,25 +1,24 @@
+import { activateOwnInvitation } from '@/lib/auth/activate'
+import { authOrigin } from '@/lib/auth/request-origin'
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 
 export async function GET(request: Request) {
-    const { searchParams, origin } = new URL(request.url)
+    const { searchParams } = new URL(request.url)
+    const origin = authOrigin(request)
     const code = searchParams.get('code')
     const token_hash = searchParams.get('token_hash')
     const type = searchParams.get('type')
 
-    // Validar el paràmetre 'next' per evitar Open Redirect
-    // Només permetre paths relatius que comencin amb / (no // ni URLs externes)
-    let next = searchParams.get('next') ?? '/dashboard'
-    if (!next.startsWith('/') || next.startsWith('//')) {
-        next = '/dashboard'
-    }
+    const next = type === 'recovery' || searchParams.get('next') === '/reset-password/confirm'
+        ? '/reset-password/confirm' : '/dashboard'
 
-    // Si es una invitación, redirigir a /auth/confirm con los parámetros
     if (type === 'invite' && token_hash) {
-        return NextResponse.redirect(
-            `${origin}/auth/confirm?token_hash=${token_hash}&type=${type}`
-        )
+        const confirm = new URL('/auth/confirm', origin)
+        confirm.searchParams.set('token_hash', token_hash)
+        confirm.searchParams.set('type', 'invite')
+        return NextResponse.redirect(confirm)
     }
 
     // Si es recuperación de contraseña, procesar el token y redirigir
@@ -74,13 +73,9 @@ export async function GET(request: Request) {
         )
         const { error, data } = await supabase.auth.exchangeCodeForSession(code)
         if (!error && data.user) {
-            // Marcar onboarding com a completat en el primer login exitós
-            await supabase
-                .from('users')
-                .update({ onboarding_status: 'active' })
-                .eq('id', data.user.id)
-                .eq('onboarding_status', 'invited')
-            
+            if (next === '/dashboard' && !(await activateOwnInvitation(supabase))) {
+                return NextResponse.redirect(new URL('/auth/auth-code-error', origin))
+            }
             return NextResponse.redirect(`${origin}${next}`)
         }
     }

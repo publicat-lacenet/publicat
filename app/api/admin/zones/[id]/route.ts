@@ -1,14 +1,26 @@
 import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+import { createServerClient } from '@supabase/ssr';
+import { cookies } from 'next/headers';
 
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const cookieStore = await cookies();
   const { id } = await params;
 
-  const supabase = await createClient(request);
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value;
+        },
+      },
+    }
+  );
 
   // Verificar que l'usuari és admin_global
   const { data: { user } } = await supabase.auth.getUser();
@@ -69,9 +81,20 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const cookieStore = await cookies();
   const { id } = await params;
 
-  const supabase = await createClient(request);
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value;
+        },
+      },
+    }
+  );
 
   // Verificar que l'usuari és admin_global
   const { data: { user } } = await supabase.auth.getUser();

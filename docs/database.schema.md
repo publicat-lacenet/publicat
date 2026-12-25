@@ -2,7 +2,18 @@
 
 Document canònic del mapa de base de dades de PUBLI*CAT. Descriu l'estructura real verificada, les relacions principals i les regles que cal preservar quan es modifica schema, RLS o fluxos de dades.
 
-Última verificació: 2026-07-16 contra la BD real `publicat_videos` (`tvsafusrasfzubiujavk`) via `DATABASE_URL`, sense exposar credencials.
+Historial i permisos de Recursos i Vimeo verificats el 2026-12-25 a `publicat_videos` (`tvsafusrasfzubiujavk`). Les xifres dels apartats anteriors es refereixen a la data de cada intervenció.
+
+## Tres migracions aplicades · 2026-12-25
+
+Les tres migracions s’han aplicat a `publicat_videos` el 25 de desembre. Les d’invitacions i ZOOM precedien sis versions ja aplicades. La simulació ampliada va identificar només les tres previstes. Després de l’aplicació, hi ha 58 fitxers i 58 versions registrades. La simulació ordinària confirma que no queda cap migració pendent.
+
+- [Invitacions](../supabase/migrations/20261222101256_activate_verified_invitation.sql). `public.activate_own_invitation()` utilitza la identitat de la sessió i delega en una funció privada amb camí fix. L’usuari només pot activar el seu perfil habilitat en estat `invited`, si coincideixen els correus, Auth ha confirmat l’adreça, hi ha un inici de sessió i s’ha definit la contrasenya. No es retornen dades d’Auth. No es concedeix cap permís general d’edició ni es canvien registres en bloc. `public.invitation_email_available(text)` es reserva al servidor.
+- [Pujades de ZOOM](../supabase/migrations/20261222101305_protect_zoom_upload_completion.sql). `zoom_pending_uploads.cleanup_started_at` registra una reserva de neteja. Les funcions `finalize_zoom_upload` i `claim_zoom_upload_cleanup` només són executables pel rol de servei. Bloquegen el mateix tiquet i comproven el seu estat. La primera confirma el recurs i el tiquet en una transacció. La segona rebutja els fitxers en ús i admet reintents després de 15 minuts si una neteja s’interromp. No hi ha cap operació SQL sobre Storage ni sobre vídeos.
+
+- [Referències de Vimeo a Recursos](../supabase/migrations/20261225160539_protect_vimeo_resource_references.sql). `public.resource_vimeo_ids(jsonb)` extreu els identificadors de `item.url` i `item.player`. `public.authorize_vimeo_removal(uuid,text)` comprova tots els usos, inclosos els recursos inactius o restringits. La funció anterior `public.can_remove_vimeo` hi delega. Totes tres són `SECURITY INVOKER` amb `search_path` buit i execució restringida al servei de servidor. El trigger privat `guard_resource_vimeo_links` comprova els enllaços nous després d’inserir o canviar la fitxa. Utilitza el mateix bloqueig transaccional per identificador que l’autorització. No canvia cap política RLS ni actualitza la cua.
+
+Les reversions homònimes a `supabase/rollback/` preserven les activacions completades. La de ZOOM s’atura si queden reserves per revisar. La de Recursos restaura la comprovació original sense la biblioteca i requereix mantenir les baixes desactivades. Vegeu [les proves de laboratori](../supabase/lab/README.md).
 
 ## Fonts de veritat
 

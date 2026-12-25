@@ -51,3 +51,6 @@ next-env.d.ts
 /codex-dev-server.*.log
 /notatemporal.txt
 /nul
+
+# Inventaris i fitxers privats de Supabase Storage
+/copies-seguretat/

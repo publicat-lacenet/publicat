@@ -71,7 +71,8 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
         throw new Error(error.error || 'Error creant upload ticket');
       }
       
-      const { upload_link, video_id } = await ticketRes.json();
+      const { upload_link, video_id, status_proof } = await ticketRes.json();
+      if (!status_proof) throw new Error('No s’ha rebut el tiquet de consulta');
       
       // 2. Pujar fitxer amb Tus
       const upload = new tus.Upload(file, {
@@ -83,8 +84,7 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
           filename: file.name,
           filetype: file.type,
         },
-        onError: (error) => {
-          console.error('Error durant la pujada:', error);
+        onError: () => {
           onError('Error pujant el vídeo. Si us plau, torna-ho a intentar.');
           updateStatus('idle');
         },
@@ -93,11 +93,10 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
           setProgress(percentage);
         },
         onSuccess: async () => {
-          console.log('Pujada completada!');
           updateStatus('processing');
           
           // 3. Polling per esperar que Vimeo processi el vídeo
-          await pollVideoStatus(video_id);
+          await pollVideoStatus(video_id, status_proof);
         },
       });
       
@@ -105,13 +104,12 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
       upload.start();
       
     } catch (error: unknown) {
-      console.error('Error:', error);
       onError(error instanceof Error ? error.message : 'Error inesperat');
       updateStatus('idle');
     }
   };
   
-  const pollVideoStatus = async (videoId: string) => {
+  const pollVideoStatus = async (videoId: string, proof: string) => {
     const maxAttempts = 60; // 5 minuts màxim
     let attempts = 0;
     
@@ -123,10 +121,16 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
       }
       
       try {
-        const res = await fetch(`/api/vimeo/status/${videoId}`);
+        const res = await fetch(`/api/vimeo/status/${videoId}`, {
+          headers: { 'X-Vimeo-Upload': proof }, cache: 'no-store', redirect: 'error',
+        });
+        if (res.status === 401 || res.status === 403) {
+          onError('No es pot consultar la pujada. Comprova la sessió abans de tornar-ho a provar.');
+          updateStatus('idle');
+          return;
+        }
         const data = await res.json();
         
-        console.log(`📊 Polling attempt ${attempts + 1}:`, data);
         
         // Esperar que el vídeo sigui playable I tingui thumbnail real (no placeholder)
         if (data.is_playable && data.has_real_thumbnail) {
@@ -139,7 +143,6 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
             duration: data.duration,
           };
           
-          console.log('✅ Vídeo disponible amb thumbnail real! Cridant onUploadComplete amb:', { vimeoUrl, metadata });
 
           // IMPORTANT: Cridem onUploadComplete ABANS de canviar l'estat local
           // perquè el pare pugui rebre les dades correctament
@@ -153,8 +156,7 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
           setTimeout(poll, 5000);
         }
         
-      } catch (error) {
-        console.error('Error checking video status:', error);
+      } catch {
         attempts++;
         setTimeout(poll, 5000);
       }

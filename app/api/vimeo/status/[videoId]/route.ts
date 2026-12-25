@@ -1,7 +1,8 @@
-import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { isTutorialVideo } from '@/lib/tutorials';
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
+import { canReadUpload } from '@/lib/vimeo/upload-status';
 
 type VimeoPictureSize = {
   width: number;
@@ -44,9 +45,14 @@ export async function GET(
   if (!/^[1-9]\d*$/.test(videoId) || isTutorialVideo(videoId)) {
     return NextResponse.json({ error: 'Vídeo no trobat' }, { status: 404 });
   }
+  if (!canReadUpload(request.headers.get('X-Vimeo-Upload'), videoId, user.id, profile.center_id)) {
+    return NextResponse.json({ error: 'El tiquet de consulta no és vàlid o ha caducat' }, { status: 403 });
+  }
 
   try {
     const response = await fetch(`https://api.vimeo.com/videos/${videoId}`, {
+      redirect: 'error',
+      cache: 'no-store',
       headers: {
         'Authorization': `Bearer ${process.env.VIMEO_ACCESS_TOKEN}`,
         'Accept': 'application/vnd.vimeo.*+json;version=3.4',
@@ -61,6 +67,9 @@ export async function GET(
     }
     
     const data = await response.json();
+    if (data.uri !== '/videos/' + videoId) {
+      return NextResponse.json({ error: 'No s’ha pogut confirmar la pujada' }, { status: 502 });
+    }
     
     // Extreure el hash de privacitat de la URL (per vídeos unlisted)
     // Format: https://vimeo.com/123456789/abc123def
@@ -85,10 +94,10 @@ export async function GET(
       thumbnail,
       has_real_thumbnail: hasRealThumbnail,
       duration: data.duration || 0,
-    });
+    }, { headers: { 'Cache-Control': 'private, no-store' } });
     
-  } catch (error) {
-    console.error('Error checking Vimeo video status:', error);
+  } catch {
+    console.error('[Vimeo] No s’ha pogut consultar l’estat de la pujada');
     return NextResponse.json(
       { error: 'Error de servidor' },
       { status: 500 }

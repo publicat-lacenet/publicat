@@ -40,7 +40,7 @@ interface Video {
   }>;
   uploaded_by?: {
     full_name: string | null;
-  };
+  } | null;
 }
 
 interface VideoPreviewModalProps {
@@ -98,11 +98,8 @@ export default function VideoPreviewModal({
 
   const handleReject = () => {
     if (onReject) {
-      const confirmed = confirm('Segur que vols rebutjar i eliminar aquest vídeo definitivament? Aquesta acció no es pot desfer.');
-      if (confirmed) {
-        onReject(video.id);
-        onClose();
-      }
+      // La pàgina de contingut mostra la confirmació comuna abans de fer la baixa.
+      onReject(video.id);
     }
   };
 

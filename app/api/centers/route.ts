@@ -1,3 +1,4 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 
@@ -10,6 +11,7 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
+  if (!await getActiveProfile(supabase, user.id)) return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
 
   // Obtenir tots els centres actius
   const { data: centers, error } = await supabase

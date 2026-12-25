@@ -1,6 +1,7 @@
 "use client";
 
-import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password-policy";
+import { activateOwnInvitation } from '@/lib/auth/activate'
+import { isLongEnough, MIN_PASSWORD_LENGTH } from "@/lib/auth/password-policy";
 import { createClient } from "@/utils/supabase/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -31,7 +32,7 @@ function ConfirmResetPasswordForm() {
       return;
     }
 
-    if (password.length < MIN_PASSWORD_LENGTH) {
+    if (!isLongEnough(password)) {
       setError("tooShort");
       return;
     }
@@ -44,6 +45,9 @@ function ConfirmResetPasswordForm() {
 
     if (error) {
       setError("saveError");
+      setLoading(false);
+    } else if (!(await activateOwnInvitation(supabase))) {
+      setError("activationError");
       setLoading(false);
     } else {
       router.push("/pantalla");

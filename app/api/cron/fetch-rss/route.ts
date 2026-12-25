@@ -1,18 +1,9 @@
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
-import Parser from 'rss-parser';
+import { readPublicFeed, FeedError } from '@/lib/rss/read-public-feed';
 import { extractImage } from '@/lib/rss/extract-image';
 import { processMediaCleanupJobs } from '@/lib/media-cleanup';
-
 import { processZoomLifecycle } from '@/lib/zoom/cleanup';
-
-const parser = new Parser({
-  timeout: 10000,
-  headers: {
-    'User-Agent': 'Publicat/1.0 (https://publicat.cat)',
-    Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml',
-  },
-});
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Error desconegut';
@@ -23,20 +14,11 @@ export async function GET(request: NextRequest) {
   // Verificar autorització del cron job
   const authHeader = request.headers.get('authorization');
   const cronSecret = process.env.CRON_SECRET;
-  const isLocalDev = process.env.NODE_ENV === 'development';
-
-  if (!cronSecret && !isLocalDev) {
-    return NextResponse.json(
-      { error: 'CRON_SECRET no està configurat' },
-      { status: 500 }
-    );
+  if (!cronSecret) {
+    return NextResponse.json({ error: 'Servei no configurat' }, { status: 503 });
   }
-
-  // En local es permet executar sense secret si no esta configurat.
-  if (cronSecret) {
-    if (authHeader !== `Bearer ${cronSecret}`) {
-      return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
-    }
+  if (authHeader !== 'Bearer ' + cronSecret) {
+    return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
 
   // Crear client admin amb service role per bypassing RLS
@@ -45,7 +27,15 @@ export async function GET(request: NextRequest) {
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 
+  // En aquesta publicació, mantenim RSS i l'arxivament sense executar baixes ni purgues.
+  const allowCleanup = process.env.NODE_ENV !== 'production';
+  const enabled = {
+    videoExpiration: allowCleanup && process.env.CRON_VIDEO_EXPIRATION_ENABLED === 'true',
+    mediaCleanup: allowCleanup && process.env.CRON_MEDIA_CLEANUP_ENABLED === 'true',
+    zoomCleanup: allowCleanup && process.env.CRON_ZOOM_CLEANUP_ENABLED === 'true',
+  };
   const results = {
+    enabled,
     expired_videos: {
       deleted: 0,
       error: null as string | null,
@@ -71,30 +61,34 @@ export async function GET(request: NextRequest) {
   };
 
   try {
-    const { data: expiredVideoCount, error: expiredVideosError } =
-      await supabaseAdmin.rpc('delete_expired_videos');
+    if (enabled.videoExpiration) {
+      const { data: expiredVideoCount, error: expiredVideosError } =
+        await supabaseAdmin.rpc('delete_expired_videos');
 
-    if (expiredVideosError) {
-      results.expired_videos.error = expiredVideosError.message;
-      console.error(
-        'Error eliminant vídeos amb la conservació finalitzada:',
-        expiredVideosError.message
-      );
-    } else {
-      results.expired_videos.deleted =
-        typeof expiredVideoCount === 'number' ? expiredVideoCount : 0;
+      if (expiredVideosError) {
+        results.expired_videos.error = expiredVideosError.message;
+        console.error(
+          'Error eliminant vídeos amb la conservació finalitzada:',
+          expiredVideosError.message
+        );
+      } else {
+        results.expired_videos.deleted =
+          typeof expiredVideoCount === 'number' ? expiredVideoCount : 0;
+      }
+    }
+
+    if (enabled.mediaCleanup) {
+      try {
+        results.media_cleanup = await processMediaCleanupJobs({ limit: 20 });
+      } catch (cleanupError) {
+        const message = getErrorMessage(cleanupError);
+        results.media_cleanup.errors.push(message);
+        console.error('Error processant la neteja de recursos externs:', message);
+      }
     }
 
     try {
-      results.media_cleanup = await processMediaCleanupJobs({ limit: 20 });
-    } catch (cleanupError) {
-      const message = getErrorMessage(cleanupError);
-      results.media_cleanup.errors.push(message);
-      console.error('Error processant la neteja de recursos externs:', message);
-    }
-
-    try {
-      results.zoom = await processZoomLifecycle(supabaseAdmin);
+      results.zoom = await processZoomLifecycle(supabaseAdmin, enabled.zoomCleanup);
     } catch (zoomError) {
       const message = getErrorMessage(zoomError);
       results.zoom.errors.push(message);
@@ -128,7 +122,7 @@ export async function GET(request: NextRequest) {
 
       try {
         // Fetch i parse del feed
-        const parsedFeed = await parser.parseURL(feed.url);
+        const parsedFeed = await readPublicFeed(feed.url, { stored: true });
 
         if (!parsedFeed.items || parsedFeed.items.length === 0) {
           throw new Error('Feed buit');
@@ -184,8 +178,7 @@ export async function GET(request: NextRequest) {
           items: itemsToUpsert.length,
         });
       } catch (error: unknown) {
-        console.error(`Error processing feed ${feed.name}:`, error);
-        const errorMessage = getErrorMessage(error);
+        const errorMessage = error instanceof FeedError ? error.message : 'No s’ha pogut actualitzar el canal.';
 
         const newErrorCount = (feed.error_count || 0) + 1;
         const shouldDisable = newErrorCount >= 5;

@@ -1,5 +1,6 @@
 "use client";
 
+import { activateOwnInvitation } from '@/lib/auth/activate'
 import { createClient } from "@/utils/supabase/client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -73,6 +74,9 @@ function LoginForm() {
     if (error) {
       setError("loginError");
       setLoading(false);
+    } else if (!(await activateOwnInvitation(supabase))) {
+      setError("activationError");
+      setLoading(false);
     } else {
       router.push("/dashboard");
       router.refresh();
@@ -104,6 +108,9 @@ function LoginForm() {
 
     if (error) {
       setError("loginError");
+      setLoading(false);
+    } else if (!(await activateOwnInvitation(supabase))) {
+      setError("activationError");
       setLoading(false);
     } else {
       router.push("/dashboard");

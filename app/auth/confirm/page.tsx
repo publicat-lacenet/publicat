@@ -1,6 +1,7 @@
 "use client";
 
-import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password-policy";
+import { activateOwnInvitation } from '@/lib/auth/activate'
+import { isLongEnough, MIN_PASSWORD_LENGTH } from "@/lib/auth/password-policy";
 import { createClient } from "@/utils/supabase/client";
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -35,7 +36,7 @@ function ConfirmInviteContent() {
       return;
     }
 
-    if (password.length < MIN_PASSWORD_LENGTH) {
+    if (!isLongEnough(password)) {
       setError("tooShort");
       return;
     }
@@ -55,22 +56,17 @@ function ConfirmInviteContent() {
     }
 
     // Actualizar la contraseña del usuario invitado
-    const { error: updateError, data: userData } = await supabase.auth.updateUser({
+    const { error: updateError } = await supabase.auth.updateUser({
       password: password,
     });
 
     if (updateError) {
       setError("saveError");
       setLoading(false);
+    } else if (!(await activateOwnInvitation(supabase))) {
+      setError("activationError");
+      setLoading(false);
     } else {
-      // Actualizar onboarding_status a 'active'
-      if (userData.user) {
-        await supabase
-          .from('users')
-          .update({ onboarding_status: 'active' })
-          .eq('id', userData.user.id);
-      }
-
       router.push("/dashboard");
       router.refresh();
     }

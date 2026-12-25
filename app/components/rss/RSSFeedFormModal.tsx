@@ -184,6 +184,10 @@ function RSSFeedForm({
           />
         </div>
 
+        {(!isEditing || url !== initialData?.url) && (
+          <p className="text-sm text-gray-600">{tr("Utilitza una adreça HTTPS pública.")}</p>
+        )}
+
         {/* Validation status */}
         {url && validationState.status === 'validating' && (
           <div className="flex items-center gap-2 text-sm text-gray-600">

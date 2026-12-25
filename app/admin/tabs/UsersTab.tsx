@@ -375,7 +375,7 @@ export default function UsersTab() {
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center justify-end gap-2">
-                      {user.onboarding_status === 'invited' && (
+                      {user.is_active && user.onboarding_status === 'invited' && (
                         <button
                           onClick={() => handleResendInvite(user)}
                           className="p-2 hover:bg-yellow-50 rounded-lg transition-colors"

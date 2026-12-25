@@ -388,7 +388,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  <span className="text-sm font-medium">{tr("Vídeo nou llest per substituir l'anterior")}</span>
+                  <span className="text-sm font-medium">{tr("En enviar la correcció substituiràs el vídeo al catàleg. L’original es conservarà a Vimeo.")}</span>
                 </div>
               )}
               {!hasNewVideo && (
@@ -463,6 +463,9 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
             <legend className="text-sm font-semibold text-gray-900">
               {tr("Quant de temps vols conservar aquest vídeo?")}
             </legend>
+            <p className="text-xs text-gray-600">
+              {tr("La retirada automàtica està en pausa. Desarem la data, però caldrà retirar el vídeo manualment si arriba el dia i la pausa continua.")}
+            </p>
 
             <label
               className={`block rounded-lg border p-4 cursor-pointer transition-colors ${
@@ -485,7 +488,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                     {tr("Conservar fins al 31 de juliol")}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-gray-600">
-                    {tr("En arribar a final de curs, el vídeo s'eliminarà automàticament. Data prevista:")}{' '}
+                    {tr("Data prevista de retirada a final de curs")}{' · '}
                     {formatRetentionDate(endOfSchoolYearDeleteOn, language)}.
                   </span>
                 </span>
@@ -540,7 +543,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                     {tr("Conservar fins a una data concreta")}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-gray-600">
-                    {tr("Selecciona el dia en què vols que el vídeo s'elimini automàticament.")}
+                    {tr("Selecciona la data prevista de retirada del catàleg.")}
                   </span>
                 </span>
               </span>

@@ -82,7 +82,10 @@ export async function PATCH(request: NextRequest) {
     );
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Petició RSS no vàlida' }, { status: 400 });
+  }
   const { seconds_per_item, seconds_per_feed, refresh_minutes, image_height_percent, center_id: bodyCenterId } = body;
 
   // Determinar el centre
@@ -160,8 +163,8 @@ export async function PATCH(request: NextRequest) {
     .single();
 
   if (error) {
-    console.error('Error updating settings:', error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('Error updating settings:', error.code);
+    return NextResponse.json({ error: 'No s’ha pogut completar l’operació RSS.' }, { status: 500 });
   }
 
   return NextResponse.json({

@@ -56,6 +56,7 @@ const messages = {
   profileError: "No se ha podido verificar un perfil activo. Contacta con el administrador.",
   sessionError: "No se ha podido comprobar la sesión.",
   loginError: "No se ha podido iniciar sesión. Revisa los datos e inténtalo de nuevo.",
+  activationError: "No se ha podido confirmar la activación del perfil. Vuelve a iniciar sesión o contacta con el centro.",
 
   active: "Sesión activa detectada",
   current: "Ya hay una sesión abierta con la cuenta:",

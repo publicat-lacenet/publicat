@@ -1,6 +1,9 @@
 import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
+import { createClient as createAdminClient } from '@supabase/supabase-js';
+import { vimeoDeletionEnabled } from '@/lib/vimeo/deletion';
+import { issueUploadProof } from '@/lib/vimeo/upload-status';
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient(request);
@@ -33,14 +36,17 @@ export async function POST(request: NextRequest) {
   try {
     const { file_size, file_name } = await request.json();
     
-    if (!file_size || file_size <= 0) {
+    if (!Number.isSafeInteger(file_size) || file_size <= 0) {
       return NextResponse.json(
         { error: 'Mida de fitxer invàlida' },
         { status: 400 }
       );
     }
     
-    const MAX_SIZE = parseInt(process.env.MAX_VIDEO_SIZE_MB || '2048') * 1024 * 1024;
+    const MAX_SIZE = Number(process.env.MAX_VIDEO_SIZE_MB || '2048') * 1024 * 1024;
+    if (!Number.isSafeInteger(MAX_SIZE) || MAX_SIZE <= 0) {
+      return NextResponse.json({ error: 'Límit de pujada no vàlid' }, { status: 500 });
+    }
     if (file_size > MAX_SIZE) {
       return NextResponse.json(
         { error: `El fitxer supera la mida màxima de ${MAX_SIZE / 1024 / 1024}MB` },
@@ -51,6 +57,7 @@ export async function POST(request: NextRequest) {
     // Crear ticket d'upload a Vimeo
     const response = await fetch('https://api.vimeo.com/me/videos', {
       method: 'POST',
+      redirect: 'error',
       headers: {
         'Authorization': `Bearer ${process.env.VIMEO_ACCESS_TOKEN}`,
         'Content-Type': 'application/json',
@@ -79,15 +86,35 @@ export async function POST(request: NextRequest) {
     }
     
     const data = await response.json();
+    const id = typeof data.uri === 'string' && /^\/videos\/([1-9]\d{0,18})$/.exec(data.uri)?.[1];
+    if (!id || !data.upload?.upload_link) {
+      return NextResponse.json({ error: 'Tiquet de Vimeo invàlid' }, { status: 502 });
+    }
+
+    // Només es registra l'identificador retornat per Vimeo, mai un valor del navegador.
+    // Una fallada de registre deixa la pujada fora de l'eliminació automàtica.
+    if (vimeoDeletionEnabled() && profile.center_id) {
+      try {
+        const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,
+          process.env.SUPABASE_SERVICE_ROLE_KEY!);
+        const { error } = await admin.from('vimeo_uploads').insert({
+          vimeo_id: id, uploader_id: user.id, center_id: profile.center_id,
+        });
+        if (error) throw error;
+      } catch {
+        console.error('[Vimeo] Pujada sense acreditació per a la baixa automàtica');
+      }
+    }
     
     return NextResponse.json({
       upload_link: data.upload.upload_link,
       video_uri: data.uri,
-      video_id: data.uri.split('/').pop(),
-    });
+      video_id: id,
+      status_proof: issueUploadProof(id, user.id, profile.center_id),
+    }, { headers: { 'Cache-Control': 'private, no-store' } });
     
-  } catch (error) {
-    console.error('Error creating Vimeo upload ticket:', error);
+  } catch {
+    console.error('[Vimeo] No s’ha pogut obtenir el tiquet de pujada');
     return NextResponse.json(
       { error: 'Error de servidor' },
       { status: 500 }

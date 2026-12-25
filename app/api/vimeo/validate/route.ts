@@ -1,7 +1,15 @@
+import { getActiveProfile } from '@/utils/supabase/active-profile';
+import { createClient } from '@/utils/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 import { extractVimeoId } from '@/lib/vimeo';
 
 export async function POST(request: NextRequest) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
+  const profile = await getActiveProfile(supabase, user.id);
+  if (!profile || profile.role === 'display') return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
+
   try {
     const { url } = await request.json();
     

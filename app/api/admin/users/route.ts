@@ -1,6 +1,6 @@
+import { inviteProfile } from '@/lib/auth/invitations'
 import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server';
-import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 
 // GET /api/admin/users - Llistar usuaris amb filtres
@@ -98,11 +98,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Dades d’invitació no vàlides.' }, { status: 400 });
+  }
   const { email, full_name, phone, role, center_id } = body;
 
   // Validació
-  if (!email || !email.includes('@')) {
+  if (typeof email !== 'string' || !email.includes('@')) {
     return NextResponse.json(
       { error: 'Email vàlid és obligatori' },
       { status: 400 }
@@ -117,7 +120,7 @@ export async function POST(request: Request) {
   }
 
   // Si el rol no és admin_global, cal un center_id
-  if (role !== 'admin_global' && !center_id) {
+  if (role !== 'admin_global' && (typeof center_id !== 'string' || !center_id)) {
     return NextResponse.json(
       { error: 'center_id és obligatori per rols no admin_global' },
       { status: 400 }
@@ -125,81 +128,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    // Crear client admin amb service role key
-    const supabaseAdmin = createAdminClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    );
-
-    // Crear usuari a Supabase Auth i enviar invitació
-    const { data: authData, error: authError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-      data: {
-        role,
-        center_id: role === 'admin_global' ? null : center_id,
-      },
-    });
-
-    if (authError) {
-      console.error('Error inviting user:', authError);
-      
-      // Errors comuns
-      if (authError.message.includes('already exists')) {
-        return NextResponse.json(
-          { error: 'Aquest email ja està registrat' },
-          { status: 409 }
-        );
-      }
-
-      return NextResponse.json(
-        { error: authError.message },
-        { status: 500 }
-      );
-    }
-
-    // Crear perfil d'usuari a la taula users
-    const { data: newUser, error: insertError } = await supabase
-      .from('users')
-      .insert({
-        id: authData.user?.id,
-        email,
-        full_name: full_name || null,
-        phone: phone || null,
-        role,
-        center_id: role === 'admin_global' ? null : center_id,
-        is_active: true,
-        onboarding_status: 'invited',
-      })
-      .select(`
-        *,
-        centers (
-          id,
-          name,
-          zones (
-            id,
-            name
-          )
-        )
-      `)
-      .single();
-
-    if (insertError) {
-      console.error('Error creating user profile:', insertError);
-      
-      // Si falla la inserció a users, intentar eliminar l'usuari d'Auth
-      await supabase.auth.admin.deleteUser(authData.user?.id || '');
-      
-      return NextResponse.json(
-        { error: insertError.message },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json({ user: newUser }, { status: 201 });
-  } catch (error) {
-    console.error('Unexpected error:', error);
-    return NextResponse.json(
-      { error: 'Error inesperat al crear usuari' },
-      { status: 500 }
-    );
+    return await inviteProfile({ email, full_name, role, phone, center_id: role === 'admin_global' ? null : center_id }, user.id, true)
+  } catch {
+    return NextResponse.json({ error: 'No s’ha pogut confirmar l’alta. Revisa el compte abans de repetir-la.' }, { status: 502 })
   }
 }

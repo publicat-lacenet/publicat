@@ -55,8 +55,8 @@ export async function GET(request: NextRequest) {
     .order('position', { ascending: true });
 
   if (error) {
-    console.error('Error fetching rotation:', error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('Error fetching rotation:', error.code);
+    return NextResponse.json({ error: 'No s’ha pogut completar l’operació RSS.' }, { status: 500 });
   }
 
   return NextResponse.json({
@@ -92,7 +92,10 @@ export async function PATCH(request: NextRequest) {
     );
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Petició RSS no vàlida' }, { status: 400 });
+  }
   const { feeds, center_id: bodyCenterId } = body;
 
   // Determinar el centre
@@ -145,8 +148,8 @@ export async function PATCH(request: NextRequest) {
         .insert(rotationData);
 
       if (insertError) {
-        console.error('Error inserting rotation:', insertError);
-        return NextResponse.json({ error: insertError.message }, { status: 500 });
+        console.error('Error inserting rotation:', insertError.code);
+        return NextResponse.json({ error: 'No s’ha pogut desar la rotació.' }, { status: 500 });
       }
     }
 
@@ -181,8 +184,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({
       message: 'Ordre de rotació guardat correctament',
     });
-  } catch (error) {
-    console.error('Error updating rotation:', error);
+  } catch {
     return NextResponse.json(
       { error: 'Error actualitzant l\'ordre de rotació' },
       { status: 500 }

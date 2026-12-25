@@ -44,12 +44,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Seqüència no trobada' }, { status: 404 })
     }
 
-    const { data: files } = await supabase
+    // Comprovar la compatibilitat de l’esquema abans de signar o crear cap recurs.
+    const schema = await supabase.from('zoom_pending_uploads')
+      .select('cleanup_started_at', { head: true }).limit(0)
+    if (schema.error) {
+      return NextResponse.json({ error: 'El servei de pujades d’Obre els ulls no està disponible.' }, { status: 503 })
+    }
+    const { data: files, error: filesError } = await supabase
       .from('zoom_materials')
       .select('size_bytes')
       .eq('sequence_id', sequenceId)
       .eq('source_kind', 'file')
-    const fileCount = files?.length || 0
+    if (filesError || !files) {
+      return NextResponse.json({ error: 'No s’ha pogut comprovar la capacitat disponible.' }, { status: 503 })
+    }
+    const fileCount = files.length
     const existingTotal =
       (files || []).reduce((sum, file) => sum + (file.size_bytes || 0), 0)
       + (kind === 'cover' ? 0 : sequence.cover_size_bytes || 0)

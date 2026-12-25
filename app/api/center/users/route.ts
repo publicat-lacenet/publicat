@@ -1,3 +1,4 @@
+import { inviteProfile } from '@/lib/auth/invitations'
 import { getActiveProfile, serviceContext } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
@@ -98,10 +99,13 @@ export async function POST(request: Request) {
     )
   }
 
-  const body = await request.json()
+  const body = await request.json().catch(() => null)
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Dades d’invitació no vàlides.' }, { status: 400 })
+  }
   const { email, full_name, role } = body
 
-  if (!email || !email.includes('@')) {
+  if (typeof email !== 'string' || !email.includes('@')) {
     return NextResponse.json(
       { error: 'Email vàlid és obligatori' },
       { status: 400 }
@@ -116,57 +120,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    const supabaseAdmin = createAdminClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!, serviceContext(profile))
-
-    const { data: authData, error: authError } =
-      await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-        data: {
-          role,
-          center_id: profile.center_id,
-        },
-      })
-
-    if (authError) {
-      console.error('Error inviting user:', authError)
-
-      if (authError.message.includes('already exists')) {
-        return NextResponse.json(
-          { error: 'Aquest email ja està registrat' },
-          { status: 409 }
-        )
-      }
-
-      return NextResponse.json({ error: authError.message }, { status: 500 })
-    }
-
-    const { data: newUser, error: insertError } = await supabaseAdmin
-      .from('users')
-      .insert({
-        id: authData.user?.id,
-        email,
-        full_name: full_name || null,
-        role,
-        center_id: profile.center_id,
-        is_active: true,
-        onboarding_status: 'invited',
-      })
-      .select('*')
-      .single()
-
-    if (insertError) {
-      console.error('Error creating user profile:', insertError)
-
-      return NextResponse.json({ error: 'Alta incompleta. Revisa el compte abans de repetir la invitació.' }, { status: 502 })
-    }
-
-    return NextResponse.json({ user: newUser }, { status: 201 })
-  } catch (error) {
-    console.error('Unexpected error:', error)
-    return NextResponse.json(
-      { error: 'Error inesperat al crear usuari' },
-      { status: 500 }
-    )
+    return await inviteProfile({ email, full_name, role, center_id: profile.center_id }, user.id, false, profile.mode?.id)
+  } catch {
+    return NextResponse.json({ error: 'No s’ha pogut confirmar l’alta. Revisa el compte abans de repetir-la.' }, { status: 502 })
   }
 }

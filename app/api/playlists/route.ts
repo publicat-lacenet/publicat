@@ -47,13 +47,7 @@ export async function GET(request: NextRequest) {
     .order('name', { ascending: true });
 
   // Filtrar per centre segons el rol
-  if (role === 'admin_global' && centerId) {
-    // Admin global pot filtrar per qualsevol centre
-    query = query.eq('center_id', centerId);
-  } else if (centerId) {
-    // Altres rols només veuen el seu centre
-    query = query.eq('center_id', centerId);
-  }
+  if (centerId) query = query.eq('center_id', centerId);
 
   // Filtrar per tipus si s'especifica
   if (kind && kind !== 'all') {

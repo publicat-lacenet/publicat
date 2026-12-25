@@ -28,10 +28,12 @@ export async function GET(request: NextRequest) {
   const role = dbUser.role;
   const userCenterId = dbUser.center_id;
 
-
   // Obtenir paràmetres de query
   const { searchParams } = new URL(request.url);
   const centerId = searchParams.get('centerId') || userCenterId;
+  if (centerId && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(centerId)) {
+    return NextResponse.json({ error: 'Identificador de centre no vàlid' }, { status: 400 });
+  }
   const zoneId = searchParams.get('zoneId');
   const type = searchParams.get('type');
   const status = searchParams.get('status');
@@ -93,8 +95,7 @@ export async function GET(request: NextRequest) {
       ),
       uploaded_by:uploaded_by_user_id (
         id,
-        full_name,
-        email
+        full_name
       ),
       video_tags (
         tags (
@@ -117,6 +118,7 @@ export async function GET(request: NextRequest) {
     query = query.in('id', filteredVideoIds);
   }
 
+  // Les consultes d'altres centres només poden retornar vídeos compartits i publicats.
   if (role !== 'admin_global' && centerId !== userCenterId) {
     query = query.eq('is_shared_with_other_centers', true).eq('status', 'published');
   }
@@ -183,20 +185,15 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  console.log(`📹 [GET /api/videos] Loaded ${videos?.length || 0} videos from DB`);
-
   // Filtrar vídeos per editor_alumne (només els seus pendents + tots els publicats)
   let filteredVideos = videos || [];
   if (role === 'editor_alumne') {
-    const beforeFilter = filteredVideos.length;
     filteredVideos = filteredVideos.filter(video => {
       // Veure vídeos publicats O vídeos pendents/en revisió propis
       return video.status === 'published' ||
              ((video.status === 'pending_approval' || video.status === 'needs_revision')
                && video.uploaded_by_user_id === user.id);
     });
-    console.log(`🎓 [editor_alumne] Filtered: ${beforeFilter} -> ${filteredVideos.length} videos`);
-    console.log(`🎓 [editor_alumne] User ID: ${user.id}`);
   }
 
   const videosWithPlaylistCount = filteredVideos.map(video => ({
@@ -281,13 +278,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
 
-
   const dbUser = await getActiveProfile(supabase, user.id);
   if (!dbUser) return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
   
   const role = dbUser.role;
   const centerId = dbUser.center_id;
-
 
   // Permetre crear vídeos a editor_alumne, editor_profe i admin_global
   if (role !== 'editor_profe' && role !== 'admin_global' && role !== 'editor_alumne') {
@@ -404,8 +399,6 @@ export async function POST(request: NextRequest) {
     // - editor_profe i admin_global: published (aprovats automàticament)
     const videoStatus = role === 'editor_alumne' ? 'pending_approval' : 'published';
 
-    console.log(`📹 [POST /api/videos] Creating video with status: ${videoStatus} for role: ${role}`);
-
     // Determinar si es pot compartir amb altres centres
     // - editor_alumne: NO pot compartir (sempre false)
     // - editor_profe i admin_global: poden compartir si ho especifiquen
@@ -442,14 +435,6 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
-
-    console.log(`✅ [POST /api/videos] Video created successfully:`, {
-      id: video.id,
-      title: video.title,
-      status: video.status,
-      uploaded_by: video.uploaded_by_user_id,
-      center_id: video.center_id
-    });
 
     // Assignar tags
     if (tag_ids && tag_ids.length > 0) {

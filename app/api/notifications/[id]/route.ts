@@ -15,7 +15,7 @@ export async function PATCH(
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
   const profile = await getActiveProfile(supabase, user.id);
-  if (!profile || profile.mode) return NextResponse.json({ error: 'Notificacions personals no disponibles.' }, { status: 403 });
+  if (!profile || profile.mode) return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
 
   const { error } = await supabase
     .from('notifications')
@@ -43,7 +43,7 @@ export async function DELETE(
     return NextResponse.json({ error: 'No autoritzat' }, { status: 401 });
   }
   const profile = await getActiveProfile(supabase, user.id);
-  if (!profile || profile.mode) return NextResponse.json({ error: 'Notificacions personals no disponibles.' }, { status: 403 });
+  if (!profile || profile.mode) return NextResponse.json({ error: 'Cal un perfil actiu autoritzat' }, { status: 403 });
 
   const { error } = await supabase
     .from('notifications')

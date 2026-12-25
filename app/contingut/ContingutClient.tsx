@@ -130,7 +130,12 @@ function ContingutContent({ tutorialRole }: Props) {
   };
 
   const handleDelete = async (video: Video) => {
-    if (!confirm(tr("Segur que vols eliminar \"{name}\"?", { name: video.title }))) {
+    const warning = [
+      tr("Vols retirar «{name}» de PUBLI*CAT i de les llistes de reproducció?", { name: video.title }),
+      tr('El vídeo es conservarà a Vimeo.'),
+      tr('Aquesta acció no es pot desfer des de PUBLI*CAT.'),
+    ].join('\n\n');
+    if (!confirm(warning)) {
       return;
     }
 
@@ -141,7 +146,8 @@ function ContingutContent({ tutorialRole }: Props) {
 
       if (res.ok) {
         const data = await res.json();
-        alert(data.message || 'Vídeo eliminat correctament');
+        setPreviewVideo(null);
+        alert(tr(data.message || 'Vídeo retirat del catàleg'));
         refetch();
         if (video.status === 'pending_approval') {
           window.dispatchEvent(new CustomEvent('videoStatusChanged'));

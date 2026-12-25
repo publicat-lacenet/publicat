@@ -1,4 +1,5 @@
 import { MIN_PASSWORD_LENGTH } from '@/lib/auth/password-policy'
+import { activationError } from '@/lib/auth/activate'
 
 const messages = {
   translate: "Tradueix",
@@ -55,6 +56,7 @@ const messages = {
   profileError: "No s'ha pogut verificar un perfil actiu. Contacta amb l'administrador.",
   sessionError: "No s'ha pogut comprovar la sessió.",
   loginError: "No s’ha pogut iniciar la sessió. Revisa les dades i torna-ho a provar.",
+  activationError: activationError,
 
   active: "Sessió activa detectada",
   current: "Ja hi ha una sessió oberta amb el compte:",

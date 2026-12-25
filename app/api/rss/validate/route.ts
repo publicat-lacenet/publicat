@@ -1,16 +1,8 @@
 import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
-import Parser from 'rss-parser';
+import { readPublicFeed, FeedError } from '@/lib/rss/read-public-feed';
 import { extractImage } from '@/lib/rss/extract-image';
-
-const parser = new Parser({
-  timeout: 10000,
-  headers: {
-    'User-Agent': 'Publicat/1.0 (https://publicat.cat)',
-    Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml',
-  },
-});
 
 // POST /api/rss/validate - Validar feed RSS sense guardar-lo
 export async function POST(request: NextRequest) {
@@ -39,33 +31,22 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Petició RSS no vàlida' }, { status: 400 });
+  }
   const { url } = body;
 
-  if (!url) {
+  if (typeof url !== 'string' || !url.trim()) {
     return NextResponse.json(
       { valid: false, error: 'MISSING_URL', message: 'URL és obligatòria' },
       { status: 400 }
     );
   }
 
-  // Validar format d'URL
-  let parsedUrl: URL;
-  try {
-    parsedUrl = new URL(url);
-    if (!parsedUrl.protocol.startsWith('http')) {
-      throw new Error('Protocol invalid');
-    }
-  } catch {
-    return NextResponse.json(
-      { valid: false, error: 'INVALID_URL', message: 'URL no vàlida' },
-      { status: 400 }
-    );
-  }
-
   try {
     // Fetch i parse del feed
-    const feed = await parser.parseURL(url);
+    const feed = await readPublicFeed(url.trim());
 
     // Verificar que té ítems
     if (!feed.items || feed.items.length === 0) {
@@ -91,37 +72,9 @@ export async function POST(request: NextRequest) {
       preview,
     });
   } catch (error) {
-    console.error('Error parsing RSS feed:', error);
-
-    // Determinar tipus d'error
-    const details = error instanceof Error ? error.message : '';
-    const fields = typeof error === 'object' && error !== null ? error : {};
-    const code = 'code' in fields ? fields.code : undefined;
-    const statusCode = 'statusCode' in fields ? fields.statusCode : undefined;
-    let errorType = 'UNKNOWN_ERROR';
-    let message = 'Error desconegut al processar el feed';
-
-    if (details.includes('timeout') || code === 'ETIMEDOUT') {
-      errorType = 'TIMEOUT';
-      message = 'El feed no ha respost a temps (màxim 10 segons)';
-    } else if (details.includes('ENOTFOUND') || details.includes('ECONNREFUSED')) {
-      errorType = 'NOT_FOUND';
-      message = 'No s\'ha pogut connectar amb el servidor del feed';
-    } else if (details.includes('Non-whitespace before first tag') ||
-               details.includes('Unexpected close tag') ||
-               details.includes('not well-formed')) {
-      errorType = 'INVALID_FORMAT';
-      message = 'El contingut no és un feed RSS/Atom vàlid';
-    } else if (statusCode === 404 || details.includes('404')) {
-      errorType = 'NOT_FOUND';
-      message = 'Feed no trobat (404)';
-    } else if (statusCode === 403 || details.includes('403')) {
-      errorType = 'FORBIDDEN';
-      message = 'Accés denegat al feed (403)';
-    }
-
+    const failure = error instanceof FeedError ? error : new FeedError('INVALID_FORMAT', 'El canal no és vàlid.');
     return NextResponse.json(
-      { valid: false, error: errorType, message },
+      { valid: false, error: failure.code, message: failure.message },
       { status: 400 }
     );
   }

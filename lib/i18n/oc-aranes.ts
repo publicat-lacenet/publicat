@@ -56,6 +56,7 @@ const messages = {
   profileError: "Non s’a pogut verificar un perfil actiu. Contacta damb er administrador.",
   sessionError: "Non s’a pogut verificar era session.",
   loginError: "Non s’a pogut iniciar era session. Revise es donades e torna-ac a provar.",
+  activationError: "Non s’a pogut confirmar era activacion deth perfil. Torna a iniciar era session o contacta damb eth centre.",
 
   active: "Session activa detectada",
   current: "Ja i a ua session dubèrta damb eth compde:",

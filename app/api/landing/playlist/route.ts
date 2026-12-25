@@ -28,7 +28,7 @@ export async function GET() {
     .from('playlist_items')
     .select(`
       position,
-      videos (
+      videos!inner (
         id,
         title,
         vimeo_url,
@@ -39,6 +39,9 @@ export async function GET() {
       )
     `)
     .eq('playlist_id', playlist.id)
+    .eq('videos.is_active', true)
+    .eq('videos.status', 'published')
+    .eq('videos.is_shared_with_other_centers', true)
     .order('position', { ascending: true });
 
   if (itemsError) {

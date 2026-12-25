@@ -1,3 +1,4 @@
+import { belongsToSequence, discardUpload, unreferenced } from '@/lib/zoom/cleanup'
 import { NextRequest, NextResponse } from 'next/server'
 import { createZoomAdminClient, getZoomSession } from '@/lib/zoom/server'
 import { readImageDimensions } from '@/lib/image-dimensions'
@@ -41,18 +42,6 @@ function responseSize(response: Response) {
   return contentLength ? Number(contentLength) : null
 }
 
-async function removeRejectedUpload(
-  supabase: Awaited<ReturnType<typeof getZoomSession>>['supabase'],
-  admin: ReturnType<typeof createZoomAdminClient>,
-  pending: { id: string; storage_path: string; material_id: string | null }
-) {
-  await admin.storage.from(ZOOM_BUCKET).remove([pending.storage_path])
-  if (pending.material_id) {
-    await supabase.from('zoom_materials').delete().eq('id', pending.material_id)
-  }
-  await supabase.from('zoom_pending_uploads').delete().eq('id', pending.id)
-}
-
 export async function POST(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -68,15 +57,25 @@ export async function POST(
     .from('zoom_pending_uploads')
     .select('*')
     .eq('id', id)
+    .eq('created_by_user_id', user.id)
+    .is('cleanup_started_at', null)
     .is('completed_at', null)
     .single()
-  if (error || !pending) {
+  if (error || !pending || !belongsToSequence(pending.storage_path, pending.sequence_id, pending.upload_kind)) {
     return NextResponse.json({ error: 'Pujada pendent no trobada' }, { status: 404 })
   }
 
   const admin = createZoomAdminClient()
+  const rejectUpload = async () => {
+    try {
+      if (await discardUpload(admin, pending, user.id)) return
+    } catch {
+      // La reserva o el fitxer es mantenen per revisar-los després.
+    }
+    console.warn('ZOOM: queda pendent revisar una pujada rebutjada.')
+  }
   if (new Date(pending.expires_at).getTime() <= Date.now()) {
-    await removeRejectedUpload(supabase, admin, pending)
+    await rejectUpload()
     return NextResponse.json({ error: 'La pujada ha caducat; torna-la a iniciar' }, { status: 410 })
   }
 
@@ -90,14 +89,18 @@ export async function POST(
   // El marcador de dimensions d'un JPEG pot anar després de les metadades EXIF.
   const probeBytes = pending.upload_kind === 'cover' ? ZOOM_MAX_COVER_BYTES : 128 * 1024
   const response = await fetch(signed.signedUrl, {
+    redirect: 'error', signal: AbortSignal.timeout(15000),
     headers: { Range: `bytes=0-${probeBytes - 1}` },
   })
-  if (!response.ok) {
+  if (!response.ok || (pending.size_bytes > probeBytes && response.status !== 206)) {
     return NextResponse.json({ error: 'No s’ha pogut verificar el fitxer pujat' }, { status: 409 })
   }
   const actualSize = responseSize(response)
-  if (actualSize !== null && actualSize !== pending.size_bytes) {
-    await removeRejectedUpload(supabase, admin, pending)
+  if (actualSize === null || !Number.isSafeInteger(actualSize)) {
+    return NextResponse.json({ error: 'No s’ha pogut comprovar la mida real del fitxer.' }, { status: 409 })
+  }
+  if (actualSize !== pending.size_bytes) {
+    await rejectUpload()
     return NextResponse.json(
       { error: 'La mida real del fitxer no coincideix amb la mida declarada' },
       { status: 400 }
@@ -108,61 +111,63 @@ export async function POST(
   if (pending.size_bytes > probeBytes) {
     const tailStart = Math.max(0, pending.size_bytes - probeBytes)
     const tailResponse = await fetch(signed.signedUrl, {
+      redirect: 'error', signal: AbortSignal.timeout(15000),
       headers: { Range: `bytes=${tailStart}-${pending.size_bytes - 1}` },
     })
-    if (!tailResponse.ok) {
+    if (tailResponse.status !== 206 || responseSize(tailResponse) !== actualSize) {
       return NextResponse.json({ error: 'No s’ha pogut verificar el final del fitxer' }, { status: 409 })
     }
     tailBytes = new Uint8Array(await tailResponse.arrayBuffer())
   }
+  if (bytes.length !== Math.min(probeBytes, actualSize) || tailBytes.length !== bytes.length) {
+    return NextResponse.json({ error: 'Lectura incompleta del fitxer.' }, { status: 409 })
+  }
   if (!matchesMagic(bytes, tailBytes, pending.mime_type)) {
-    await removeRejectedUpload(supabase, admin, pending)
+    await rejectUpload()
     return NextResponse.json(
       { error: 'El contingut real del fitxer no coincideix amb el format declarat' },
       { status: 400 }
     )
   }
 
-  if (pending.material_id) {
-    const { error: materialError } = await supabase
-      .from('zoom_materials')
-      .update({ upload_status: 'ready' })
-      .eq('id', pending.material_id)
-    if (materialError) return NextResponse.json({ error: materialError.message }, { status: 500 })
-  } else {
+  if (pending.upload_kind === 'cover') {
     try {
       validateCoverDimensions(readImageDimensions(bytes, pending.mime_type))
     } catch (error) {
-      await removeRejectedUpload(supabase, admin, pending)
+      await rejectUpload()
       return NextResponse.json(
         { error: error instanceof Error ? error.message : 'No s’ha pogut verificar la portada' },
         { status: 400 }
       )
     }
-    const { error: coverError } = await supabase
-      .from('zoom_sequences')
-      .update({
-        cover_storage_path: pending.storage_path,
-        cover_file_name: pending.original_file_name,
-        cover_mime_type: pending.mime_type,
-        cover_size_bytes: pending.size_bytes,
-        cover_upload_status: 'ready',
-      })
-      .eq('id', pending.sequence_id)
-    if (coverError) return NextResponse.json({ error: coverError.message }, { status: 500 })
   }
 
-  await supabase
-    .from('zoom_pending_uploads')
-    .update({ completed_at: new Date().toISOString() })
-    .eq('id', id)
-
-  if (
-    pending.previous_storage_path
-    && pending.previous_storage_path !== pending.storage_path
-  ) {
-    await admin.storage.from(ZOOM_BUCKET).remove([pending.previous_storage_path])
+  const { data: saved, error: saveError } = await admin.rpc('finalize_zoom_upload', {
+    p_id: pending.id, p_actor: user.id,
+    p_expected: {
+      sequence_id: pending.sequence_id, material_id: pending.material_id,
+      upload_kind: pending.upload_kind, storage_path: pending.storage_path,
+      previous_storage_path: pending.previous_storage_path, mime_type: pending.mime_type,
+      size_bytes: pending.size_bytes, original_file_name: pending.original_file_name,
+    },
+  })
+  if (saveError || saved !== true) {
+    return NextResponse.json(
+      { error: 'No s’ha pogut confirmar la pujada. Revisa la seqüència abans de repetir-la.' },
+      { status: saveError ? 503 : 409 }
+    )
   }
 
+  const previous = pending.previous_storage_path
+  if (pending.upload_kind === 'cover' && previous && previous !== pending.storage_path) {
+    try {
+      if (!belongsToSequence(previous, pending.sequence_id, 'cover') || !(await unreferenced(admin, previous))
+          || (await admin.storage.from(ZOOM_BUCKET).remove([previous])).error) {
+        console.warn('ZOOM: revisió pendent de la portada anterior.')
+      }
+    } catch {
+      console.warn('ZOOM: no s’ha pogut comprovar la portada anterior.')
+    }
+  }
   return NextResponse.json({ message: 'Pujada completada correctament' })
 }

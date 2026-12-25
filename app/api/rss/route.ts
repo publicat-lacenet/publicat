@@ -2,16 +2,8 @@ import { getActiveProfile, serviceContext } from '@/utils/supabase/active-profil
 import { createClient } from '@/utils/supabase/server';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
-import Parser from 'rss-parser';
+import { readPublicFeed, FeedError } from '@/lib/rss/read-public-feed';
 import { extractImage } from '@/lib/rss/extract-image';
-
-const parser = new Parser({
-  timeout: 10000,
-  headers: {
-    'User-Agent': 'Publicat/1.0 (https://publicat.cat)',
-    Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml',
-  },
-});
 
 // GET /api/rss - Llistar feeds RSS del centre
 export async function GET(request: NextRequest) {
@@ -57,11 +49,7 @@ export async function GET(request: NextRequest) {
     .order('name', { ascending: true });
 
   // Filtrar per centre segons el rol
-  if (role === 'admin_global' && centerId) {
-    query = query.eq('center_id', centerId);
-  } else if (centerId) {
-    query = query.eq('center_id', centerId);
-  }
+  if (centerId) query = query.eq('center_id', centerId);
 
   if (onlyActive) {
     query = query.eq('is_active', true);
@@ -97,8 +85,8 @@ export async function GET(request: NextRequest) {
   }
 
   if (error) {
-    console.error('Error fetching feeds:', error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('Error fetching feeds:', error.code);
+    return NextResponse.json({ error: 'No s’ha pogut completar l’operació RSS.' }, { status: 500 });
   }
 
   // Obtenir comptadors d'ítems per cada feed
@@ -190,18 +178,21 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Petició RSS no vàlida' }, { status: 400 });
+  }
   const { name, url, is_in_rotation, center_id: bodyCenterId, is_global } = body;
 
   // Validacions
-  if (!name || name.trim() === '') {
+  if (typeof name !== 'string' || name.trim() === '') {
     return NextResponse.json(
       { error: 'El nom del feed és obligatori' },
       { status: 400 }
     );
   }
 
-  if (!url || url.trim() === '') {
+  if (typeof url !== 'string' || url.trim() === '') {
     return NextResponse.json({ error: 'La URL del feed és obligatòria' }, { status: 400 });
   }
 
@@ -224,9 +215,9 @@ export async function POST(request: NextRequest) {
   }
 
   // Re-validar el feed abans de guardar (conservem el resultat per fer el fetch inicial)
-  let parsedFeed: Parser.Output<Parser.Item>;
+  let parsedFeed: Awaited<ReturnType<typeof readPublicFeed>>;
   try {
-    parsedFeed = await parser.parseURL(url);
+    parsedFeed = await readPublicFeed(url.trim());
     if (!parsedFeed.items || parsedFeed.items.length === 0) {
       return NextResponse.json(
         { error: 'El feed no conté cap ítem' },
@@ -234,9 +225,8 @@ export async function POST(request: NextRequest) {
       );
     }
   } catch (error) {
-    console.error('Error validating feed:', error);
     return NextResponse.json(
-      { error: 'No s\'ha pogut validar el feed. Assegura\'t que l\'URL és correcta.' },
+      { error: error instanceof FeedError ? error.message : 'No s’ha pogut validar el canal.' },
       { status: 400 }
     );
   }
@@ -258,8 +248,8 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (feedError) {
-      console.error('Error creating feed:', feedError);
-      return NextResponse.json({ error: feedError.message }, { status: 500 });
+      console.error('Error creating feed:', feedError.code);
+      return NextResponse.json({ error: 'No s’ha pogut crear el canal.' }, { status: 500 });
     }
 
     // Afegir a l'ordre de rotació si està en rotació
@@ -320,8 +310,7 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 }
     );
-  } catch (error) {
-    console.error('Unexpected error:', error);
+  } catch {
     return NextResponse.json(
       { error: 'Error inesperat al crear el feed' },
       { status: 500 }

@@ -30,6 +30,18 @@ type VideoUpdatePayload = {
   delete_on?: string | null;
 };
 
+function moderationConflict() {
+  return NextResponse.json({ error: 'El vídeo ha canviat. Torna a carregar-lo.' }, { status: 409 });
+}
+
+function moderationError(code: string) {
+  if (code === '42501') {
+    return NextResponse.json({ error: 'No tens permisos per completar la revisió' }, { status: 403 });
+  }
+  console.error('Error desant la revisió', code);
+  return NextResponse.json({ error: 'No s’ha pogut desar la revisió' }, { status: 500 });
+}
+
 // PATCH /api/videos/[id] - Actualitzar vídeo
 export async function PATCH(
   request: NextRequest,
@@ -127,6 +139,9 @@ export async function PATCH(
   // CAS 1: Demanar revisió (editor_profe / admin_global)
   // ============================================================
   if (action === 'request_revision') {
+    if (!video.is_active) {
+      return NextResponse.json({ error: 'El vídeo ja no és actiu' }, { status: 409 });
+    }
     if (finalRole !== 'editor_profe' && finalRole !== 'admin_global') {
       return NextResponse.json({ error: 'Sense permisos per demanar revisió' }, { status: 403 });
     }
@@ -137,7 +152,7 @@ export async function PATCH(
       return NextResponse.json({ error: 'El comentari de revisió ha de tenir almenys 10 caràcters' }, { status: 400 });
     }
 
-    const { error: revisionError } = await supabase
+    const { data: requested, error: revisionError } = await supabase
       .from('videos')
       .update({
         status: 'needs_revision',
@@ -145,12 +160,17 @@ export async function PATCH(
         rejected_at: new Date().toISOString(),
         rejected_by_user_id: user.id,
       })
-      .eq('id', id);
+      .eq('id', id)
+      .eq('is_active', true)
+      .eq('status', 'pending_approval')
+      .eq('center_id', video.center_id)
+      .select('id')
+      .maybeSingle();
 
     if (revisionError) {
-      console.error('Error requesting revision:', revisionError);
-      return NextResponse.json({ error: revisionError.message }, { status: 500 });
+      return moderationError(revisionError.code);
     }
+    if (!requested) return moderationConflict();
 
     return NextResponse.json({ message: 'Revisió sol·licitada correctament' });
   }
@@ -162,6 +182,7 @@ export async function PATCH(
     if (finalRole !== 'editor_alumne') {
       return NextResponse.json({ error: 'Sense permisos per enviar revisió' }, { status: 403 });
     }
+    if (!video.is_active) return moderationConflict();
     if (video.status !== 'needs_revision') {
       return NextResponse.json({ error: 'Només es pot corregir un vídeo en revisió' }, { status: 400 });
     }
@@ -213,19 +234,22 @@ export async function PATCH(
         );
 
         if (replacementError) {
-          console.error('Error replacing revision Vimeo asset:', replacementError);
-          return NextResponse.json({ error: replacementError.message }, { status: 500 });
+          return moderationError(replacementError.code);
         }
       } else {
-        const { error: submitError } = await supabase
+        const { data: submitted, error: submitError } = await supabase
           .from('videos')
           .update(revisionUpdates)
-          .eq('id', id);
+          .eq('id', id)
+          .eq('is_active', true)
+          .eq('status', 'needs_revision')
+          .eq('uploaded_by_user_id', user.id)
+          .eq('center_id', video.center_id)
+          .select('id')
+          .maybeSingle();
 
-        if (submitError) {
-          console.error('Error submitting revision:', submitError);
-          return NextResponse.json({ error: submitError.message }, { status: 500 });
-        }
+        if (submitError) return moderationError(submitError.code);
+        if (!submitted) return moderationConflict();
       }
 
       // Actualitzar tags si cal
@@ -501,15 +525,15 @@ export async function DELETE(
       const cleanup = await processMediaCleanupJobs({ videoId: id, limit: 20 });
       cleanupPending = cleanup.pending > 0;
     } catch (cleanupError) {
-      // El vídeo ja s'ha eliminat de forma atòmica; el cron diari reprendrà la neteja.
+      // La baixa local ja s’ha completat. La retirada externa no està confirmada.
       cleanupPending = true;
       console.error('[DELETE video] No s\'ha pogut iniciar la neteja externa:', cleanupError);
     }
 
     return NextResponse.json({
       message: cleanupPending
-        ? 'Vídeo eliminat correctament. La neteja de Vimeo o Storage es completarà automàticament.'
-        : 'Vídeo eliminat correctament',
+        ? 'Vídeo retirat de PUBLI*CAT. Hi ha recursos pendents de neteja o revisió. No podem confirmar la retirada de Vimeo.'
+        : 'Vídeo retirat de PUBLI*CAT. Aquesta confirmació només correspon al catàleg.',
       cleanup_pending: cleanupPending,
     });
 

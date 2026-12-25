@@ -43,13 +43,11 @@ Document curt i canonic del model d'autenticacio. La font d'autoritzacio aplicat
 - El rol `display` usa sessio autenticada per accedir al mode pantalla.
 - Ha de quedar sense capacitats d'edicio a UI, API i RLS.
 
-## Estat Actual i Deute
+## Comprovacions del servidor
 
-Verificat en revisio de docs/codi:
-
-- Encara hi ha fallbacks a `user_metadata` en diverses API routes, `proxy.ts` i `AuthContext`.
-- Aquest comportament es considera deute de seguretat/consistencia i s'ha de retirar progressivament.
-- Fins que s'elimini, la documentacio ha de deixar clar que `user_metadata` no es font canonica.
+- `utils/supabase/active-profile.ts` comprova perfil actiu, rol admès i centre obligatori excepte per a administració global. Una consulta fallida o un perfil absent deneguen accés.
+- `/api/auth/me` retorna usuari nul sense sessió i HTTP 403 si la sessió no té perfil vàlid. Conserva el format de la resposta per al client, amb rol i centre de la BD. La pàgina d'accés només redirigeix si la sessió té perfil vàlid.
+- El proxy protegeix les pàgines privades. El visor de portada `/pantalla/landing` continua sent públic. Les API comproven els permisos independentment del proxy.
 
 ## Checklist per Canvis d'Auth
 
@@ -58,6 +56,23 @@ Verificat en revisio de docs/codi:
 - Validar `is_active` i `onboarding_status` quan l'accio ho requereixi.
 - Mantenir errors d'usuari en catala.
 - Actualitzar `MEMORIA_PROJECTE.md` si es canvia una regla d'autoritzacio.
+
+## Canvis dels formularis del 2026-12-22
+
+Els formularis d’invitació i recuperació demanen un mínim de 12 caràcters. El formulari d’accés continua acceptant les contrasenyes existents. Les rutes d’autenticació eviten transmetre l’adreça com a referència. El retorn d’invitació codifica els paràmetres i la recuperació es dirigeix a `/reset-password/confirm`. La resta de retorns de sessió utilitzen `/dashboard`. El tancament comprova l’origen i redirigeix a `/login`.
+
+La configuració de `supabase/config.toml` només correspon a l’entorn local. Desactiva el registre obert, exigeix 12 caràcters i autenticació recent per canviar la contrasenya, i manté la vigència del codi de correu en una hora. El servidor d’Auth allotjat encara admet 6 caràcters i 24 hores. Cal aplicar la política també al servidor per cobrir clients externs.
+
+Abans de canviar Auth allotjat cal confirmar el domini canònic, revisar les plantilles i les adreces exactes de retorn, i provar invitació, recuperació i canvi de contrasenya en un entorn aïllat. Conserveu els enllaços vàlids durant la transició. Reviseu la disponibilitat de protecció de contrasenyes filtrades i prepareu l’alta i la recuperació del segon factor abans d’exigir-lo als administradors. No publiqueu la configuració local amb adreces de bucle local al projecte allotjat.
+
+Referències de Supabase sobre [contrasenyes](https://supabase.com/docs/guides/auth/password-security) i [redireccions](https://supabase.com/docs/guides/auth/redirect-urls).
+
+## Fase 2 amb la migració d’activació aplicada el 2026-12-25
+
+- L’alta verifica el centre i comprova si el correu existeix a Auth o a l’aplicació abans d’enviar la invitació. Una resposta ambigua o un error en la creació del perfil requereix revisar l’alta amb administració. No se suprimeix automàticament cap compte d’Auth. El perfil nou registra autoria i data d’invitació.
+- Els reenviaments exigeixen un perfil habilitat, convidat, dins l’abast del gestor, i un compte d’Auth sense confirmar ni ús previ. El servidor reserva cinc minuts amb una actualització condicional abans de demanar el correu. Si el proveïdor no confirma el resultat, es manté l’espera per evitar duplicats.
+- L’acceptació, la recuperació i l’inici de sessió amb contrasenya comproven l’activació del propi perfil. Els convidats antics es revisen individualment en aquests fluxos. No s’ha modificat cap estat històric. El rol i el centre de la interfície parteixen d’un estat buit fins que respon `/api/auth/me`. Una resposta anterior a un canvi de sessió es descarta.
+- A producció s’ha comprovat que Auth encara utilitza el domini de Vercel i no té `www.publicat.org` a la llista de retorns. Cal verificar la plantilla, els dos dominis i els enllaços antics amb un compte de prova abans de canviar la configuració allotjada.
 
 ## Context temporal de centre
 
