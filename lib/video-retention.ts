@@ -25,6 +25,14 @@ export function getMadridToday(referenceDate = new Date()): string {
   }).format(referenceDate);
 }
 
+// La mitjanit a Catalunya cau a les 22 o les 23 UTC del dia anterior.
+// Comprovem la data del vespre per incloure els dies de canvi d'hora.
+export function nextMadridMidnight(now: Date): number {
+  const today = getMadridToday(now);
+  const summer = Date.parse(today + 'T22:00:00Z');
+  return getMadridToday(new Date(summer)) === today ? summer + 3600000 : summer;
+}
+
 export function isValidDateString(value: string): boolean {
   const match = DATE_PATTERN.exec(value);
   if (!match) return false;

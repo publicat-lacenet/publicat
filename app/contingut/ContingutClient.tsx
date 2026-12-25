@@ -18,18 +18,18 @@ import TutorialButton from '@/app/components/ui/TutorialButton';
 import { useAuth, type UserRole } from '@/utils/supabase/useAuth';
 import { MessageSquareWarning } from 'lucide-react';
 
-type Props = { tutorialRole: UserRole | null };
+type Props = { tutorialRole: UserRole | null; expirationEnabled: boolean };
 
-export default function ContingutClient({ tutorialRole }: Props) {
+export default function ContingutClient(props: Props) {
   const tr = useTranslation()
   return (
     <Suspense fallback={<div>{tr("Carregant...")}</div>}>
-      <ContingutContent tutorialRole={tutorialRole} />
+      <ContingutContent {...props} />
     </Suspense>
   );
 }
 
-function ContingutContent({ tutorialRole }: Props) {
+function ContingutContent({ tutorialRole, expirationEnabled }: Props) {
   const tr = useTranslation()
   const { user, role, centerId, loading: authLoading } = useAuth();
   const userId = user?.id;
@@ -432,6 +432,7 @@ function ContingutContent({ tutorialRole }: Props) {
 
       {/* Modal de creació/edició/revisió */}
       <VideoFormModal
+        expirationEnabled={expirationEnabled}
         isOpen={isModalOpen}
         onClose={handleModalClose}
         onSuccess={handleModalSuccess}

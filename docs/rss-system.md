@@ -18,14 +18,18 @@ Document viu del sistema RSS real: feeds, items importats, configuracio per cent
 - `POST /api/rss/[id]/retry`: reintenta fetch d'un feed.
 - `GET/PATCH /api/rss/settings`: configuracio per centre.
 - `GET/POST /api/rss/rotation`: lectura i reordenacio de rotacio.
-- `GET /api/cron/fetch-rss`: tasca diària protegida amb `CRON_SECRET`; elimina vídeos caducats, processa la cua de neteja externa i actualitza els feeds RSS.
+- `GET /api/cron/fetch-rss` actualitza els canals i pot executar operacions de manteniment.
 
-## Cron
+## Cron i caducitat dels vídeos
 
-- En entorns no locals, `CRON_SECRET` ha d'estar configurat.
+- En tots els entorns, inclòs el desenvolupament, `CRON_SECRET` ha d'estar configurat.
 - El cron requereix header `Authorization: Bearer <CRON_SECRET>`.
-- Abans de llegir els feeds, crida `delete_expired_videos()` amb `service_role`. La funció només elimina vídeos amb `delete_on` anterior al dia actual d'`Europe/Madrid`, perquè la data configurada és inclusiva.
-- Si falta `CRON_SECRET` fora de desenvolupament, ha de fallar tancat.
+- L’actualització RSS i l’arxivament de ZOOM funcionen independentment dels tres controls. Quan falten o són diferents de `true`, queden desactivades les operacions següents.
+- La caducitat requereix la migració `20261225180130` i el desplegament amb `CRON_VIDEO_EXPIRATION_ENABLED=true`, `VERCEL_ENV=production` i `NODE_ENV=production`. Amb aquesta configuració, el cron diari de les 00.00 UTC crida `expire_due_videos()`. No executeu el cron real com a prova.
+- El resultat `expired_videos` separa fitxes retirades (`deleted`), referències directes de ZOOM protegides (`protected_zoom`) i retirades amb identificador de Vimeo sense una baixa acreditada preparada (`vimeo_review`). Aquest darrer recompte pot incloure fitxers reutilitzats. Una fallada de la funció retorna HTTP 500 després de processar RSS. No hi ha cap reintent per una via alternativa.
+- La pausa del cron conserva el filtre RLS una vegada aplicada la migració. Per aturar noves baixes del catàleg, desactiveu el commutador i torneu a desplegar. La cua de Vimeo acreditada té un control independent.
+- `CRON_MEDIA_CLEANUP_ENABLED` i `CRON_ZOOM_CLEANUP_ENABLED` continuen bloquejats en producció. La caducitat no activa les purgues de captures ni de fitxers de ZOOM.
+- Sense `CRON_SECRET` retorna 503. Si la credencial és incorrecta o absent retorna 401. En tots dos casos surt abans de crear el client privilegiat.
 
 ## Permisos
 

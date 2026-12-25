@@ -142,13 +142,63 @@ test('Les operacions destructives del cron requereixen activació individual en 
     const {GET}=load('app/api/cron/fetch-rss/route.ts',{
       'next/server':{NextResponse:Response},'@supabase/supabase-js':{createClient:()=>db},
       '@/lib/rss/read-public-feed':{},'@/lib/rss/extract-image':{},
+      '@/lib/video-expiration':load('lib/video-expiration.ts',{},flags),
       '@/lib/vimeo/deletion':{vimeoDeletionEnabled:()=>flags.VIMEO_DELETE_ENABLED==='true'},
       '@/lib/media-cleanup':{processMediaCleanupJobs:async options=>{events.push(options.vimeoOnly?'vimeo':'media');return {}}},
       '@/lib/zoom/cleanup':{processZoomLifecycle:async(_,cleanup)=>{if(cleanup)events.push('zoom');return {}}}
     },{CRON_SECRET:'simulat',...flags})
     const response=await GET({headers:new Headers({authorization:'Bearer simulat'})})
     assert.equal(response.status,200)
-    assert.deepEqual(events,flags.VIMEO_DELETE_ENABLED?['vimeo']:flags.NODE_ENV==='production'?[]:flags.CRON_VIDEO_EXPIRATION_ENABLED?['delete_expired_videos']:
+    assert.deepEqual(events,flags.VIMEO_DELETE_ENABLED?['vimeo']:flags.NODE_ENV==='production'?[]:
       flags.CRON_MEDIA_CLEANUP_ENABLED?['media']:flags.CRON_ZOOM_CLEANUP_ENABLED?['zoom']:[])
   }
+})
+
+test('La caducitat només funciona en producció explícita, sense reactivar les altres purgues', async () => {
+  const production = { NODE_ENV:'production', VERCEL_ENV:'production', CRON_VIDEO_EXPIRATION_ENABLED:'true' }
+  for (const override of [{VERCEL_ENV:'preview'}, {VERCEL_ENV:undefined}, {NODE_ENV:'development'},
+    {CRON_VIDEO_EXPIRATION_ENABLED:undefined}, {CRON_VIDEO_EXPIRATION_ENABLED:'false'}, {CRON_VIDEO_EXPIRATION_ENABLED:'1'}]) {
+    assert.equal(load('lib/video-expiration.ts', {}, {...production, ...override}).videoExpirationEnabled(), false)
+  }
+  const env = {...production, CRON_SECRET:'simulat', CRON_MEDIA_CLEANUP_ENABLED:'true', CRON_ZOOM_CLEANUP_ENABLED:'true'}
+  for (const reply of [{data:{deleted:2, protected_zoom:1, vimeo_review:1}}, {error:{message:'confidencial'}}, {data:42}, null]) {
+    const calls = []
+    const db = {
+      rpc(name) { calls.push(name); if (!reply) throw Error('confidencial'); return reply },
+      from(table) { calls.push(table); return {select(){return this},eq(){return this},lt(){return {data:[]}}} },
+    }
+    const {GET, HEAD} = load('app/api/cron/fetch-rss/route.ts', {
+      'next/server':{NextResponse:Response}, '@supabase/supabase-js':{createClient:()=>db},
+      '@/lib/rss/read-public-feed':{}, '@/lib/rss/extract-image':{},
+      '@/lib/video-expiration':load('lib/video-expiration.ts',{},env),
+      '@/lib/vimeo/deletion':{vimeoDeletionEnabled:()=>true},
+      '@/lib/media-cleanup':{processMediaCleanupJobs:async options=>{calls.push(options);return {}}},
+      '@/lib/zoom/cleanup':{processZoomLifecycle:async(_,cleanup)=>{calls.push(cleanup);return {}}},
+    },env)
+    assert.equal(HEAD().status,405)
+    assert.equal((await GET({headers:new Headers({authorization:'Bearer incorrecte'})})).status,401)
+    assert.deepEqual(calls,[])
+    const response = await GET({headers:new Headers({authorization:'Bearer simulat'})})
+    assert.deepEqual(calls,['expire_due_videos',{limit:5,vimeoOnly:true},false,'rss_feeds'])
+    const {results} = await response.json()
+    assert.equal(response.status,reply?.data?.deleted ? 200 : 500)
+    assert.doesNotMatch(JSON.stringify(results),/confidencial/)
+    if (response.ok) assert.deepEqual(results.expired_videos,{deleted:2,protected_zoom:1,vimeo_review:1,error:null})
+    else assert.ok(results.expired_videos.error)
+  }
+})
+
+test('La conservació inclou tot el darrer dia de Catalunya, també quan canvia l’hora', () => {
+  const retention = load('lib/video-retention.ts',{})
+  for (const [day,hour] of [['2026-03-28',23],['2026-03-29',22],['2026-07-31',22],
+    ['2026-10-24',22],['2026-10-25',23],['2026-12-31',23]]) {
+    const midnight = Date.parse(day+'T'+hour+':00:00Z')
+    assert.equal(retention.nextMadridMidnight(new Date(day+'T00:00:00Z')),midnight)
+    assert.equal(retention.getMadridToday(new Date(midnight-1)),day)
+    assert.notEqual(retention.getMadridToday(new Date(midnight)),day)
+    assert.equal(retention.nextMadridMidnight(new Date(midnight-1)),midnight)
+  }
+  assert.equal(retention.getEndOfSchoolYearDeleteOn('2026-07-31'),'2026-07-31')
+  assert.equal(retention.getEndOfSchoolYearDeleteOn('2026-08-01'),'2027-07-31')
+  assert.equal(retention.normalizeVideoRetention('indefinite','2026-07-31').delete_on,null)
 })

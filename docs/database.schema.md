@@ -546,6 +546,8 @@ El 22 de desembre de 2026 s’ha confirmat que `zoom-materials` és privat. Les 
 - Els vídeos nous tenen `end_of_school_year` per defecte i es conserven fins al primer 31 de juliol que encara no hagi finalitzat.
 - Els vídeos anteriors a la introducció de la conservació automàtica queden com a `indefinite`.
 - `delete_on` és inclusiu: el cron elimina només files amb una data anterior al dia actual d'`Europe/Madrid`.
+- [Caducitat de vídeos](../supabase/migrations/20261225180130_enforce_video_expiration.sql) · La política restrictiva de lectura de `videos` per a `anon` i `authenticated` exclou les dates vençudes sense ampliar permisos de columna. Afecta també el catàleg dels editors. Les llistes ja obertes es tornen a consultar a mitjanit.
+- La nova funció `expire_due_videos()`, només per a `service_role`, calcula la data a PostgreSQL, bloqueja les files candidates i omet els vídeos referenciats directament per `zoom_materials.video_id`. La resta passen pel mateix procediment intern de baixa amb motiu `expiration`. La signatura antiga `delete_expired_videos()` conserva el retorn enter. La migració no executa cap baixa ni actualitza la cua.
 - Les llistes globals públiques no han d'incloure vídeos no publicats ni no compartits.
 - `schedule_overrides` ha de referenciar playlists actives del mateix centre.
 - Si no hi ha `schedule_overrides`, `display_settings.default_playlist_mode` decideix entre `permanent` i `weekday`.

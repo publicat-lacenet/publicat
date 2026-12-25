@@ -63,7 +63,9 @@ Flux:
 
 - L'eliminació manual i la caducitat automàtica comparteixen la mateixa funció interna de BD.
 - La baixa local elimina les relacions dependents, reindexa les playlists i posa a `media_cleanup_jobs` el Vimeo i els fotogrames que cal retirar.
-- Les caducitats, la neteja programada de captures i la purga de ZOOM segueixen en pausa. El cron diari de RSS pot reprendre fins a cinc baixes de Vimeo amb marca `ready` i data de reintent vençuda.
+- El cron diari de RSS pot reprendre fins a cinc baixes de Vimeo amb marca `ready` i data de reintent vençuda. La neteja programada de captures i la purga de ZOOM segueixen en pausa en producció.
+- La [reactivació de la caducitat](rss-system.md#cron-i-caducitat-dels-vídeos) requereix aplicar primer la migració i després configurar i desplegar el canvi. A partir de la mitjanit posterior al darrer dia de conservació a Catalunya, la BD deixa de servir el vídeo. La tasca diària retira la fitxa i els elements de llista encara que siguin de centres diferents. Les llistes es conserven. Una referència directa a ZOOM ajorna la baixa i es torna a comprovar a la propera execució.
+- La caducitat no acredita la propietat d’un fitxer. Si no hi ha tiquet de pujada verificat, la retirada del catàleg no comporta esborrar-lo de Vimeo. Reviseu `vimeo_review` al registre de l’execució. Cal comprovar la procedència i els usos abans de decidir sobre aquests casos. No reclassifiqueu la cua històrica.
 - Si la baixa local ja s’ha completat, un error extern no la desfà. La web només confirma l’acceptació de Vimeo quan s’ha desat el resultat del fitxer concret.
 
 ## Baixes de Vimeo · 25 de desembre de 2026

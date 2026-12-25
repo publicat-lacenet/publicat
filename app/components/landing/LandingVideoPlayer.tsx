@@ -1,6 +1,7 @@
 'use client';
 
 import { usePublicMessages } from '../layout/PublicMessages';
+import { usePlaybackDay } from '@/hooks/usePlaybackDay';
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -24,6 +25,11 @@ interface LandingPlaylistData {
 }
 
 export default function LandingVideoPlayer() {
+  const day = usePlaybackDay();
+  return <DailyLandingPlayer key={day} />;
+}
+
+function DailyLandingPlayer() {
   const t = usePublicMessages();
   const [data, setData] = useState<LandingPlaylistData | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -34,7 +40,7 @@ export default function LandingVideoPlayer() {
   useEffect(() => {
     const fetchPlaylist = async () => {
       try {
-        const res = await fetch('/api/landing/playlist');
+        const res = await fetch('/api/landing/playlist', { cache: 'no-store' });
         if (!res.ok) throw new Error('Error carregant la llista');
         const json = await res.json();
         setData(json);

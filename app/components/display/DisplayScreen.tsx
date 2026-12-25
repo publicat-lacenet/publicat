@@ -9,6 +9,7 @@ import AnnouncementZone, { AnnouncementVideo } from './AnnouncementZone';
 import RSSZone from './RSSZone';
 import TickerBar from './TickerBar';
 import StandbyScreen from './StandbyScreen';
+import { usePlaybackDay } from '@/hooks/usePlaybackDay';
 
 interface DisplayConfig {
   center: {
@@ -63,7 +64,8 @@ export default function DisplayScreen({
   const [config, setConfig] = useState<DisplayConfig | null>(null);
   const [mainVideos, setMainVideos] = useState<DisplayVideo[]>([]);
   const [announcementVideos, setAnnouncementVideos] = useState<AnnouncementVideo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const day = usePlaybackDay();
+  const [loadedDay, setLoadedDay] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // For non-embedded displays, try audio enabled by default
   const [audioEnabled, setAudioEnabled] = useState(!embedded);
@@ -80,18 +82,16 @@ export default function DisplayScreen({
         params.append('playlist', playlistOverride);
       }
 
-      const response = await fetch(`/api/display/config?${params}`);
+      const response = await fetch(`/api/display/config?${params}`, { cache: 'no-store' });
 
       if (!response.ok) {
         throw new Error('Error fetching display config');
       }
 
       const data: DisplayConfig = await response.json();
-      setConfig(data);
       return data;
     } catch (err) {
       console.error('Error fetching config:', err);
-      setError('Error carregant la configuració');
       throw err;
     }
   }, [centerId, playlistOverride]);
@@ -99,7 +99,7 @@ export default function DisplayScreen({
   // Fetch playlist videos
   const fetchPlaylistVideos = useCallback(async (playlistId: string): Promise<DisplayVideo[]> => {
     try {
-      const response = await fetch(`/api/display/playlist/${playlistId}`);
+      const response = await fetch(`/api/display/playlist/${playlistId}`, { cache: 'no-store' });
 
       if (!response.ok) {
         throw new Error('Error fetching playlist');
@@ -109,39 +109,45 @@ export default function DisplayScreen({
       return data.videos || [];
     } catch (err) {
       console.error('Error fetching playlist:', err);
-      return [];
+      throw err;
     }
   }, []);
 
-  // Initial load
+  // Retirar els reproductors del dia anterior abans d'esperar la xarxa.
   useEffect(() => {
+    let cancelled = false;
+    let retry: ReturnType<typeof setTimeout>;
     async function loadDisplay() {
-      setIsLoading(true);
-      setError(null);
-
       try {
         const displayConfig = await fetchConfig();
-
-        // Fetch main playlist videos
-        if (displayConfig.current_playlist?.id) {
-          const videos = await fetchPlaylistVideos(displayConfig.current_playlist.id);
-          setMainVideos(videos);
-        }
-
-        // Fetch announcement videos
-        if (displayConfig.announcements_playlist?.id) {
-          const videos = await fetchPlaylistVideos(displayConfig.announcements_playlist.id);
-          setAnnouncementVideos(videos);
-        }
-
-        setIsLoading(false);
+        if (cancelled) return;
+        const [main, announcements] = await Promise.allSettled([
+          displayConfig.current_playlist?.id ? fetchPlaylistVideos(displayConfig.current_playlist.id) : [],
+          displayConfig.announcements_playlist?.id ? fetchPlaylistVideos(displayConfig.announcements_playlist.id) : [],
+        ]);
+        if (cancelled) return;
+        if (main.status === 'rejected') throw main.reason;
+        setConfig(displayConfig);
+        setMainVideos(main.value);
+        setAnnouncementVideos(announcements.status === 'fulfilled' ? announcements.value : []);
+        if (announcements.status === 'rejected') retry = setTimeout(loadDisplay, 60000);
+        setError(null);
       } catch {
-        setIsLoading(false);
+        if (!cancelled) {
+          setError('Error carregant la configuració');
+          retry = setTimeout(loadDisplay, 60000);
+        }
+      } finally {
+        if (!cancelled) setLoadedDay(day);
       }
     }
 
     loadDisplay();
-  }, [fetchConfig, fetchPlaylistVideos]);
+    return () => {
+      cancelled = true;
+      clearTimeout(retry);
+    };
+  }, [day, fetchConfig, fetchPlaylistVideos]);
 
   // Hide cursor after inactivity
   useEffect(() => {
@@ -203,7 +209,7 @@ export default function DisplayScreen({
   }, [toggleFullscreen]);
 
   // Loading state
-  if (isLoading) {
+  if (loadedDay !== day) {
     return (
       <div className={`${sizeClass} bg-black flex items-center justify-center`}>
         <div className="text-white text-xl">Carregant...</div>

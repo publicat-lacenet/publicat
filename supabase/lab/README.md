@@ -54,4 +54,6 @@ Al mateix laboratori aïllat, copieu les versions actuals dels fitxers `verify-*
 node ./verify-active-profiles.mjs 'C:\ruta\al\repositori' --schema --privacy --integrity --resources --vimeo
 ```
 
+Afegiu `--expiration` a la comanda anterior per provar també la migració local de caducitat. Copieu `verify-expiration.mjs` i la versió actual de `verify-integrity.mjs` al laboratori. La prova utilitza les funcions reals de baixa i reordenació en memòria, dades sintètiques, una referència de ZOOM, la llista global, una llista de centre i un lot de final de curs. Compara íntegrament les 242 feines fictícies abans i després, sense cap accés a la cua real.
+
 Amb `--resources` i `--integrity` el laboratori reprodueix les sis migracions publicades després de ZOOM abans de les tres pendents. Simula les sessions d’Auth i la taula de configuració de buckets. Crea una reserva fictícia, demostra la diferència abans i després del canvi, comprova la reversió, les funcions de servei i l’edició real amb `resource_library_write`. Verifica els dos ordres d’operació i que els dos camins prenen el mateix bloqueig. PGlite utilitza una sola sessió i no mesura l’espera entre connexions simultànies. L’opció `--vimeo` hi afegeix la prova independent de la cua sintètica.

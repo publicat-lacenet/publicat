@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Monitor } from 'lucide-react';
 import VimeoPlayer from '@/app/components/display/VimeoPlayer';
+import { usePlaybackDay } from '@/hooks/usePlaybackDay';
 
 interface Video {
   id: string;
@@ -16,6 +17,11 @@ interface Video {
 }
 
 export default function PantallaLandingPage() {
+  const day = usePlaybackDay();
+  return <DailyLandingScreen key={day} />;
+}
+
+function DailyLandingScreen() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -25,7 +31,7 @@ export default function PantallaLandingPage() {
   useEffect(() => {
     const fetchPlaylist = async () => {
       try {
-        const res = await fetch('/api/landing/playlist');
+        const res = await fetch('/api/landing/playlist', { cache: 'no-store' });
         if (!res.ok) throw new Error('Error carregant la llista');
         const json = await res.json();
         setVideos(json.videos || []);

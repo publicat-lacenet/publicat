@@ -5,9 +5,15 @@ import { extractImage } from '@/lib/rss/extract-image';
 import { processMediaCleanupJobs } from '@/lib/media-cleanup';
 import { vimeoDeletionEnabled } from '@/lib/vimeo/deletion';
 import { processZoomLifecycle } from '@/lib/zoom/cleanup';
+import { videoExpirationEnabled } from '@/lib/video-expiration';
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Error desconegut';
+}
+
+// Next pot delegar HEAD a GET. Una comprovació de disponibilitat no ha de fer baixes.
+export function HEAD() {
+  return new Response(null, { status: 405, headers: { Allow: 'GET' } });
 }
 
 // GET /api/cron/fetch-rss - Cron job per actualitzar feeds RSS
@@ -32,7 +38,7 @@ export async function GET(request: NextRequest) {
   const allowCleanup = process.env.NODE_ENV !== 'production';
   const enabled = {
     vimeo: vimeoDeletionEnabled(),
-    videoExpiration: allowCleanup && process.env.CRON_VIDEO_EXPIRATION_ENABLED === 'true',
+    videoExpiration: videoExpirationEnabled(),
     mediaCleanup: allowCleanup && process.env.CRON_MEDIA_CLEANUP_ENABLED === 'true',
     zoomCleanup: allowCleanup && process.env.CRON_ZOOM_CLEANUP_ENABLED === 'true',
   };
@@ -40,6 +46,8 @@ export async function GET(request: NextRequest) {
     enabled,
     expired_videos: {
       deleted: 0,
+      protected_zoom: 0,
+      vimeo_review: 0,
       error: null as string | null,
     },
     processed: 0,
@@ -64,18 +72,26 @@ export async function GET(request: NextRequest) {
 
   try {
     if (enabled.videoExpiration) {
-      const { data: expiredVideoCount, error: expiredVideosError } =
-        await supabaseAdmin.rpc('delete_expired_videos');
-
-      if (expiredVideosError) {
-        results.expired_videos.error = expiredVideosError.message;
-        console.error(
-          'Error eliminant vídeos amb la conservació finalitzada:',
-          expiredVideosError.message
-        );
-      } else {
-        results.expired_videos.deleted =
-          typeof expiredVideoCount === 'number' ? expiredVideoCount : 0;
+      try {
+        const { data, error } = await supabaseAdmin.rpc('expire_due_videos');
+        if (error || !Number.isSafeInteger(data?.deleted) || data.deleted < 0 ||
+            !Number.isSafeInteger(data?.protected_zoom) || data.protected_zoom < 0 ||
+            !Number.isSafeInteger(data?.vimeo_review) || data.vimeo_review < 0 || data.vimeo_review > data.deleted) {
+          throw new Error('Resposta de caducitat no vàlida');
+        }
+        results.expired_videos.deleted = data.deleted;
+        results.expired_videos.protected_zoom = data.protected_zoom;
+        results.expired_videos.vimeo_review = data.vimeo_review;
+        if (data.vimeo_review > 0) {
+          console.warn('Retirades del catàleg sense baixa automàtica a Vimeo:', data.vimeo_review);
+        }
+        if (data.protected_zoom > 0) {
+          console.warn('Vídeos caducats vinculats a ZOOM pendents de revisió:', data.protected_zoom);
+        }
+      } catch {
+        // No provar la funció antiga si falta la migració. RSS continua independentment.
+        results.expired_videos.error = 'No s’ha pogut confirmar la retirada dels vídeos caducats';
+        console.error(results.expired_videos.error);
       }
     }
 
@@ -115,7 +131,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({
         message: 'No hi ha feeds actius per processar',
         results,
-      });
+      }, { status: results.expired_videos.error ? 500 : 200 });
     }
 
     // Processar tots els feeds
@@ -212,9 +228,9 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({
-      message: 'Cron job completat',
+      message: results.expired_videos.error ?? 'Cron job completat',
       results,
-    });
+    }, { status: results.expired_videos.error ? 500 : 200 });
   } catch (error: unknown) {
     console.error('Error in cron job:', error);
     return NextResponse.json(

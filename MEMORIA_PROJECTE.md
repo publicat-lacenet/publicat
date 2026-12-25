@@ -292,3 +292,8 @@ Decisió de producte implementada:
 
 - El rebuig de l’AVI a Windows passava abans de generar el tiquet. Chrome el va identificar com a `video/avi`. El selector i l’arrossegament ara comparteixen la comprovació de la capçalera RIFF AVI i normalitzen el tipus de fitxer. Si Vimeo indica que no ha pogut processar el vídeo, el formulari recomana MP4 amb H.264.
 - Verificades les dues vies amb el fitxer original a Chrome i un servidor Tus simulat, incloent-hi la integritat dels bytes, el rebuig d’un fals AVI i un error de transcodificació. No s’ha fet cap pujada real per provar aquesta correcció. Cap canvi a les baixes, a les tasques programades ni a Supabase.
+
+## 2026-12-25 · Caducitat dels vídeos
+
+- La migració 20261225180130 aplica la data inclusiva de Catalunya també a les lectures per RLS. El visor i la portada renoven les llistes a mitjanit. El cron necessita CRON_VIDEO_EXPIRATION_ENABLED=true a Vercel Production. Les referències directes de ZOOM queden protegides. La baixa del catàleg no autoritza la retirada externa de fitxers sense acreditació. No es reclassifica la cua històrica.
+- Les proves de caducitat es fan amb PostgreSQL en memòria i serveis simulats. No s’ha de cridar el cron real per validar un desplegament.

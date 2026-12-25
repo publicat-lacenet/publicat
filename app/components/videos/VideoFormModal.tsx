@@ -43,6 +43,7 @@ interface VideoData {
 }
 
 interface VideoFormModalProps {
+  expirationEnabled: boolean;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
@@ -54,7 +55,7 @@ export default function VideoFormModal({ isOpen, ...props }: VideoFormModalProps
   return <VideoForm key={props.editVideo?.id ?? 'new'} {...props} />;
 }
 
-function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModalProps, 'isOpen'>) {
+function VideoForm({ onClose, onSuccess, editVideo = null, expirationEnabled }: Omit<VideoFormModalProps, 'isOpen'>) {
   const language = useLanguage()
   const tr = useTranslation()
   const { role } = useAuth();
@@ -464,7 +465,9 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
               {tr("Quant de temps vols conservar aquest vídeo?")}
             </legend>
             <p className="text-xs text-gray-600">
-              {tr("La retirada automàtica està en pausa. Desarem la data, però caldrà retirar el vídeo manualment si arriba el dia i la pausa continua.")}
+              {expirationEnabled
+                ? tr("La data escollida és l’últim dia de reproducció. L’endemà el vídeo deixarà de ser visible, encara que sigui en una llista.")
+                : tr("La neteja automàtica està en pausa. La data de conservació es desarà igualment.")}
             </p>
 
             <label
@@ -488,7 +491,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                     {tr("Conservar fins al 31 de juliol")}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-gray-600">
-                    {tr("Data prevista de retirada a final de curs")}{' · '}
+                    {tr("Últim dia de reproducció")}{' · '}
                     {formatRetentionDate(endOfSchoolYearDeleteOn, language)}.
                   </span>
                 </span>
@@ -543,7 +546,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                     {tr("Conservar fins a una data concreta")}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-gray-600">
-                    {tr("Selecciona la data prevista de retirada del catàleg.")}
+                    {tr("Selecciona l’últim dia de reproducció.")}
                   </span>
                 </span>
               </span>

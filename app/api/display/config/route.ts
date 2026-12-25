@@ -1,6 +1,7 @@
 import { getActiveProfile } from '@/utils/supabase/active-profile';
 import { createClient } from '@/utils/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
+import { getMadridToday } from '@/lib/video-retention';
 
 // Mapeig de dies de la setmana a noms en català
 const WEEKDAY_NAMES: Record<number, string> = {
@@ -104,9 +105,9 @@ export async function GET(request: NextRequest) {
       ...(displaySettings || {}),
     };
 
-    const today = new Date();
-    const todayStr = today.toISOString().split('T')[0]; // YYYY-MM-DD
-    const dayOfWeek = today.getDay();
+    // Mateix dia civil que la política de caducitat, també abans de mitjanit UTC.
+    const todayStr = getMadridToday();
+    const dayOfWeek = new Date(todayStr + 'T00:00:00Z').getUTCDay();
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
     const dayName = isWeekend ? WEEKDAY_NAMES[5] : WEEKDAY_NAMES[dayOfWeek]; // Divendres per caps de setmana
 

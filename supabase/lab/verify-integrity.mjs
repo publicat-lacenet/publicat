@@ -14,6 +14,11 @@ export async function verifyIntegrity({ exec, scalar, equal, denied, id, reset, 
   await migration(activation)
   await migration(zoom)
   if (resources) await resources.verifyResourceVimeo({ exec, scalar, equal, denied, id, reset, session, migration })
+  if (process.argv.includes('--expiration')) {
+    if (!resources) throw Error('La prova de caducitat requereix --resources')
+    const { verifyExpiration } = await import('./verify-expiration.mjs')
+    await verifyExpiration({ exec, scalar, equal, denied, id, reset, session, count, migration })
+  }
   const activate = 'SELECT public.activate_own_invitation()'
   const available = "SELECT public.invitation_email_available('USER4@example.test')"
   await exec('SET ROLE anon')

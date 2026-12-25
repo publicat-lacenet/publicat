@@ -119,7 +119,8 @@ test('El cron no inicia cap tasca sense secret i credencial, tampoc en desenvolu
   const dependencies = {
     'next/server': next, '@/lib/rss/read-public-feed': {},
     '@supabase/supabase-js': {}, '@/lib/rss/extract-image': {},
-    '@/lib/media-cleanup': {}, '@/lib/zoom/cleanup': {}, '@/lib/vimeo/deletion': {}
+    '@/lib/media-cleanup': {}, '@/lib/zoom/cleanup': {}, '@/lib/vimeo/deletion': {},
+    '@/lib/video-expiration': {}
   }
   for (const NODE_ENV of ['development', 'production']) {
     for (const CRON_SECRET of [undefined, 'test']) {
