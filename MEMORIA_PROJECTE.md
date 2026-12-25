@@ -287,3 +287,8 @@ Decisió de producte implementada:
 - El nou flux es limita a producció amb activació explícita. S’ha configurat una credencial sensible de baixa separada. Es comproven el compte i els permisos durant la compilació amb baixes actives i abans de tramitar baixes. El secret de pujada es manté sense permís de baixa.
 - Les pujades noves requereixen registre del tiquet del centre abans de lliurar l’enllaç Tus. La baixa manual o la substitució comproven la procedència, el titular i les referències, inclosos Recursos. La web diferencia l’acceptació del fitxer concret de la retirada local. El cron només reprèn baixes acreditades. Les caducitats i la resta de purgues segueixen en pausa.
 - 87 proves i 813 comprovacions SQL en aïllament. S’han simulat els 242 casos antics sense processar els reals. Cap baixa real de prova. No es requereixen noves migracions.
+
+## 2026-12-25 · Compatibilitat AVI al formulari de pujada
+
+- El rebuig de l’AVI a Windows passava abans de generar el tiquet. Chrome el va identificar com a `video/avi`. El selector i l’arrossegament ara comparteixen la comprovació de la capçalera RIFF AVI i normalitzen el tipus de fitxer. Si Vimeo indica que no ha pogut processar el vídeo, el formulari recomana MP4 amb H.264.
+- Verificades les dues vies amb el fitxer original a Chrome i un servidor Tus simulat, incloent-hi la integritat dels bytes, el rebuig d’un fals AVI i un error de transcodificació. No s’ha fet cap pujada real per provar aquesta correcció. Cap canvi a les baixes, a les tasques programades ni a Supabase.

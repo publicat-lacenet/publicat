@@ -6,7 +6,7 @@ PUBLI*CAT usa Vimeo per allotjar i reproduir videos. El projecte suporta dues en
 
 - `VIMEO_ACCESS_TOKEN`: token server-side.
 - `MAX_VIDEO_SIZE_MB`: mida maxima de pujada.
-- `ALLOWED_VIDEO_FORMATS`: formats permesos.
+- `ALLOWED_VIDEO_FORMATS` apareix a l’exemple de configuració. El selector i la validació del navegador utilitzen `lib/vimeo/upload-format.ts` i no llegeixen aquesta variable.
 - `VIMEO_UPLOAD_CHUNK_SIZE_MB`: mida de chunk Tus.
 
 No exposis mai `VIMEO_ACCESS_TOKEN` al client.
@@ -26,6 +26,10 @@ Regles:
 - Les decisions de permisos han de llegir perfil de `public.users`.
 
 ## Pujada Directa
+
+El formulari admet MP4, MOV, AVI, MKV i WebM. Per a AVI s’accepten `video/avi`, `video/x-msvideo` i `video/msvideo`. Amb un tipus buit o `application/octet-stream` cal l’extensió `.avi`. El selector i l’arrossegament comproven la signatura RIFF i AVI dels primers 12 bytes abans de demanar el tiquet. Aquesta comprovació local no valida el còdec ni substitueix els controls del servidor.
+
+Vimeo [inclou AVI al seu editor](https://help.vimeo.com/hc/en-us/articles/12426745064721-How-to-add-and-manage-media-in-the-video-editor) i [recomana MP4 o MOV en general](https://help.vimeo.com/hc/en-us/articles/12426058107409-About-preparing-video-file-for-upload). Si el servei indica un error de transcodificació, el formulari interromp l’espera i recomana convertir el vídeo a MP4 amb H.264.
 
 Fitxers principals:
 

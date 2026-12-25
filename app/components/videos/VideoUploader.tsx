@@ -2,6 +2,7 @@
 
 import { useTranslation } from '@/app/components/layout/useTranslation'
 import { apiFetch } from '@/utils/supabase/center-mode'
+import { uploadMediaType, videoFileAccept } from '@/lib/vimeo/upload-format'
 import { useState, useRef } from 'react';
 import * as tus from 'tus-js-client';
 
@@ -26,6 +27,7 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<tus.Upload | null>(null);
   const fileRef = useRef<File | null>(null);
+  const checkingFile = useRef(false);
   
   // Notificar canvis d'estat
   const updateStatus = (newStatus: typeof status) => {
@@ -34,19 +36,28 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
   };
   
   const handleFileSelect = async (file: File) => {
-    if (!file) return;
-    
-    // Validar format
-    const allowedFormats = ['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/x-matroska', 'video/webm'];
-    if (!allowedFormats.includes(file.type)) {
-      onError('Format no suportat. Utilitza mp4, mov, avi, mkv o webm');
-      return;
-    }
+    if (!file || checkingFile.current) return;
     
     // Validar mida
     const maxSize = 2 * 1024 * 1024 * 1024; // 2GB
     if (file.size > maxSize) {
       onError('El fitxer supera els 2GB');
+      return;
+    }
+
+    checkingFile.current = true;
+    let mediaType: string | null;
+    try {
+      mediaType = await uploadMediaType(file);
+    } catch {
+      onError(tr("No s’ha pogut llegir el fitxer. Torna’l a seleccionar."));
+      return;
+    } finally {
+      checkingFile.current = false;
+    }
+    if (!fileInputRef.current) return;
+    if (!mediaType) {
+      onError(tr("Format no reconegut. Tria un vídeo MP4, MOV, AVI, MKV o WebM."));
       return;
     }
     
@@ -82,7 +93,7 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
         retryDelays: [0, 1000, 3000, 5000],
         metadata: {
           filename: file.name,
-          filetype: file.type,
+          filetype: mediaType,
         },
         onError: () => {
           onError('Error pujant el vídeo. Si us plau, torna-ho a intentar.');
@@ -130,6 +141,11 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
           return;
         }
         const data = await res.json();
+        if (data.transcode_status === 'error' || data.status === 'transcoding_error') {
+          onError(tr("Vimeo no ha pogut processar el vídeo. Prova de convertir-lo a MP4 amb H.264."));
+          updateStatus('idle');
+          return;
+        }
         
         
         // Esperar que el vídeo sigui playable I tingui thumbnail real (no placeholder)
@@ -196,8 +212,12 @@ export default function VideoUploader({ onUploadComplete, onError, onStatusChang
           <input
             ref={fileInputRef}
             type="file"
-            accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm"
-            onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
+            accept={videoFileAccept}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) void handleFileSelect(file);
+            }}
             className="hidden"
           />
           <div className="text-gray-600">
