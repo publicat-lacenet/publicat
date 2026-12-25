@@ -2,8 +2,7 @@ import { readDeletionToken } from './credentials.mjs';
 
 // Només servidor. No es pot utilitzar la credencial de pujada per fer un DELETE.
 export function vimeoDeletionEnabled() {
-  // Primera publicació de les proteccions. Cap variable antiga pot activar baixes en producció.
-  return process.env.NODE_ENV !== 'production' && process.env.VIMEO_DELETE_ENABLED === 'true';
+  return process.env.VERCEL_ENV === 'production' && process.env.VIMEO_DELETE_ENABLED === 'true';
 }
 
 export class VimeoFailure extends Error {

@@ -119,7 +119,7 @@ test('El cron no inicia cap tasca sense secret i credencial, tampoc en desenvolu
   const dependencies = {
     'next/server': next, '@/lib/rss/read-public-feed': {},
     '@supabase/supabase-js': {}, '@/lib/rss/extract-image': {},
-    '@/lib/media-cleanup': {}, '@/lib/zoom/cleanup': {}
+    '@/lib/media-cleanup': {}, '@/lib/zoom/cleanup': {}, '@/lib/vimeo/deletion': {}
   }
   for (const NODE_ENV of ['development', 'production']) {
     for (const CRON_SECRET of [undefined, 'test']) {
@@ -211,6 +211,29 @@ test('Un rebuig de la RPC atura la revisió sense exposar l’error intern', asy
   assert.equal(response.status, 403)
   assert.doesNotMatch(response.body.error, /private/)
   assert.equal(cleanups, 0)
+})
+
+test('La baixa requereix el permís de la RPC i no confon captures i confirmació de Vimeo', async () => {
+  for (const mode of ['denied', 'accepted', 'pending', 'catalogue']) {
+    const session = client(teacher)
+    const resolve = session.rpc
+    session.rpc = async name => name === 'get_work_profile' ? resolve(name)
+      : { error: mode === 'denied' ? { message: 'Sense permisos' } : null }
+    session.from = () => ({select(){return this},eq(){return this},maybeSingle:async()=>({data:{vimeo_id:'123'}})})
+    const jobs = []
+    const { DELETE } = load('app/api/videos/[id]/route.ts', {
+      ...imports(session), '@/lib/hashtags': {}, '@/lib/video-retention': {},
+      '@/lib/media-cleanup': { processMediaCleanupJobs: async options => {
+        jobs.push([options.videoId, options.vimeoId])
+        return { completed: 1, pending: mode === 'pending' ? 1 : 0, vimeoAccepted: mode === 'accepted' }
+      } }
+    })
+    const response = await DELETE({}, { params: { id: 'clip' } })
+    assert.deepEqual(jobs, mode === 'denied' ? [] : [['clip','123']])
+    assert.equal(response.status, mode === 'denied' ? 403 : 200)
+    assert.equal(response.body.vimeo_accepted === true, mode === 'accepted')
+    assert.equal(/Vimeo ha acceptat/.test(response.body.message), mode === 'accepted')
+  }
 })
 
 async function cleanupFixture(type, resource, lookup = { data: [] }) {

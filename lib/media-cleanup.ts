@@ -10,6 +10,7 @@ type MediaCleanupJob = {
 };
 
 export type MediaCleanupResult = {
+  vimeoAccepted?: boolean;
   processed: number;
   completed: number;
   pending: number;
@@ -19,6 +20,8 @@ export type MediaCleanupResult = {
 type ProcessOptions = {
   limit?: number;
   videoId?: string;
+  vimeoId?: string | null;
+  vimeoOnly?: boolean;
 };
 
 function getAdminClient() {
@@ -56,6 +59,9 @@ export async function processMediaCleanupJobs(
   options: ProcessOptions = {}
 ): Promise<MediaCleanupResult> {
   const admin = getAdminClient();
+  const result: MediaCleanupResult = { processed: 0, completed: 0, pending: 0, errors: [] };
+  if (vimeoDeletionEnabled() && options.vimeoId !== null) await processVimeo(admin, options, result);
+  if (options.vimeoOnly) return result;
   const limit = options.limit ?? 20;
   let query = admin
     .from('media_cleanup_jobs')
@@ -74,13 +80,6 @@ export async function processMediaCleanupJobs(
   if (error) {
     throw new Error(`No s'han pogut obtenir les neteges pendents: ${error.message}`);
   }
-
-  const result: MediaCleanupResult = {
-    processed: 0,
-    completed: 0,
-    pending: 0,
-    errors: [],
-  };
 
   for (const job of (data || []) as MediaCleanupJob[]) {
     if (job.resource_type !== 'announcement_frame') continue;
@@ -111,7 +110,6 @@ export async function processMediaCleanupJobs(
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Error desconegut';
       result.errors.push(message);
-      result.pending++;
 
       const { error: retryError } = await admin
         .from('media_cleanup_jobs')
@@ -143,9 +141,7 @@ export async function processMediaCleanupJobs(
     throw new Error(`No s'ha pogut comprovar la neteja pendent: ${remainingError.message}`);
   }
 
-  result.pending = count || 0;
-
-  if (vimeoDeletionEnabled()) await processVimeo(admin, options, result);
+  result.pending += count || 0;
   return result;
 }
 
@@ -159,6 +155,7 @@ async function processVimeo(
     .eq('resource_type', 'vimeo_video').eq('vimeo_state', 'ready').eq('status', 'pending')
     .lte('next_attempt_at', now).order('created_at').limit(Math.min(options.limit ?? 5, 5));
   if (options.videoId) query = query.eq('video_id', options.videoId);
+  if (options.vimeoId !== undefined) query = query.eq('resource_identifier', options.vimeoId);
   const { data, error } = await query;
   if (error || !data) throw new Error('No s’ha pogut consultar la cua nova de Vimeo');
 
@@ -200,7 +197,12 @@ async function processVimeo(
       .eq('status', 'pending').eq('vimeo_state', 'processing').eq('attempts', attempts)
       .select('id').maybeSingle();
     if (saved.error || !saved.data) throw new Error('Resultat de Vimeo pendent de revisió');
-    if (outcome.vimeo_state === 'accepted') result.completed++;
+    if (outcome.vimeo_state === 'accepted') {
+      result.completed++;
+      if (options.videoId === job.video_id && options.vimeoId === job.resource_identifier) {
+        result.vimeoAccepted = true;
+      }
+    }
     if (stop) break;
   }
 
@@ -208,6 +210,7 @@ async function processVimeo(
     .eq('resource_type', 'vimeo_video').eq('status', 'pending')
     .in('vimeo_state', ['ready', 'processing', 'blocked']);
   if (options.videoId) pending = pending.eq('video_id', options.videoId);
+  if (options.vimeoId !== undefined) pending = pending.eq('resource_identifier', options.vimeoId);
   const remaining = await pending;
   if (remaining.error) throw new Error('No s’ha pogut verificar el resultat de Vimeo');
   result.pending += remaining.count ?? 0;

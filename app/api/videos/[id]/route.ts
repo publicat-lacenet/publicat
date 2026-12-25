@@ -294,7 +294,8 @@ export async function PATCH(
       }
 
       try {
-        await processMediaCleanupJobs({ videoId: id, limit: 20 });
+        await processMediaCleanupJobs({ videoId: id,
+          vimeoId: new_vimeo_id && new_vimeo_id !== video.vimeo_id ? video.vimeo_id ?? null : null, limit: 20 });
       } catch (cleanupError) {
         // La revisió ja s'ha desat; el cron diari reprendrà la neteja pendent.
         console.error('[submit_revision] No s\'ha pogut iniciar la neteja externa:', cleanupError);
@@ -504,6 +505,12 @@ export async function DELETE(
   }
 
   try {
+    // Només es pot confirmar la baixa del fitxer actual, mai la d’una revisió anterior.
+    const { data: target, error: readError } = await supabase.from('videos')
+      .select('vimeo_id').eq('id', id).maybeSingle();
+    if (readError) return NextResponse.json({ error: 'No s’ha pogut comprovar el vídeo' }, { status: 503 });
+    if (!target) return NextResponse.json({ error: 'Vídeo no trobat' }, { status: 404 });
+
     // Aquesta RPC valida permisos, posa a cua els recursos externs i elimina el
     // vídeo amb les seves cascades en una única transacció.
     const { error: deleteError } = await supabase.rpc('delete_video_and_queue_cleanup', {
@@ -521,9 +528,11 @@ export async function DELETE(
     }
 
     let cleanupPending = false;
+    let vimeoAccepted = false;
     try {
-      const cleanup = await processMediaCleanupJobs({ videoId: id, limit: 20 });
+      const cleanup = await processMediaCleanupJobs({ videoId: id, vimeoId: target.vimeo_id ?? null, limit: 20 });
       cleanupPending = cleanup.pending > 0;
+      vimeoAccepted = cleanup.vimeoAccepted === true;
     } catch (cleanupError) {
       // La baixa local ja s’ha completat. La retirada externa no està confirmada.
       cleanupPending = true;
@@ -531,9 +540,12 @@ export async function DELETE(
     }
 
     return NextResponse.json({
-      message: cleanupPending
-        ? 'Vídeo retirat de PUBLI*CAT. Hi ha recursos pendents de neteja o revisió. No podem confirmar la retirada de Vimeo.'
-        : 'Vídeo retirat de PUBLI*CAT. Aquesta confirmació només correspon al catàleg.',
+      message: vimeoAccepted
+        ? 'Vídeo retirat de PUBLI*CAT. Vimeo ha acceptat la sol·licitud d’eliminació.'
+        : cleanupPending
+          ? 'Vídeo retirat de PUBLI*CAT. La baixa a Vimeo està pendent de confirmació. Contacta amb l’administració.'
+          : 'Vídeo retirat del catàleg. No s’ha confirmat l’eliminació a Vimeo.',
+      vimeo_accepted: vimeoAccepted,
       cleanup_pending: cleanupPending,
     });
 

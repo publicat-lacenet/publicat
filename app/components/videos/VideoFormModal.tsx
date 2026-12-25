@@ -388,7 +388,7 @@ function VideoForm({ onClose, onSuccess, editVideo = null }: Omit<VideoFormModal
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  <span className="text-sm font-medium">{tr("En enviar la correcció substituiràs el vídeo al catàleg. L’original es conservarà a Vimeo.")}</span>
+                  <span className="text-sm font-medium">{tr("En enviar la correcció substituiràs el vídeo. Si PUBLI*CAT verifica la pujada i l’original ja no s’utilitza, també en demanarà l’eliminació a Vimeo.")}</span>
                 </div>
               )}
               {!hasNewVideo && (

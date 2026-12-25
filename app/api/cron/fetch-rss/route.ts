@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readPublicFeed, FeedError } from '@/lib/rss/read-public-feed';
 import { extractImage } from '@/lib/rss/extract-image';
 import { processMediaCleanupJobs } from '@/lib/media-cleanup';
+import { vimeoDeletionEnabled } from '@/lib/vimeo/deletion';
 import { processZoomLifecycle } from '@/lib/zoom/cleanup';
 
 function getErrorMessage(error: unknown): string {
@@ -27,9 +28,10 @@ export async function GET(request: NextRequest) {
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 
-  // En aquesta publicació, mantenim RSS i l'arxivament sense executar baixes ni purgues.
+  // El reintent de baixes acreditades és independent de les caducitats i altres purgues.
   const allowCleanup = process.env.NODE_ENV !== 'production';
   const enabled = {
+    vimeo: vimeoDeletionEnabled(),
     videoExpiration: allowCleanup && process.env.CRON_VIDEO_EXPIRATION_ENABLED === 'true',
     mediaCleanup: allowCleanup && process.env.CRON_MEDIA_CLEANUP_ENABLED === 'true',
     zoomCleanup: allowCleanup && process.env.CRON_ZOOM_CLEANUP_ENABLED === 'true',
@@ -77,9 +79,11 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    if (enabled.mediaCleanup) {
+    if (enabled.mediaCleanup || enabled.vimeo) {
       try {
-        results.media_cleanup = await processMediaCleanupJobs({ limit: 20 });
+        results.media_cleanup = await processMediaCleanupJobs(
+          enabled.mediaCleanup ? { limit: 20 } : { limit: 5, vimeoOnly: true }
+        );
       } catch (cleanupError) {
         const message = getErrorMessage(cleanupError);
         results.media_cleanup.errors.push(message);

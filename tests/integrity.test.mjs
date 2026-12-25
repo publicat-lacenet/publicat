@@ -132,6 +132,7 @@ test('L’activació només crida la funció de sessió sense cap identificador'
 
 test('Les operacions destructives del cron requereixen activació individual en una simulació sense xarxa',async()=>{
   for(const flags of [{},{CRON_ZOOM_CLEANUP_ENABLED:'true'},{CRON_VIDEO_EXPIRATION_ENABLED:'true'},{CRON_MEDIA_CLEANUP_ENABLED:'true'},
+    {NODE_ENV:'production',VIMEO_DELETE_ENABLED:'true',CRON_ZOOM_CLEANUP_ENABLED:'true',CRON_VIDEO_EXPIRATION_ENABLED:'true',CRON_MEDIA_CLEANUP_ENABLED:'true'},
     {NODE_ENV:'production',CRON_ZOOM_CLEANUP_ENABLED:'true',CRON_VIDEO_EXPIRATION_ENABLED:'true',CRON_MEDIA_CLEANUP_ENABLED:'true'}]){
     const events=[]
     const db={
@@ -141,12 +142,13 @@ test('Les operacions destructives del cron requereixen activació individual en 
     const {GET}=load('app/api/cron/fetch-rss/route.ts',{
       'next/server':{NextResponse:Response},'@supabase/supabase-js':{createClient:()=>db},
       '@/lib/rss/read-public-feed':{},'@/lib/rss/extract-image':{},
-      '@/lib/media-cleanup':{processMediaCleanupJobs:async()=>{events.push('media');return {}}},
+      '@/lib/vimeo/deletion':{vimeoDeletionEnabled:()=>flags.VIMEO_DELETE_ENABLED==='true'},
+      '@/lib/media-cleanup':{processMediaCleanupJobs:async options=>{events.push(options.vimeoOnly?'vimeo':'media');return {}}},
       '@/lib/zoom/cleanup':{processZoomLifecycle:async(_,cleanup)=>{if(cleanup)events.push('zoom');return {}}}
     },{CRON_SECRET:'simulat',...flags})
     const response=await GET({headers:new Headers({authorization:'Bearer simulat'})})
     assert.equal(response.status,200)
-    assert.deepEqual(events,flags.NODE_ENV==='production'?[]:flags.CRON_VIDEO_EXPIRATION_ENABLED?['delete_expired_videos']:
+    assert.deepEqual(events,flags.VIMEO_DELETE_ENABLED?['vimeo']:flags.NODE_ENV==='production'?[]:flags.CRON_VIDEO_EXPIRATION_ENABLED?['delete_expired_videos']:
       flags.CRON_MEDIA_CLEANUP_ENABLED?['media']:flags.CRON_ZOOM_CLEANUP_ENABLED?['zoom']:[])
   }
 })

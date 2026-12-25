@@ -1,6 +1,9 @@
 // Sense client de Supabase. L'única petició admesa és la lectura dels permisos.
 import { checkVimeoCredentials, VimeoFailure, vimeoDeletionEnabled } from '../lib/vimeo/deletion.ts'
 
+// La publicació amb baixes actives només pot continuar si es verifiquen les dues credencials.
+if (process.argv.includes('--production') && !vimeoDeletionEnabled()) process.exit(0)
+
 const fetchOriginal = globalThis.fetch
 globalThis.fetch = (url, options) => {
   if (url !== 'https://api.vimeo.com/oauth/verify' || options?.method !== 'GET' ||

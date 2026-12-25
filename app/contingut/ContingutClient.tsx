@@ -132,7 +132,7 @@ function ContingutContent({ tutorialRole }: Props) {
   const handleDelete = async (video: Video) => {
     const warning = [
       tr("Vols retirar «{name}» de PUBLI*CAT i de les llistes de reproducció?", { name: video.title }),
-      tr('El vídeo es conservarà a Vimeo.'),
+      tr('Si PUBLI*CAT pot verificar la pujada i el vídeo ja no s’utilitza, també en demanarà l’eliminació a Vimeo.'),
       tr('Aquesta acció no es pot desfer des de PUBLI*CAT.'),
     ].join('\n\n');
     if (!confirm(warning)) {

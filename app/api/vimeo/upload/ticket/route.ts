@@ -26,6 +26,10 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const registerUpload = vimeoDeletionEnabled();
+  if (registerUpload && !profile.center_id) {
+    return NextResponse.json({ error: 'Cal un centre per registrar la pujada' }, { status: 403 });
+  }
   if (!process.env.VIMEO_ACCESS_TOKEN) {
     return NextResponse.json(
       { error: 'La integració amb Vimeo no està configurada' },
@@ -92,8 +96,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Només es registra l'identificador retornat per Vimeo, mai un valor del navegador.
-    // Una fallada de registre deixa la pujada fora de l'eliminació automàtica.
-    if (vimeoDeletionEnabled() && profile.center_id) {
+    // Sense acreditació no lliurem l'enllaç Tus al navegador.
+    if (registerUpload) {
       try {
         const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,
           process.env.SUPABASE_SERVICE_ROLE_KEY!);
@@ -102,7 +106,8 @@ export async function POST(request: NextRequest) {
         });
         if (error) throw error;
       } catch {
-        console.error('[Vimeo] Pujada sense acreditació per a la baixa automàtica');
+        console.error('[Vimeo] No s’ha pogut registrar la pujada');
+        return NextResponse.json({ error: 'No s’ha pogut registrar la pujada. Torna-ho a provar.' }, { status: 503 });
       }
     }
     

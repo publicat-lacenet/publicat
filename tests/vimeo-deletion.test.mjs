@@ -29,7 +29,7 @@ function fixture(options = {}) {
   const env = {
     NEXT_PUBLIC_SUPABASE_URL: 'https://example.test', SUPABASE_SERVICE_ROLE_KEY: 'test',
     VIMEO_ACCESS_TOKEN: 'upload-only', VIMEO_DELETE_TOKEN: 'delete-only',
-    VIMEO_DELETE_ENABLED: 'true', ...options.env
+    VERCEL_ENV: 'production', VIMEO_DELETE_ENABLED: 'true', ...options.env
   }
   const calls = []
   const checks = []
@@ -50,7 +50,10 @@ function fixture(options = {}) {
       function selected() { return jobs.filter(j => filters.every(f => f(j))) }
       return {
         select() { return this }, order() { return this }, lte() { return this },
-        eq(key, value) { filters.push(j => j[key] === value); return this },
+        eq(key, value) {
+          if (options.onlyVimeo && key === 'resource_type') assert.equal(value, 'vimeo_video')
+          filters.push(j => j[key] === value); return this
+        },
         in(key, list) { filters.push(j => list.includes(j[key])); return this },
         get count() { return selected().length },
         limit(n) { this.n = n; return this },
@@ -93,8 +96,8 @@ function fixture(options = {}) {
   const { processMediaCleanupJobs } = load('lib/media-cleanup.ts', env, {
     '@supabase/supabase-js': { createClient: () => admin }, '@/lib/vimeo/deletion': helper
   })
-  async function run() {
-    const result = await processMediaCleanupJobs({ videoId: 'clip' })
+  async function run(params = { videoId: 'clip' }) {
+    const result = await processMediaCleanupJobs(params)
     assert.deepEqual(jobs.slice(0, 242), legacy)
     return result
   }
@@ -110,12 +113,34 @@ test('El token per si sol no activa cap feina ni consulta Vimeo', async () => {
   }
 })
 
-test('La primera versió en producció impedeix baixes encara que hi hagi token i activació', async () => {
-  const { job, calls, checks, run } = fixture({env: {NODE_ENV: 'production', VIMEO_DELETE_ENABLED: 'true'}})
-  assert.equal((await run()).processed, 0)
-  assert.equal(job.attempts, 0)
-  assert.deepEqual(checks, [])
-  assert.deepEqual(calls, [])
+test('Ni les previsualitzacions ni les compilacions locals activen baixes', async () => {
+  for (const VERCEL_ENV of [undefined, 'development', 'preview']) {
+    const { job, calls, checks, run } = fixture({env: {NODE_ENV: 'production', VERCEL_ENV}})
+    assert.equal((await run()).processed, 0)
+    assert.equal(job.attempts, 0)
+    assert.deepEqual(checks, [])
+    assert.deepEqual(calls, [])
+  }
+})
+
+test('La confirmació correspon exactament al fitxer de la baixa i exigeix un 204', async () => {
+  for (const status of [204, 403, 429, 500, 200]) {
+    const { run, calls } = fixture({status})
+    for (const vimeoId of [null, '987']) {
+      assert.equal((await run({videoId: 'clip', vimeoId})).processed, 0)
+      assert.deepEqual(calls, [])
+    }
+    const result = await run({videoId: 'clip', vimeoId: '123'})
+    assert.equal(result.vimeoAccepted === true, status === 204)
+    assert.equal(result.pending, status === 204 ? 0 : 1)
+  }
+})
+
+test('El lot diari de Vimeo exclou les captures i totes les feines històriques', async () => {
+  const { run } = fixture({onlyVimeo: true})
+  const result = await run({vimeoOnly: true, limit: 5})
+  assert.equal(result.completed, 1)
+  assert.equal(result.pending, 0)
 })
 
 test('Amb 242 feines històriques, dues execucions només poden reservar una baixa nova', async () => {
@@ -188,9 +213,9 @@ test('Màxim tres intents en errors temporals. Una confirmació perduda no es re
 })
 
 test('El tiquet només acredita la resposta de Vimeo i el perfil actiu quan s’ha activat el servei', async () => {
-  for (const enabled of [false, true]) {
+  for (const [enabled, failure] of [[false], [true], [true, 'center'], [true, 'register']]) {
     const writes = []
-    const env = { VIMEO_ACCESS_TOKEN: 'upload', VIMEO_DELETE_ENABLED: String(enabled) }
+    const env = { VERCEL_ENV: 'production', VIMEO_ACCESS_TOKEN: 'upload', VIMEO_DELETE_ENABLED: String(enabled) }
     const helper = load('lib/vimeo/deletion.ts', env, {})
     const proof = load('lib/vimeo/upload-status.ts', env, { 'node:crypto': crypto })
     const { POST } = load('app/api/vimeo/upload/ticket/route.ts', env, {
@@ -200,10 +225,10 @@ test('El tiquet només acredita la resposta de Vimeo i el perfil actiu quan s’
         auth: { getUser: async () => ({ data: { user: { id: 'real' } } }) }
       }) },
       '@/utils/supabase/active-profile': { getActiveProfile: async () => ({
-        role: 'editor_profe', center_id: 'our-center'
+        role: 'editor_profe', center_id: failure === 'center' ? null : 'our-center'
       }) },
       '@supabase/supabase-js': { createClient: () => ({ from(table) {
-        return { insert: async row => { writes.push([table, { ...row }]); return {} } }
+        return { insert: async row => { writes.push([table, { ...row }]); return {error: failure} } }
       } }) },
       '@/lib/vimeo/deletion': helper
     }, async () => ({ ok: true, json: async () => ({
@@ -212,6 +237,12 @@ test('El tiquet només acredita la resposta de Vimeo i el perfil actiu quan s’
     const result = await POST({ json: async () => ({
       file_size: 100, vimeo_id: '999', center_id: 'wrong', uploader_id: 'fake'
     }) })
+    if (failure) {
+      assert.ok(result.error)
+      assert.equal(result.upload_link, undefined)
+      assert.equal(writes.length, failure === 'center' ? 0 : 1)
+      continue
+    }
     assert.equal(result.video_id, '123')
     assert.ok(proof.canReadUpload(result.status_proof, '123', 'real', 'our-center'))
     assert.deepEqual(writes, enabled
@@ -241,7 +272,7 @@ test('El diagnòstic només llegeix permisos, no retorna secrets i no habilita b
 
 test('Un canvi de credencial o de configuració atura l’operació abans d’enviar la baixa', async () => {
   for (const change of ['rotate', 'disable']) {
-    const env = { VIMEO_ACCESS_TOKEN: 'primary', VIMEO_DELETE_TOKEN: 'secondary', VIMEO_DELETE_ENABLED: 'true' }
+    const env = { VERCEL_ENV: 'production', VIMEO_ACCESS_TOKEN: 'primary', VIMEO_DELETE_TOKEN: 'secondary', VIMEO_DELETE_ENABLED: 'true' }
     const calls = []
     const { verifyDeletionAccount } = load('lib/vimeo/deletion.ts', env, {}, async (url, init) => {
       calls.push(init.method)
